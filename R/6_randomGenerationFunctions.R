@@ -169,16 +169,16 @@ rLifexyz <- function(n,tablesList,x,k=1, type="Tx")
 
 
 #y=absolute policyholder's age
-#T=death period
+#Tdeath=death period
 #n=length of insurance
 #m=deferring period
 #k=payments' frequency
 
 
 #pure endowment function
-.fExn<-function(T,y,n, i)
+.fExn<-function(Tdeath,y,n, i)
 {
-	out=ifelse(T<y+n,0,(1+i)^(-n))
+	out=ifelse(Tdeath<y+n,0,(1+i)^(-n))
 	return(out)
 }
 
@@ -198,10 +198,10 @@ rLifexyz <- function(n,tablesList,x,k=1, type="Tx")
 
 #term life insurance function
 #seems to work
-.fAxn<-function(T,y,n, i, m, k)
+.fAxn<-function(Tdeath,y,n, i, m, k)
 {
 	out=numeric(1)
-	out=ifelse(((T>=y+m) && (T<=y+m+n-1/k)),(1+i)^-(T-y+1/k),0)
+	out=ifelse(((Tdeath>=y+m) && (Tdeath<=y+m+n-1/k)),(1+i)^-(Tdeath-y+1/k),0)
 	return(out)
 }
 
@@ -225,34 +225,34 @@ rLifexyz <- function(n,tablesList,x,k=1, type="Tx")
 
 #multiple heads term life insurance function
 #seems to work
-.fAxyzn<-function(T,y,n, i, m, k, status)
+.fAxyzn<-function(Tdeath,y,n, i, m, k, status)
 {
   status <- teststatusarg(status)
 	out=numeric(1)
-	temp=T-y
-	T=ifelse(status=="joint",min(temp),max(temp)) #redefines T
-	out=ifelse(((T>=m) && (T<=m+n-1/k)),(1+i)^-(T+1/k),0)
+	temp=Tdeath-y
+	Tdeath=ifelse(status=="joint",min(temp),max(temp)) #redefines Tdeath
+	out=ifelse(((Tdeath>=m) && (Tdeath<=m+n-1/k)),(1+i)^-(Tdeath+1/k),0)
 	return(out)
 }
 
 
 #increasing life insurance function
 
-.fIAxn<-function(T,y,n, i, m, k=1)
+.fIAxn<-function(Tdeath,y,n, i, m, k=1)
 {
 	out=numeric(1)
 	#if policyholder dies in the insured period (y + m  --- y+m+n -1/k
-	out=ifelse(((T>=y+m) && (T<=y+m+n-1/k)),(T-(y+m)+1/k)*(1+i)^-(T-y+1/k),0)
+	out=ifelse(((Tdeath>=y+m) && (Tdeath<=y+m+n-1/k)),(Tdeath-(y+m)+1/k)*(1+i)^-(Tdeath-y+1/k),0)
 	return(out)
 }
 
 
 #decreasing life insurance function
 
-.fDAxn<-function(T,y,n, i, m, k=1)
+.fDAxn<-function(Tdeath,y,n, i, m, k=1)
 {
 	out=numeric(1)
-	out=ifelse(((T>=y+m) && (T<=y+m+n-1/k)),(n-(T-(y+m)+1/k))*(1+i)^-(T-y+1/k),0)
+	out=ifelse(((Tdeath>=y+m) && (Tdeath<=y+m+n-1/k)),(n-(Tdeath-(y+m)+1/k))*(1+i)^-(Tdeath-y+1/k),0)
 	return(out)
 }
 
@@ -280,11 +280,11 @@ rLifexyz <- function(n,tablesList,x,k=1, type="Tx")
 
 
 
-.faxn<-function(T,y,n, i, m, k=1, payment="advance")
+.faxn<-function(Tdeath,y,n, i, m, k=1, payment="advance")
 {
 	out=numeric(1)
 	payment <- testpaymentarg(payment) # "advance"->"due"; "arrears"->"immediate"
-	K=T-y #number of years to live
+	K=Tdeath-y #number of years to live
 		if(K<m) { #if policyholder dies before inception of the annuity
 			out=0 #no payment is due
 		} else {
@@ -314,13 +314,13 @@ rLifexyz <- function(n,tablesList,x,k=1, type="Tx")
 #it does not work
 
 
-.faxyzn<-function(T,y,n, i, m, k=1,status, payment="advance")
+.faxyzn<-function(Tdeath,y,n, i, m, k=1,status, payment="advance")
 {
 	out=numeric(1)
 	payment <- testpaymentarg(payment) # "advance"->"due"; "arrears"->"immediate"
 	status <- teststatusarg(status)
 	
-	temp=T-y
+	temp=Tdeath-y
 	K=ifelse(status=="joint",min(temp),max(temp))
 	if(K<m) { #if policyholder dies before inception of the annuity
 				out=0 #no payment is due
@@ -334,20 +334,20 @@ rLifexyz <- function(n,tablesList,x,k=1, type="Tx")
 
 
 #to be fixed!!!
-.fIaxn<-function(T,y,n, i, m, k=1)
+.fIaxn<-function(Tdeath,y,n, i, m, k=1)
 {
 	out=numeric(1)
-	K=T-y 
+	K=Tdeath-y 
 	numOfPayments=max(min(n,K+1-m),0)
 	out=increasingAnnuity(i=i,n=numOfPayments,type="immediate")
 	return(out)
 }
 
 #n-year endowment insurance function
-.fAExn<-function(T,y,n, i, k)
+.fAExn<-function(Tdeath,y,n, i, k)
 {
 	out=numeric(1)
-	out=ifelse(((T>=y) && (T<=y+n-1/k)),(1+i)^-(T-y+1/k),(1+i)^-n)
+	out=ifelse(((Tdeath>=y) && (Tdeath<=y+n-1/k)),(1+i)^-(Tdeath-y+1/k),(1+i)^-n)
 	return(out)
 }
 
