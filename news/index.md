@@ -2,6 +2,8 @@
 
 ## lifecontingencies 1.6.4
 
+CRAN release: 2026-11-22
+
 - The `mdt` (multiple decrement table) validity method now rejects
   tables that would imply a negative survival probability (GH
   [\#34](https://github.com/spedygiorgio/lifecontingencies/issues/34)).
