@@ -52,9 +52,9 @@ inline int resolve_threads(int nthreads) {
 #endif
 }
 
-inline double axn_value(double T, double y, double n, double i, double m,
+inline double axn_value(double Tdeath, double y, double n, double i, double m,
                         double k, bool advance) {
-  const double K = T - y;
+  const double K = Tdeath - y;
   if (std::isnan(K)) {
     return K;  // propagate NA/NaN lifetimes instead of treating them as survivors
   }
@@ -123,11 +123,11 @@ inline void check_status_matrix(const NumericMatrix& M, const NumericVector& y) 
 // ---------------------------------------------------------------------------
 
 // [[Rcpp::export(name=".fExnCppVec")]]
-NumericVector fExnCppVec(NumericVector T, double y, double n, double i,
+NumericVector fExnCppVec(NumericVector Tdeath, double y, double n, double i,
                          int nthreads = 1) {
-  const R_xlen_t sz = T.size();
+  const R_xlen_t sz = Tdeath.size();
   NumericVector out(sz);
-  const double* Tp = REAL(T);
+  const double* Tp = REAL(Tdeath);
   double* op = REAL(out);
   const double disc = std::pow(1.0 + i, -n);
   const double threshold = y + n;
@@ -144,12 +144,12 @@ NumericVector fExnCppVec(NumericVector T, double y, double n, double i,
 }
 
 // [[Rcpp::export(name=".fAxnCppVec")]]
-NumericVector fAxnCppVec(NumericVector T, double y, double n, double i,
+NumericVector fAxnCppVec(NumericVector Tdeath, double y, double n, double i,
                          double m, double k = 1, int nthreads = 1) {
   check_positive_frequency(k);
-  const R_xlen_t sz = T.size();
+  const R_xlen_t sz = Tdeath.size();
   NumericVector out(sz);
-  const double* Tp = REAL(T);
+  const double* Tp = REAL(Tdeath);
   double* op = REAL(out);
 
   const double low = y + m;
@@ -174,12 +174,12 @@ NumericVector fAxnCppVec(NumericVector T, double y, double n, double i,
 }
 
 // [[Rcpp::export(name=".fIAxnCppVec")]]
-NumericVector fIAxnCppVec(NumericVector T, double y, double n, double i,
+NumericVector fIAxnCppVec(NumericVector Tdeath, double y, double n, double i,
                           double m, double k = 1, int nthreads = 1) {
   check_positive_frequency(k);
-  const R_xlen_t sz = T.size();
+  const R_xlen_t sz = Tdeath.size();
   NumericVector out(sz);
-  const double* Tp = REAL(T);
+  const double* Tp = REAL(Tdeath);
   double* op = REAL(out);
 
   const double low = y + m;
@@ -204,12 +204,12 @@ NumericVector fIAxnCppVec(NumericVector T, double y, double n, double i,
 }
 
 // [[Rcpp::export(name=".fDAxnCppVec")]]
-NumericVector fDAxnCppVec(NumericVector T, double y, double n, double i,
+NumericVector fDAxnCppVec(NumericVector Tdeath, double y, double n, double i,
                           double m, double k = 1, int nthreads = 1) {
   check_positive_frequency(k);
-  const R_xlen_t sz = T.size();
+  const R_xlen_t sz = Tdeath.size();
   NumericVector out(sz);
-  const double* Tp = REAL(T);
+  const double* Tp = REAL(Tdeath);
   double* op = REAL(out);
 
   const double low = y + m;
@@ -234,12 +234,12 @@ NumericVector fDAxnCppVec(NumericVector T, double y, double n, double i,
 }
 
 // [[Rcpp::export(name=".fAExnCppVec")]]
-NumericVector fAExnCppVec(NumericVector T, double y, double n, double i,
+NumericVector fAExnCppVec(NumericVector Tdeath, double y, double n, double i,
                           double k = 1, int nthreads = 1) {
   check_positive_frequency(k);
-  const R_xlen_t sz = T.size();
+  const R_xlen_t sz = Tdeath.size();
   NumericVector out(sz);
-  const double* Tp = REAL(T);
+  const double* Tp = REAL(Tdeath);
   double* op = REAL(out);
 
   const double low = y;
@@ -264,13 +264,13 @@ NumericVector fAExnCppVec(NumericVector T, double y, double n, double i,
 }
 
 // [[Rcpp::export(name=".faxnCppVec")]]
-NumericVector faxnCppVec(NumericVector T, double y, double n, double i,
+NumericVector faxnCppVec(NumericVector Tdeath, double y, double n, double i,
                          double m, double k = 1, bool advance = true,
                          int nthreads = 1) {
   check_positive_frequency(k);
-  const R_xlen_t sz = T.size();
+  const R_xlen_t sz = Tdeath.size();
   NumericVector out(sz);
-  const double* Tp = REAL(T);
+  const double* Tp = REAL(Tdeath);
   double* op = REAL(out);
 
   const int nt = resolve_threads(nthreads);
@@ -346,7 +346,7 @@ NumericVector faxyznCppVec(NumericMatrix deathsTimeXyz, NumericVector y,
 #pragma omp parallel for num_threads(nt) if (nt > 1 && nrow > 1024)
 #endif
   for (R_xlen_t r = 0; r < nrow; ++r) {
-    // axn_value takes (T, y): the status lifetime K is already T - y.
+    // axn_value takes (Tdeath, y): the status lifetime K is already Tdeath - y.
     op[r] = axn_value(status_lifetime(Mp, r, nrow, ncol, yp, joint),
                       0.0, n, i, m, k, advance);
   }

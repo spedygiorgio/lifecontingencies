@@ -51,79 +51,79 @@ BEGIN_RCPP
 END_RCPP
 }
 // fExnCpp
-double fExnCpp(double T, double y, double n, double i);
-RcppExport SEXP _lifecontingencies_fExnCpp(SEXP TSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP) {
+double fExnCpp(double Tdeath, double y, double n, double i);
+RcppExport SEXP _lifecontingencies_fExnCpp(SEXP TdeathSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< double >::type T(TSEXP);
+    Rcpp::traits::input_parameter< double >::type Tdeath(TdeathSEXP);
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     Rcpp::traits::input_parameter< double >::type i(iSEXP);
-    rcpp_result_gen = Rcpp::wrap(fExnCpp(T, y, n, i));
+    rcpp_result_gen = Rcpp::wrap(fExnCpp(Tdeath, y, n, i));
     return rcpp_result_gen;
 END_RCPP
 }
 // fAxnCpp
-double fAxnCpp(double T, double y, double n, double i, double m, double k);
-RcppExport SEXP _lifecontingencies_fAxnCpp(SEXP TSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP) {
+double fAxnCpp(double Tdeath, double y, double n, double i, double m, double k);
+RcppExport SEXP _lifecontingencies_fAxnCpp(SEXP TdeathSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< double >::type T(TSEXP);
+    Rcpp::traits::input_parameter< double >::type Tdeath(TdeathSEXP);
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     Rcpp::traits::input_parameter< double >::type i(iSEXP);
     Rcpp::traits::input_parameter< double >::type m(mSEXP);
     Rcpp::traits::input_parameter< double >::type k(kSEXP);
-    rcpp_result_gen = Rcpp::wrap(fAxnCpp(T, y, n, i, m, k));
+    rcpp_result_gen = Rcpp::wrap(fAxnCpp(Tdeath, y, n, i, m, k));
     return rcpp_result_gen;
 END_RCPP
 }
 // fIAxnCpp
-double fIAxnCpp(double T, double y, double n, double i, double m, double k);
-RcppExport SEXP _lifecontingencies_fIAxnCpp(SEXP TSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP) {
+double fIAxnCpp(double Tdeath, double y, double n, double i, double m, double k);
+RcppExport SEXP _lifecontingencies_fIAxnCpp(SEXP TdeathSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< double >::type T(TSEXP);
+    Rcpp::traits::input_parameter< double >::type Tdeath(TdeathSEXP);
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     Rcpp::traits::input_parameter< double >::type i(iSEXP);
     Rcpp::traits::input_parameter< double >::type m(mSEXP);
     Rcpp::traits::input_parameter< double >::type k(kSEXP);
-    rcpp_result_gen = Rcpp::wrap(fIAxnCpp(T, y, n, i, m, k));
+    rcpp_result_gen = Rcpp::wrap(fIAxnCpp(Tdeath, y, n, i, m, k));
     return rcpp_result_gen;
 END_RCPP
 }
 // fDAxnCpp
-double fDAxnCpp(double T, double y, double n, double i, double m, double k);
-RcppExport SEXP _lifecontingencies_fDAxnCpp(SEXP TSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP) {
+double fDAxnCpp(double Tdeath, double y, double n, double i, double m, double k);
+RcppExport SEXP _lifecontingencies_fDAxnCpp(SEXP TdeathSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< double >::type T(TSEXP);
+    Rcpp::traits::input_parameter< double >::type Tdeath(TdeathSEXP);
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     Rcpp::traits::input_parameter< double >::type i(iSEXP);
     Rcpp::traits::input_parameter< double >::type m(mSEXP);
     Rcpp::traits::input_parameter< double >::type k(kSEXP);
-    rcpp_result_gen = Rcpp::wrap(fDAxnCpp(T, y, n, i, m, k));
+    rcpp_result_gen = Rcpp::wrap(fDAxnCpp(Tdeath, y, n, i, m, k));
     return rcpp_result_gen;
 END_RCPP
 }
 // fAExnCpp
-double fAExnCpp(double T, double y, double n, double i, double k);
-RcppExport SEXP _lifecontingencies_fAExnCpp(SEXP TSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP kSEXP) {
+double fAExnCpp(double Tdeath, double y, double n, double i, double k);
+RcppExport SEXP _lifecontingencies_fAExnCpp(SEXP TdeathSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP kSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< double >::type T(TSEXP);
+    Rcpp::traits::input_parameter< double >::type Tdeath(TdeathSEXP);
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     Rcpp::traits::input_parameter< double >::type i(iSEXP);
     Rcpp::traits::input_parameter< double >::type k(kSEXP);
-    rcpp_result_gen = Rcpp::wrap(fAExnCpp(T, y, n, i, k));
+    rcpp_result_gen = Rcpp::wrap(fAExnCpp(Tdeath, y, n, i, k));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -158,94 +158,94 @@ BEGIN_RCPP
 END_RCPP
 }
 // fExnCppVec
-NumericVector fExnCppVec(NumericVector T, double y, double n, double i, int nthreads);
-RcppExport SEXP _lifecontingencies_fExnCppVec(SEXP TSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP nthreadsSEXP) {
+NumericVector fExnCppVec(NumericVector Tdeath, double y, double n, double i, int nthreads);
+RcppExport SEXP _lifecontingencies_fExnCppVec(SEXP TdeathSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP nthreadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type T(TSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type Tdeath(TdeathSEXP);
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     Rcpp::traits::input_parameter< double >::type i(iSEXP);
     Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(fExnCppVec(T, y, n, i, nthreads));
+    rcpp_result_gen = Rcpp::wrap(fExnCppVec(Tdeath, y, n, i, nthreads));
     return rcpp_result_gen;
 END_RCPP
 }
 // fAxnCppVec
-NumericVector fAxnCppVec(NumericVector T, double y, double n, double i, double m, double k, int nthreads);
-RcppExport SEXP _lifecontingencies_fAxnCppVec(SEXP TSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP, SEXP nthreadsSEXP) {
+NumericVector fAxnCppVec(NumericVector Tdeath, double y, double n, double i, double m, double k, int nthreads);
+RcppExport SEXP _lifecontingencies_fAxnCppVec(SEXP TdeathSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP, SEXP nthreadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type T(TSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type Tdeath(TdeathSEXP);
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     Rcpp::traits::input_parameter< double >::type i(iSEXP);
     Rcpp::traits::input_parameter< double >::type m(mSEXP);
     Rcpp::traits::input_parameter< double >::type k(kSEXP);
     Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(fAxnCppVec(T, y, n, i, m, k, nthreads));
+    rcpp_result_gen = Rcpp::wrap(fAxnCppVec(Tdeath, y, n, i, m, k, nthreads));
     return rcpp_result_gen;
 END_RCPP
 }
 // fIAxnCppVec
-NumericVector fIAxnCppVec(NumericVector T, double y, double n, double i, double m, double k, int nthreads);
-RcppExport SEXP _lifecontingencies_fIAxnCppVec(SEXP TSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP, SEXP nthreadsSEXP) {
+NumericVector fIAxnCppVec(NumericVector Tdeath, double y, double n, double i, double m, double k, int nthreads);
+RcppExport SEXP _lifecontingencies_fIAxnCppVec(SEXP TdeathSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP, SEXP nthreadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type T(TSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type Tdeath(TdeathSEXP);
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     Rcpp::traits::input_parameter< double >::type i(iSEXP);
     Rcpp::traits::input_parameter< double >::type m(mSEXP);
     Rcpp::traits::input_parameter< double >::type k(kSEXP);
     Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(fIAxnCppVec(T, y, n, i, m, k, nthreads));
+    rcpp_result_gen = Rcpp::wrap(fIAxnCppVec(Tdeath, y, n, i, m, k, nthreads));
     return rcpp_result_gen;
 END_RCPP
 }
 // fDAxnCppVec
-NumericVector fDAxnCppVec(NumericVector T, double y, double n, double i, double m, double k, int nthreads);
-RcppExport SEXP _lifecontingencies_fDAxnCppVec(SEXP TSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP, SEXP nthreadsSEXP) {
+NumericVector fDAxnCppVec(NumericVector Tdeath, double y, double n, double i, double m, double k, int nthreads);
+RcppExport SEXP _lifecontingencies_fDAxnCppVec(SEXP TdeathSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP, SEXP nthreadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type T(TSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type Tdeath(TdeathSEXP);
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     Rcpp::traits::input_parameter< double >::type i(iSEXP);
     Rcpp::traits::input_parameter< double >::type m(mSEXP);
     Rcpp::traits::input_parameter< double >::type k(kSEXP);
     Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(fDAxnCppVec(T, y, n, i, m, k, nthreads));
+    rcpp_result_gen = Rcpp::wrap(fDAxnCppVec(Tdeath, y, n, i, m, k, nthreads));
     return rcpp_result_gen;
 END_RCPP
 }
 // fAExnCppVec
-NumericVector fAExnCppVec(NumericVector T, double y, double n, double i, double k, int nthreads);
-RcppExport SEXP _lifecontingencies_fAExnCppVec(SEXP TSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP kSEXP, SEXP nthreadsSEXP) {
+NumericVector fAExnCppVec(NumericVector Tdeath, double y, double n, double i, double k, int nthreads);
+RcppExport SEXP _lifecontingencies_fAExnCppVec(SEXP TdeathSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP kSEXP, SEXP nthreadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type T(TSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type Tdeath(TdeathSEXP);
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     Rcpp::traits::input_parameter< double >::type i(iSEXP);
     Rcpp::traits::input_parameter< double >::type k(kSEXP);
     Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(fAExnCppVec(T, y, n, i, k, nthreads));
+    rcpp_result_gen = Rcpp::wrap(fAExnCppVec(Tdeath, y, n, i, k, nthreads));
     return rcpp_result_gen;
 END_RCPP
 }
 // faxnCppVec
-NumericVector faxnCppVec(NumericVector T, double y, double n, double i, double m, double k, bool advance, int nthreads);
-RcppExport SEXP _lifecontingencies_faxnCppVec(SEXP TSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP, SEXP advanceSEXP, SEXP nthreadsSEXP) {
+NumericVector faxnCppVec(NumericVector Tdeath, double y, double n, double i, double m, double k, bool advance, int nthreads);
+RcppExport SEXP _lifecontingencies_faxnCppVec(SEXP TdeathSEXP, SEXP ySEXP, SEXP nSEXP, SEXP iSEXP, SEXP mSEXP, SEXP kSEXP, SEXP advanceSEXP, SEXP nthreadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type T(TSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type Tdeath(TdeathSEXP);
     Rcpp::traits::input_parameter< double >::type y(ySEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     Rcpp::traits::input_parameter< double >::type i(iSEXP);
@@ -253,7 +253,7 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type k(kSEXP);
     Rcpp::traits::input_parameter< bool >::type advance(advanceSEXP);
     Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(faxnCppVec(T, y, n, i, m, k, advance, nthreads));
+    rcpp_result_gen = Rcpp::wrap(faxnCppVec(Tdeath, y, n, i, m, k, advance, nthreads));
     return rcpp_result_gen;
 END_RCPP
 }

@@ -13,24 +13,24 @@
     .Call(`_lifecontingencies_presentValueC`, cashFlows, timeIds, interestRates, probabilities, power)
 }
 
-.fExnCpp <- function(T, y, n, i) {
-    .Call(`_lifecontingencies_fExnCpp`, T, y, n, i)
+.fExnCpp <- function(Tdeath, y, n, i) {
+    .Call(`_lifecontingencies_fExnCpp`, Tdeath, y, n, i)
 }
 
-.fAxnCpp <- function(T, y, n, i, m, k = 1) {
-    .Call(`_lifecontingencies_fAxnCpp`, T, y, n, i, m, k)
+.fAxnCpp <- function(Tdeath, y, n, i, m, k = 1) {
+    .Call(`_lifecontingencies_fAxnCpp`, Tdeath, y, n, i, m, k)
 }
 
-.fIAxnCpp <- function(T, y, n, i, m, k = 1) {
-    .Call(`_lifecontingencies_fIAxnCpp`, T, y, n, i, m, k)
+.fIAxnCpp <- function(Tdeath, y, n, i, m, k = 1) {
+    .Call(`_lifecontingencies_fIAxnCpp`, Tdeath, y, n, i, m, k)
 }
 
-.fDAxnCpp <- function(T, y, n, i, m, k = 1) {
-    .Call(`_lifecontingencies_fDAxnCpp`, T, y, n, i, m, k)
+.fDAxnCpp <- function(Tdeath, y, n, i, m, k = 1) {
+    .Call(`_lifecontingencies_fDAxnCpp`, Tdeath, y, n, i, m, k)
 }
 
-.fAExnCpp <- function(T, y, n, i, k = 1) {
-    .Call(`_lifecontingencies_fAExnCpp`, T, y, n, i, k)
+.fAExnCpp <- function(Tdeath, y, n, i, k = 1) {
+    .Call(`_lifecontingencies_fAExnCpp`, Tdeath, y, n, i, k)
 }
 
 .pxtCpp <- function(x, t, lx, omega, fractional_method) {
@@ -41,28 +41,28 @@
     .Call(`_lifecontingencies_pxtLifetableCpp`, x, t, lx, minAge, fractional_method)
 }
 
-.fExnCppVec <- function(T, y, n, i, nthreads = 1L) {
-    .Call(`_lifecontingencies_fExnCppVec`, T, y, n, i, nthreads)
+.fExnCppVec <- function(Tdeath, y, n, i, nthreads = 1L) {
+    .Call(`_lifecontingencies_fExnCppVec`, Tdeath, y, n, i, nthreads)
 }
 
-.fAxnCppVec <- function(T, y, n, i, m, k = 1, nthreads = 1L) {
-    .Call(`_lifecontingencies_fAxnCppVec`, T, y, n, i, m, k, nthreads)
+.fAxnCppVec <- function(Tdeath, y, n, i, m, k = 1, nthreads = 1L) {
+    .Call(`_lifecontingencies_fAxnCppVec`, Tdeath, y, n, i, m, k, nthreads)
 }
 
-.fIAxnCppVec <- function(T, y, n, i, m, k = 1, nthreads = 1L) {
-    .Call(`_lifecontingencies_fIAxnCppVec`, T, y, n, i, m, k, nthreads)
+.fIAxnCppVec <- function(Tdeath, y, n, i, m, k = 1, nthreads = 1L) {
+    .Call(`_lifecontingencies_fIAxnCppVec`, Tdeath, y, n, i, m, k, nthreads)
 }
 
-.fDAxnCppVec <- function(T, y, n, i, m, k = 1, nthreads = 1L) {
-    .Call(`_lifecontingencies_fDAxnCppVec`, T, y, n, i, m, k, nthreads)
+.fDAxnCppVec <- function(Tdeath, y, n, i, m, k = 1, nthreads = 1L) {
+    .Call(`_lifecontingencies_fDAxnCppVec`, Tdeath, y, n, i, m, k, nthreads)
 }
 
-.fAExnCppVec <- function(T, y, n, i, k = 1, nthreads = 1L) {
-    .Call(`_lifecontingencies_fAExnCppVec`, T, y, n, i, k, nthreads)
+.fAExnCppVec <- function(Tdeath, y, n, i, k = 1, nthreads = 1L) {
+    .Call(`_lifecontingencies_fAExnCppVec`, Tdeath, y, n, i, k, nthreads)
 }
 
-.faxnCppVec <- function(T, y, n, i, m, k = 1, advance = TRUE, nthreads = 1L) {
-    .Call(`_lifecontingencies_faxnCppVec`, T, y, n, i, m, k, advance, nthreads)
+.faxnCppVec <- function(Tdeath, y, n, i, m, k = 1, advance = TRUE, nthreads = 1L) {
+    .Call(`_lifecontingencies_faxnCppVec`, Tdeath, y, n, i, m, k, advance, nthreads)
 }
 
 .fAxyznCppVec <- function(deathsTimeXyz, y, n, i, m, k = 1, joint = TRUE, nthreads = 1L) {
