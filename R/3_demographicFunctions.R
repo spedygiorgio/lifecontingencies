@@ -276,107 +276,6 @@ setMethod("pxt", "mdt",
                    fractional = fractional)
 })
 
-#survival probability between age x and x+t
-pxtold <- function(object, x, t, fractional = "linear", decrement)
-{
-  out <- NULL
-  #checks
-  if (!inherits(object, c("lifetable","actuarialtable","mdt")))
-    stop("Error! Only lifetable, actuarialtable or mdt classes are accepted")
-  
-  fractional <- testfractionnalarg(fractional)
-  
-  if (is(object,"mdt")) {
-    #specific function for multiple decrements
-    out <-
-      ifelse(
-        missing(decrement), 1 - .qxt.mdt(object = object,x = x,t = t),
-        1 - .qxt.mdt(object = object,x = x,t = t,decrement = decrement)
-      )
-    return(out)
-  }
-  
-  #class(object) %in% c("lifetable","actuarialtable") 
-  if (missing(x))
-    stop("Missing x")
-  if (any(x < 0, t < 0))
-    stop("Check x or t domain")
-  if (missing(t))
-    t = 1 #default 1
-  omega = getOmega(object)
-  #if the starting age is fractional apply probability laws
-  if ((x - floor(x)) > 0) {
-    integerAge = floor(x)
-    excess = x - floor(x)
-    texcess_p_floorx <- pxtold(object = object, x = integerAge, 
-      fractional=fractional, t = excess + t, decrement = decrement)
-    
-    excess_p_floorx <- pxtold(object = object, x = integerAge, 
-      fractional=fractional, t = excess, decrement = decrement
-    )
-    out = texcess_p_floorx / excess_p_floorx
-    return(out)
-  }
-  #Rosa Corrales Patch
- # if ((object@lx[omega] > 0) &&
-  #    (x + t) == (omega + 1)) {
-  #  out <- 1 / object@lx[which(object@x == x)]
-  #} else {
-    #before x+t>=omega
-    if ((x + t) >= omega + 1)
-      return(0)
-
-  if((x + t) > omega){ # x + t is between last lx > 0 and 0
-
-    z <- t %% 1 #the fraction of year
-    #linearly interpolates if fractional age
-    pl <-
-      object@lx[which(object@x == floor(t + x))] / object@lx[which(object@x ==
-                                                                     x)] # Kevin Owens: fix on this line, moving it out of the linear if statement so it can be used in other assumptions
-    if (fractional == "linear") {
-      ph <- 0
-      out <- z * ph + (1 - z) * pl
-    } else if (fractional == "constant force") {
-      out <- pl * pxtold(object = object, x = (x + floor(t)),t = 1, fractional=fractional) ^ z # fix on this line
-    } else if (fractional == "hyperbolic") {
-      out <-
-        pl * pxtold(object = object, x = (x + floor(t)),t = 1, fractional=fractional) / (1 - (1 - z) * qxtold(
-          object = object, x = (x + floor(t)),t = 1
-        )) # Kevin Owens: fix on this line
-    }
-  }
-  else # x + t is less that or equal to omega
-    #fractional ages
-  {
-    if ((t %% 1) == 0)
-    { 
-      out <-
-        object@lx[which(object@x == t + x)] / object@lx[which(object@x == x)]
-    }else {
-      z <- t %% 1 #the fraction of year
-      #linearly interpolates if fractional age
-      pl <-
-        object@lx[which(object@x == floor(t + x))] / object@lx[which(object@x ==
-                                                                       x)] # Kevin Owens: fix on this line, moving it out of the linear if statement so it can be used in other assumptions
-      if (fractional == "linear") {
-        ph <-
-          object@lx[which(object@x == ceiling(t + x))] / object@lx[which(object@x ==
-                                                                           x)]
-        out <- z * ph + (1 - z) * pl
-      } else if (fractional == "constant force") {
-        out <- pl * pxtold(object = object, x = (x + floor(t)),t = 1, fractional=fractional) ^ z # fix on this line
-      } else if (fractional == "hyperbolic") {
-        out <-
-          pl * pxtold(object = object, x = (x + floor(t)),t = 1, fractional=fractional) / (1 - (1 - z) * qxtold(
-            object = object, x = (x + floor(t)),t = 1, fractional=fractional
-          )) # Kevin Owens: fix on this line
-      }
-    }
-  }
-
-  #  }
-  return(out)
-}
 
 
 .forceOfMortality <- function(object,x)
@@ -559,22 +458,6 @@ setMethod("qxt", "ANY",
 setMethod("qxt", "lifetable", .qxtComplement)
 setMethod("qxt", "mdt", .qxtComplement)
 
-qxtold <- function(object, x, t, fractional="linear", decrement)
-{
-  out<-NULL
-  #checks
-  if(!inherits(object, c("lifetable","actuarialtable","mdt"))) 
-    stop("Error! Only lifetable, actuarialtable or mdt classes are accepted")
-  if(missing(x)) 
-    stop("Missing x")
-  if(any(x<0,t<0)) 
-    stop("Check x or t domain")
-  if(missing(t)) 
-    t<-1 #default 1
-  #complement of pxt
-  out <- 1-pxtold(object=object, x=x, t=t, fractional=fractional, decrement=decrement)
-  return(out)
-}
 
 
 #' Expected residual life.
@@ -920,13 +803,6 @@ qxyzt <- function(tablesList,x,t, status="joint",fractional=rep("linear",length(
 	return(out)
 }
 
-#probability to die between time n and n+t
-.qxnt<-function(object, x,n,t=1,...)
-{
-	out <- numeric(1)
-	out <- pxtold(object=object,x=x,t=n,...)*qxtold(object=object,x=x+n,t=t)
-	return(out)
-}
 
 
 .qxyznt <- function(tablesList,x,n,t=1, status="joint")
