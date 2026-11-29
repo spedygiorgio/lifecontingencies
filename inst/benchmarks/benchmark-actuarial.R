@@ -1,12 +1,18 @@
 library(lifecontingencies)
 data(soa08Act)
 
+
+# Legacy reference implementations (kept outside the package namespace).
+legacy <- new.env(parent = asNamespace("lifecontingencies"))
+sys.source(system.file("reference", "legacy-reference.R", package = "lifecontingencies"),
+           envir = legacy)
+
 # Legacy actuarial accuracy comparisons and performance measurements.
 # These are development benchmarks and are intentionally not run by testthat.
-axn_old_x <- Vectorize(lifecontingencies:::axnold, "x")
-axn_old_n <- Vectorize(lifecontingencies:::axnold, "n")
-Axn_old_x <- Vectorize(lifecontingencies:::Axnold, "x")
-Axn_old_n <- Vectorize(lifecontingencies:::Axnold, "n")
+axn_old_x <- Vectorize(legacy$axnold, "x")
+axn_old_n <- Vectorize(legacy$axnold, "n")
+Axn_old_x <- Vectorize(legacy$Axnold, "x")
+Axn_old_n <- Vectorize(legacy$Axnold, "n")
 
 stopifnot(all.equal(axn(soa08Act, x = 1:100, payment = "advance"),
                     axn_old_x(soa08Act, x = 1:100, payment = "advance")))

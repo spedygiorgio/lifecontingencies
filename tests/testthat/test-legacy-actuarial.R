@@ -3,6 +3,12 @@ library(lifecontingencies)
 
 data(soa08Act)
 
+
+# Legacy reference implementations (kept outside the package namespace).
+legacy <- new.env(parent = asNamespace("lifecontingencies"))
+sys.source(system.file("reference", "legacy-reference.R", package = "lifecontingencies"),
+           envir = legacy)
+
 context("Legacy actuarial regression tests")
 
 test_that("abbreviated actuarial arguments remain supported", {
@@ -37,9 +43,9 @@ test_that("multiple-table annuity vectorization agrees with scalar implementatio
 })
 
 test_that("Axn agrees with the historical implementation", {
-  Axn_old_x <- Vectorize(lifecontingencies:::Axnold, "x")
-  Axn_old_n <- Vectorize(lifecontingencies:::Axnold, "n")
-  Axn_old_m <- Vectorize(lifecontingencies:::Axnold, "m")
+  Axn_old_x <- Vectorize(legacy$Axnold, "x")
+  Axn_old_n <- Vectorize(legacy$Axnold, "n")
+  Axn_old_m <- Vectorize(legacy$Axnold, "m")
 
   for (k in c(1, 2, 4)) {
     expect_equal(Axn(soa08Act, x = 30:35 + 0.5, n = 10, i = 0.06, k = k),
@@ -55,9 +61,9 @@ test_that("Axn agrees with the historical implementation", {
 })
 
 test_that("axn agrees with the historical implementation", {
-  axn_old_x <- Vectorize(lifecontingencies:::axnold, "x")
-  axn_old_n <- Vectorize(lifecontingencies:::axnold, "n")
-  axn_old_m <- Vectorize(lifecontingencies:::axnold, "m")
+  axn_old_x <- Vectorize(legacy$axnold, "x")
+  axn_old_n <- Vectorize(legacy$axnold, "n")
+  axn_old_m <- Vectorize(legacy$axnold, "m")
 
   for (payment in c("due", "arrears", "immediate", "advance")) {
     expect_equal(axn(soa08Act, x = 1:100, payment = payment),

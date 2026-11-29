@@ -2,6 +2,12 @@ library(testthat)
 library(lifecontingencies)
 
 data(soa08Act)
+
+# Legacy reference implementations (kept outside the package namespace).
+legacy <- new.env(parent = asNamespace("lifecontingencies"))
+sys.source(system.file("reference", "legacy-reference.R", package = "lifecontingencies"),
+           envir = legacy)
+
 context("Legacy demographic regression tests")
 
 test_that("pxt supports historical fractional interpolation abbreviations", {
@@ -40,8 +46,8 @@ test_that("invalid demographic arguments are rejected", {
 })
 
 test_that("pxt agrees with the historical implementation for fractional ages and times", {
-  pXt_old <- Vectorize(lifecontingencies:::pxtold, "x")
-  pxT_old <- Vectorize(lifecontingencies:::pxtold, "t")
+  pXt_old <- Vectorize(legacy$pxtold, "x")
+  pxT_old <- Vectorize(legacy$pxtold, "t")
   check_x <- function(frac) {
     ages <- seq(1, 100, by = 1/4)
     expect_lt(sum(abs(pxt(soa08Act, x = ages, t = 1/3, fractional = frac) -
