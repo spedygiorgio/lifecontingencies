@@ -63,7 +63,7 @@
                         <h4 data-toc-skip class="author">C. Dutang and
 G.A. Spedicato</h4>
             
-            <h4 data-toc-skip class="date">29 November, 2026</h4>
+            <h4 data-toc-skip class="date">09 December, 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/spedygiorgio/lifecontingencies/blob/master/vignettes/compute-detail.Rmd" class="external-link"><code>vignettes/compute-detail.Rmd</code></a></small>
       <div class="d-none name"><code>compute-detail.Rmd</code></div>
@@ -131,36 +131,20 @@ assumptions for all
 <span><span class="co">#&gt; Date:     </span></span>
 <span><span class="co">#&gt; BugReport: https://github.com/spedygiorgio/lifecontingencies/issues</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"soa08Act"</span><span class="op">)</span></span>
-<span><span class="va">pXt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Vectorize.html" class="external-link">Vectorize</a></span><span class="op">(</span><span class="fu">lifecontingencies</span><span class="fu">:::</span><span class="va">pxtold</span>, <span class="st">"x"</span><span class="op">)</span></span>
-<span><span class="va">pxT</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Vectorize.html" class="external-link">Vectorize</a></span><span class="op">(</span><span class="fu">lifecontingencies</span><span class="fu">:::</span><span class="va">pxtold</span>, <span class="st">"t"</span><span class="op">)</span></span>
-<span><span class="va">pxtvect</span> <span class="op">&lt;-</span> <span class="va">pxt</span></span>
 <span></span>
 <span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">/</span><span class="fl">3</span></span>
 <span><span class="co">#non integer time</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>t<span class="op">=</span><span class="va">z</span>, <span class="fu">pxtvect</span><span class="op">(</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="fl">100</span>, t<span class="op">=</span><span class="va">z</span>, fractional <span class="op">=</span> <span class="st">"lin"</span><span class="op">)</span>, <span class="fu">pxT</span><span class="op">(</span>object<span class="op">=</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="fl">100</span>, t<span class="op">=</span><span class="va">z</span>, fractional <span class="op">=</span> <span class="st">"lin"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;              t                    </span></span>
-<span><span class="co">#&gt; [1,] 0.3333333 0.8639604 0.8639604</span></span>
-<span><span class="co">#&gt; [2,] 0.6666667 0.7279208 0.7279208</span></span>
-<span><span class="co">#&gt; [3,] 1.0000000 0.5918812 0.5918812</span></span>
-<span><span class="co">#&gt; [4,] 1.3333333 0.5056079 0.5056079</span></span>
-<span><span class="co">#&gt; [5,] 1.6666667 0.4193345 0.4193345</span></span>
-<span><span class="co">#&gt; [6,] 2.0000000 0.3330612 0.3330612</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>t<span class="op">=</span><span class="va">z</span>, <span class="fu">pxtvect</span><span class="op">(</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="fl">100</span>, t<span class="op">=</span><span class="va">z</span>, fractional <span class="op">=</span> <span class="st">"hyp"</span><span class="op">)</span>, <span class="fu">pxT</span><span class="op">(</span>object<span class="op">=</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="fl">100</span>, t<span class="op">=</span><span class="va">z</span>, fractional <span class="op">=</span> <span class="st">"hyp"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;              t                    </span></span>
-<span><span class="co">#&gt; [1,] 0.3333333 0.8131121 0.8131121</span></span>
-<span><span class="co">#&gt; [2,] 0.6666667 0.6850791 0.6850791</span></span>
-<span><span class="co">#&gt; [3,] 1.0000000 0.5918812 0.5918812</span></span>
-<span><span class="co">#&gt; [4,] 1.3333333 0.4701083 0.4701083</span></span>
-<span><span class="co">#&gt; [5,] 1.6666667 0.3898924 0.3898924</span></span>
-<span><span class="co">#&gt; [6,] 2.0000000 0.3330612 0.3330612</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>t<span class="op">=</span><span class="va">z</span>, <span class="fu">pxtvect</span><span class="op">(</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="fl">100</span>, t<span class="op">=</span><span class="va">z</span>, fractional <span class="op">=</span> <span class="st">"exp"</span><span class="op">)</span>, <span class="fu">pxT</span><span class="op">(</span>object<span class="op">=</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="fl">100</span>, t<span class="op">=</span><span class="va">z</span>, fractional <span class="op">=</span> <span class="st">"exp"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;              t                    </span></span>
-<span><span class="co">#&gt; [1,] 0.3333333 0.8396111 0.8396111</span></span>
-<span><span class="co">#&gt; [2,] 0.6666667 0.7049468 0.7049468</span></span>
-<span><span class="co">#&gt; [3,] 1.0000000 0.5918812 0.5918812</span></span>
-<span><span class="co">#&gt; [4,] 1.3333333 0.4886498 0.4886498</span></span>
-<span><span class="co">#&gt; [5,] 1.6666667 0.4034232 0.4034232</span></span>
-<span><span class="co">#&gt; [6,] 2.0000000 0.3330612 0.3330612</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>t <span class="op">=</span> <span class="va">z</span>,</span>
+<span>      linear <span class="op">=</span> <span class="fu"><a href="../reference/pxt.html">pxt</a></span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="fl">100</span>, t <span class="op">=</span> <span class="va">z</span>, fractional <span class="op">=</span> <span class="st">"lin"</span><span class="op">)</span>,</span>
+<span>      hyperbolic <span class="op">=</span> <span class="fu"><a href="../reference/pxt.html">pxt</a></span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="fl">100</span>, t <span class="op">=</span> <span class="va">z</span>, fractional <span class="op">=</span> <span class="st">"hyp"</span><span class="op">)</span>,</span>
+<span>      constant.force <span class="op">=</span> <span class="fu"><a href="../reference/pxt.html">pxt</a></span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="fl">100</span>, t <span class="op">=</span> <span class="va">z</span>, fractional <span class="op">=</span> <span class="st">"exp"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;              t    linear hyperbolic constant.force</span></span>
+<span><span class="co">#&gt; [1,] 0.3333333 0.8639604  0.8131121      0.8396111</span></span>
+<span><span class="co">#&gt; [2,] 0.6666667 0.7279208  0.6850791      0.7049468</span></span>
+<span><span class="co">#&gt; [3,] 1.0000000 0.5918812  0.5918812      0.5918812</span></span>
+<span><span class="co">#&gt; [4,] 1.3333333 0.5056079  0.4701083      0.4886498</span></span>
+<span><span class="co">#&gt; [5,] 1.6666667 0.4193345  0.3898924      0.4034232</span></span>
+<span><span class="co">#&gt; [6,] 2.0000000 0.3330612  0.3330612      0.3330612</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="examples-of-non-integer-ages">Examples of non-integer ages<a class="anchor" aria-label="anchor" href="#examples-of-non-integer-ages"></a>
@@ -168,33 +152,18 @@ assumptions for all
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fl">50</span><span class="op">+</span><span class="fl">0</span><span class="op">:</span><span class="fl">6</span><span class="op">/</span><span class="fl">6</span></span>
 <span><span class="co">#non-integer age</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>x<span class="op">=</span><span class="va">x</span>, <span class="fu">pxtvect</span><span class="op">(</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="va">x</span>, t<span class="op">=</span><span class="fl">1</span>, fractional <span class="op">=</span> <span class="st">"lin"</span><span class="op">)</span>, <span class="fu">pXt</span><span class="op">(</span>object<span class="op">=</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="va">x</span>, t<span class="op">=</span><span class="fl">1</span>, fractional <span class="op">=</span> <span class="st">"lin"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;             x                    </span></span>
-<span><span class="co">#&gt; [1,] 50.00000 0.9940801 0.9940801</span></span>
-<span><span class="co">#&gt; [2,] 50.16667 0.9939968 0.9939968</span></span>
-<span><span class="co">#&gt; [3,] 50.33333 0.9939134 0.9939134</span></span>
-<span><span class="co">#&gt; [4,] 50.50000 0.9938298 0.9938298</span></span>
-<span><span class="co">#&gt; [5,] 50.66667 0.9937460 0.9937460</span></span>
-<span><span class="co">#&gt; [6,] 50.83333 0.9936620 0.9936620</span></span>
-<span><span class="co">#&gt; [7,] 51.00000 0.9935779 0.9935779</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>x<span class="op">=</span><span class="va">x</span>, <span class="fu">pxtvect</span><span class="op">(</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="va">x</span>, t<span class="op">=</span><span class="fl">1</span>, fractional <span class="op">=</span> <span class="st">"hyp"</span><span class="op">)</span>, <span class="fu">pXt</span><span class="op">(</span>object<span class="op">=</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="va">x</span>, t<span class="op">=</span><span class="fl">1</span>, fractional <span class="op">=</span> <span class="st">"hyp"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;             x                    </span></span>
-<span><span class="co">#&gt; [1,] 50.00000 0.9940801 0.9940801</span></span>
-<span><span class="co">#&gt; [2,] 50.16667 0.9939960 0.9939960</span></span>
-<span><span class="co">#&gt; [3,] 50.33333 0.9939120 0.9939120</span></span>
-<span><span class="co">#&gt; [4,] 50.50000 0.9938282 0.9938282</span></span>
-<span><span class="co">#&gt; [5,] 50.66667 0.9937446 0.9937446</span></span>
-<span><span class="co">#&gt; [6,] 50.83333 0.9936612 0.9936612</span></span>
-<span><span class="co">#&gt; [7,] 51.00000 0.9935779 0.9935779</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>x<span class="op">=</span><span class="va">x</span>, <span class="fu">pxtvect</span><span class="op">(</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="va">x</span>, t<span class="op">=</span><span class="fl">1</span>, fractional <span class="op">=</span> <span class="st">"exp"</span><span class="op">)</span>, <span class="fu">pXt</span><span class="op">(</span>object<span class="op">=</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="va">x</span>, t<span class="op">=</span><span class="fl">1</span>, fractional <span class="op">=</span> <span class="st">"exp"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;             x                    </span></span>
-<span><span class="co">#&gt; [1,] 50.00000 0.9940801 0.9940801</span></span>
-<span><span class="co">#&gt; [2,] 50.16667 0.9939964 0.9939964</span></span>
-<span><span class="co">#&gt; [3,] 50.33333 0.9939127 0.9939127</span></span>
-<span><span class="co">#&gt; [4,] 50.50000 0.9938290 0.9938290</span></span>
-<span><span class="co">#&gt; [5,] 50.66667 0.9937453 0.9937453</span></span>
-<span><span class="co">#&gt; [6,] 50.83333 0.9936616 0.9936616</span></span>
-<span><span class="co">#&gt; [7,] 51.00000 0.9935779 0.9935779</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>,</span>
+<span>      linear <span class="op">=</span> <span class="fu"><a href="../reference/pxt.html">pxt</a></span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="va">x</span>, t <span class="op">=</span> <span class="fl">1</span>, fractional <span class="op">=</span> <span class="st">"lin"</span><span class="op">)</span>,</span>
+<span>      hyperbolic <span class="op">=</span> <span class="fu"><a href="../reference/pxt.html">pxt</a></span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="va">x</span>, t <span class="op">=</span> <span class="fl">1</span>, fractional <span class="op">=</span> <span class="st">"hyp"</span><span class="op">)</span>,</span>
+<span>      constant.force <span class="op">=</span> <span class="fu"><a href="../reference/pxt.html">pxt</a></span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="va">x</span>, t <span class="op">=</span> <span class="fl">1</span>, fractional <span class="op">=</span> <span class="st">"exp"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;             x    linear hyperbolic constant.force</span></span>
+<span><span class="co">#&gt; [1,] 50.00000 0.9940801  0.9940801      0.9940801</span></span>
+<span><span class="co">#&gt; [2,] 50.16667 0.9939968  0.9939960      0.9939964</span></span>
+<span><span class="co">#&gt; [3,] 50.33333 0.9939134  0.9939120      0.9939127</span></span>
+<span><span class="co">#&gt; [4,] 50.50000 0.9938298  0.9938282      0.9938290</span></span>
+<span><span class="co">#&gt; [5,] 50.66667 0.9937460  0.9937446      0.9937453</span></span>
+<span><span class="co">#&gt; [6,] 50.83333 0.9936620  0.9936612      0.9936616</span></span>
+<span><span class="co">#&gt; [7,] 51.00000 0.9935779  0.9935779      0.9935779</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="examples-of-large-ages">Examples of large ages<a class="anchor" aria-label="anchor" href="#examples-of-large-ages"></a>
@@ -202,19 +171,19 @@ assumptions for all
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fl">135</span><span class="op">:</span><span class="fl">145</span></span>
 <span><span class="co">#high-age</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>x<span class="op">=</span><span class="va">x</span>, <span class="fu">pxtvect</span><span class="op">(</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="va">x</span>, t<span class="op">=</span><span class="fl">1</span><span class="op">)</span>, <span class="fu">pXt</span><span class="op">(</span>object<span class="op">=</span><span class="va">soa08Act</span>, x<span class="op">=</span><span class="va">x</span>, t<span class="op">=</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;         x                          </span></span>
-<span><span class="co">#&gt;  [1,] 135 1.932519e-06 1.932519e-06</span></span>
-<span><span class="co">#&gt;  [2,] 136 5.431077e-07 5.431077e-07</span></span>
-<span><span class="co">#&gt;  [3,] 137 1.350422e-07 1.350422e-07</span></span>
-<span><span class="co">#&gt;  [4,] 138 2.935883e-08 2.935883e-08</span></span>
-<span><span class="co">#&gt;  [5,] 139 5.508989e-09 5.508989e-09</span></span>
-<span><span class="co">#&gt;  [6,] 140 0.000000e+00 0.000000e+00</span></span>
-<span><span class="co">#&gt;  [7,] 141 0.000000e+00 0.000000e+00</span></span>
-<span><span class="co">#&gt;  [8,] 142 0.000000e+00 0.000000e+00</span></span>
-<span><span class="co">#&gt;  [9,] 143 0.000000e+00 0.000000e+00</span></span>
-<span><span class="co">#&gt; [10,] 144 0.000000e+00 0.000000e+00</span></span>
-<span><span class="co">#&gt; [11,] 145 0.000000e+00 0.000000e+00</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, <span class="fu"><a href="../reference/pxt.html">pxt</a></span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="va">x</span>, t <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         x             </span></span>
+<span><span class="co">#&gt;  [1,] 135 1.932519e-06</span></span>
+<span><span class="co">#&gt;  [2,] 136 5.431077e-07</span></span>
+<span><span class="co">#&gt;  [3,] 137 1.350422e-07</span></span>
+<span><span class="co">#&gt;  [4,] 138 2.935883e-08</span></span>
+<span><span class="co">#&gt;  [5,] 139 5.508989e-09</span></span>
+<span><span class="co">#&gt;  [6,] 140 0.000000e+00</span></span>
+<span><span class="co">#&gt;  [7,] 141 0.000000e+00</span></span>
+<span><span class="co">#&gt;  [8,] 142 0.000000e+00</span></span>
+<span><span class="co">#&gt;  [9,] 143 0.000000e+00</span></span>
+<span><span class="co">#&gt; [10,] 144 0.000000e+00</span></span>
+<span><span class="co">#&gt; [11,] 145 0.000000e+00</span></span></code></pre></div>
 <div id="refs" class="references csl-bib-body hanging-indent" entry-spacing="0">
 <div id="ref-bowers1997actuarial" class="csl-entry">
 Bowers, N. L., D. A. Jones, H. U. Gerber, C. J. Nesbitt, and J. C.

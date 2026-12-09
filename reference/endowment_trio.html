@@ -246,7 +246,6 @@ contract by contract (<code>Axn</code> takes a single scalar <code>i</code>).</p
 <span class="r-in"><span>  <span class="fu">Axn</span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="fl">35</span>, n <span class="op">=</span> <span class="fl">30</span>, i <span class="op">=</span> <span class="fl">0.06</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.2067226</span>
 <span class="r-in"><span><span class="fu">AExn</span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">35</span>, <span class="fl">45</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>m argument has been recycled to match the maximum length of x, m and n</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.2067226 0.3448057</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## axn (survival annuity, legacy example)</span></span></span>
@@ -262,7 +261,6 @@ contract by contract (<code>Axn</code> takes a single scalar <code>i</code>).</p
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5.719212</span>
 <span class="r-in"><span><span class="co"># Vectorization over x and n:</span></span></span>
 <span class="r-in"><span><span class="fu">axn</span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">65</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">12</span>, payment <span class="op">=</span> <span class="st">"due"</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>m argument has been recycled to match the maximum length of x, m and n</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7.024080 9.018623</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

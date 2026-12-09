@@ -4,6 +4,26 @@
 
 CRAN release: 2026-11-22
 
+- Removed the legacy internal functions `pxtold()`, `qxtold()`,
+  `.qxnt()`, `axnold()` and `Axnold()` from the package namespace (file
+  `R/5b_BackupActuarialFunctions.R` deleted). They are kept verbatim in
+  `inst/reference/legacy-reference.R` and loaded only by the regression
+  tests, the benchmarks in `inst/benchmarks/`, so they remain an
+  independent numerical reference. The `compute-detail` vignette now
+  uses the public (vectorised)
+  [`pxt()`](https://spedygiorgio.github.io/lifecontingencies/reference/pxt.md).
+- [`Exn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md)
+  and
+  [`AExn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md)
+  are fully vectorised over `x`, `n` and `i` (scalars are recycled);
+  regression tests now check every vector call against the
+  element-by-element result.
+  [`Axn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md)
+  and
+  [`axn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md)
+  no longer warn when a scalar argument (e.g. the default `m = 0`) is
+  silently recycled; a warning is still raised for incompatible
+  non-scalar lengths.
 - The `mdt` (multiple decrement table) validity method now rejects
   tables that would imply a negative survival probability (GH
   [\#34](https://github.com/spedygiorgio/lifecontingencies/issues/34)).
