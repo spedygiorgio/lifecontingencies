@@ -1,5 +1,12 @@
 # lifecontingencies 1.6.4
 
+* New product-based interface for premiums and reserves: `premium()` and
+  `reserve()` cover endowment, term, pure endowment, whole life and (deferred,
+  temporary) life annuities, with limited, single and fractional premiums.
+  `expenseLoading()` describes continental (alpha, beta, gamma) expense
+  loadings and the Zillmer rate. Reserves are available on a net, gross
+  (inventory) or Zillmer basis, with the prospective, retrospective or
+  recursive (Fackler) method. New vignette "Premiums and reserves".
 * Removed the legacy internal functions `pxtold()`, `qxtold()`, `.qxnt()`,
   `axnold()` and `Axnold()` from the package namespace (file
   `R/5b_BackupActuarialFunctions.R` deleted). They are kept verbatim in

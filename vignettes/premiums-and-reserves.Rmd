@@ -1,0 +1,146 @@
+---
+title: "Premiums and reserves"
+author: "G.A. Spedicato"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+output: rmarkdown::html_vignette
+bibliography: lifecontingenciesBiblio.bib
+vignette: >
+  %\VignetteIndexEntry{Premiums and reserves}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE, comment = "#>")
+```
+
+```{r load, message = FALSE}
+library(lifecontingencies)
+data(soa08Act)  # SOA Illustrative Life Table, i = 6%
+S <- 100000     # sum insured
+```
+
+Premiums and reserves are compositions of the elementary actuarial values
+already in the package: `Axn()` (term insurance), `Exn()` (pure endowment),
+`AExn()` (endowment) and `axn()` (life annuities). This vignette shows the
+composition first, then the product-based interface `premium()` / `reserve()`
+that performs it, adds expense loadings and the Zillmer reserve, and checks the
+results three ways.
+
+# From elementary values to a premium
+
+By the equivalence principle the net annual premium of a 20-year endowment on
+a life aged 40 equalises the expected present values of benefits and premiums:
+$P\,\ddot a_{40:\overline{20}|} = S\,A_{40:\overline{20}|}$.
+
+```{r byhand}
+S * AExn(soa08Act, x = 40, n = 20) / axn(soa08Act, x = 40, n = 20)
+```
+
+`premium()` does the same from a description of the product:
+
+```{r premium}
+premium(soa08Act, "endowment", x = 40, n = 20, benefit = S)
+```
+
+The available products are
+
+| `product`         | contract                         | benefit value                       |
+|-------------------|----------------------------------|-------------------------------------|
+| `"endowment"`     | mista                            | `AExn(x, n)`                        |
+| `"term"`          | temporanea caso morte            | `Axn(x, n)`                         |
+| `"pureEndowment"` | capitale differito               | `Exn(x, n)`                         |
+| `"wholeLife"`     | vita intera                      | `Axn(x)`                            |
+| `"annuity"`       | rendita vitalizia (differita)    | `axn(x, n, m)`                      |
+
+Premiums can be limited (`premiumTerm`), single (`premiumTerm = 0`) or
+fractional (`premiumFrequency`); the function returns the *annual* premium and
+is vectorised over the age and the terms.
+
+```{r premium-variants}
+premium(soa08Act, "wholeLife", x = 40, benefit = S, premiumTerm = 10)
+premium(soa08Act, "endowment", x = 40, n = 20, benefit = S, premiumTerm = 0)
+premium(soa08Act, "endowment", x = 40, n = 20, benefit = S,
+        premiumFrequency = 12) / 12  # monthly instalment
+premium(soa08Act, "term", x = c(30, 40, 50), n = 20, benefit = S)
+premium(soa08Act, "annuity", x = 40, m = 25, benefit = 12000)  # paid during deferment
+```
+
+# Expense loadings
+
+`expenseLoading()` describes the continental loadings: acquisition costs
+$\alpha$ (fraction of the sum insured, at inception), collection costs $\beta$
+(fraction of each gross premium) and administration costs $\gamma$ (fraction of
+the sum insured per year, for the whole term). The gross premium solves
+$$P'\,\ddot a^{P} = S A + \alpha S + \beta P'\ddot a^{P} + \gamma S\,\ddot a^{n}.$$
+
+```{r gross}
+load <- expenseLoading(alpha = 0.04, beta = 0.05, gamma = 0.002)
+load
+premium(soa08Act, "endowment", x = 40, n = 20, benefit = S, expenses = load)
+```
+
+# Reserves
+
+`reserve()` takes the same description plus the valuation time `t` and a
+`basis`:
+
+* `"net"`: future benefits less future net premiums (riserva pura);
+* `"gross"`: future benefits and expenses less future gross premiums net of
+  collection costs (riserva di inventario); it equals $-\alpha S$ at inception;
+* `"zillmer"`: the net reserve less the unamortised Zillmer amount,
+  ${}_tV^Z = {}_tV - Z S\,\ddot a^{P}_{x+t}/\ddot a^{P}_x$, where the Zillmer
+  rate $Z$ defaults to $\alpha$.
+
+```{r reserves, fig.width = 6, fig.height = 4}
+t <- 0:20
+res <- sapply(c("net", "gross", "zillmer"), function(b)
+  reserve(soa08Act, "endowment", x = 40, n = 20, t = t, benefit = S,
+          expenses = load, basis = b))
+head(round(res, 2))
+matplot(t, res, type = "l", lty = 1:3, col = 1, xlab = "t", ylab = "reserve")
+legend("topleft", colnames(res), lty = 1:3, bty = "n")
+abline(h = 0, col = "grey")
+```
+
+With premiums payable for the whole term, the gross and the Zillmer reserves
+coincide (with $Z = \alpha$). For a limited-premium whole life policy they
+differ, and the Zillmer reserve joins the net reserve when premiums stop:
+
+```{r limited}
+sapply(c("net", "gross", "zillmer"), function(b)
+  reserve(soa08Act, "wholeLife", x = 40, premiumTerm = 10, t = c(5, 10, 15),
+          benefit = S, expenses = load, basis = b))
+```
+
+Regulation usually requires the Zillmer reserve to be floored at zero
+(`pmax(v, 0)`); the function returns the unfloored value.
+
+# Three methods, one answer
+
+The prospective, retrospective and recursive (Fackler) methods agree whenever
+the premium satisfies the equivalence principle on the same basis, which makes
+them a useful check:
+
+```{r methods}
+sapply(c("prospective", "retrospective", "recursive"), function(m)
+  reserve(soa08Act, "term", x = 40, n = 20, t = c(5, 10), benefit = S,
+          expenses = load, basis = "zillmer", method = m))
+```
+
+A premium different from the equivalence one (for example a commercial
+premium) can be passed through `premium =`; the three methods then measure
+different things and are no longer expected to agree.
+
+# Check against published values
+
+For the Illustrative Life Table at 6% the classic textbook values
+[@bowers1997actuarial] are $1000\,P_{40} = 10.89$ and
+$1000\,{}_{10}V_{40} = 104.60$:
+
+```{r ilt}
+1000 * premium(soa08Act, "wholeLife", x = 40)
+1000 * reserve(soa08Act, "wholeLife", x = 40, t = 10)
+```
+
+# References
