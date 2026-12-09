@@ -4,6 +4,18 @@
 
 CRAN release: 2026-11-22
 
+- New product-based interface for premiums and reserves:
+  [`premium()`](https://spedygiorgio.github.io/lifecontingencies/reference/premium.md)
+  and
+  [`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)
+  cover endowment, term, pure endowment, whole life and (deferred,
+  temporary) life annuities, with limited, single and fractional
+  premiums.
+  [`expenseLoading()`](https://spedygiorgio.github.io/lifecontingencies/reference/expenseLoading.md)
+  describes continental (alpha, beta, gamma) expense loadings and the
+  Zillmer rate. Reserves are available on a net, gross (inventory) or
+  Zillmer basis, with the prospective, retrospective or recursive
+  (Fackler) method. New vignette “Premiums and reserves”.
 - Removed the legacy internal functions `pxtold()`, `qxtold()`,
   `.qxnt()`, `axnold()` and `Axnold()` from the package namespace (file
   `R/5b_BackupActuarialFunctions.R` deleted). They are kept verbatim in

@@ -8,6 +8,7 @@
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/articles/index.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/articles/multiple_decrement_tables.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/articles/pensionfunding.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/articles/premiums-and-reserves.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/authors.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/index.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/news/index.html</loc></url>
@@ -36,6 +37,7 @@
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/duration.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/exn.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/expenseLoading.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/getDecrements.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/getLifeContingencies.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/getOmega.html</loc></url>
@@ -56,6 +58,7 @@
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/nominal-real-convertible.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/other-demographic-functions.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/plot-mdt-missing-method.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/premium.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/presentValue.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/probs2lifetable.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/pxt.html</loc></url>
@@ -65,6 +68,7 @@
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/qxt.prime.fromMdt.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/rLifeContingencies.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/rLifes.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/reserve.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/rmdt.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/soa08.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/soa08Act.html</loc></url>

@@ -94,6 +94,9 @@
 - [`exn()`](https://spedygiorgio.github.io/lifecontingencies/reference/exn.md)
   : Expected residual life.
 
+- [`expenseLoading()`](https://spedygiorgio.github.io/lifecontingencies/reference/expenseLoading.md)
+  : Expense loadings for premiums and reserves
+
 - [`getDecrements()`](https://spedygiorgio.github.io/lifecontingencies/reference/getDecrements.md)
   :
 
@@ -188,6 +191,9 @@
 - [`plot(`*`<mdt>`*`,`*`<missing>`*`)`](https://spedygiorgio.github.io/lifecontingencies/reference/plot-mdt-missing-method.md)
   : Plot a multiple decrement table
 
+- [`premium()`](https://spedygiorgio.github.io/lifecontingencies/reference/premium.md)
+  : Premium of a life insurance product
+
 - [`presentValue()`](https://spedygiorgio.github.io/lifecontingencies/reference/presentValue.md)
   : Present value of a series of cash flows
 
@@ -222,6 +228,9 @@
 - [`rLife()`](https://spedygiorgio.github.io/lifecontingencies/reference/rLifes.md)
   [`rLifexyz()`](https://spedygiorgio.github.io/lifecontingencies/reference/rLifes.md)
   : Function to generate random future lifetimes
+
+- [`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)
+  : Reserve of a life insurance product
 
 - [`rmdt()`](https://spedygiorgio.github.io/lifecontingencies/reference/rmdt.md)
   : Simulate from a multiple decrement table

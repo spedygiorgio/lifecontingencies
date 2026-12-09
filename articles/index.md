@@ -12,3 +12,5 @@
   lifecontingencies](https://spedygiorgio.github.io/lifecontingencies/articles/pensionfunding.md):
 - [Pensions valuation with lifecontingencies
   package](https://spedygiorgio.github.io/lifecontingencies/articles/PensionPlanVal.md):
+- [Premiums and
+  reserves](https://spedygiorgio.github.io/lifecontingencies/articles/premiums-and-reserves.md):
