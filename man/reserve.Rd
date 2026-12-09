@@ -93,12 +93,31 @@ With remaining values at age \eqn{x+t}:
     It equals \eqn{-Z S} at inception and the net reserve once premiums
     have stopped. Regulation may require flooring it at zero.
 }
-The retrospective reserve accumulates past premiums less past benefits and
-expenses with interest and survivorship. The recursive method applies
+All three methods evaluate the same cash flows, anchored at inception:
+premium instalments at multiples of \code{1/premiumFrequency},
+administration costs at integer durations, annuity payments at multiples of
+\code{1/k} after the deferment, and death benefits paid at the end of the
+\code{1/k}-th of year of death. The prospective reserve values the future
+flows given survival to \code{t}; the retrospective reserve accumulates the
+past flows with interest and survivorship. The recursive method applies
 Fackler's recursion
-\eqn{({}_tV + P_t - E_t)(1+i) = q_{x+t} b_{t+1} + p_{x+t}\,{}_{t+1}V}
-year by year from inception; it requires \code{k = 1},
-\code{premiumFrequency = 1} and integer \code{t}.
+\deqn{({}_sV - C_s)(1+i)^{h} = q\, b + p\,({}_{s+h}V + E_{s+h})}
+over the grid of all payment dates (and the requested \code{t}), where
+\eqn{C_s} are the flows paid at \eqn{s} (premiums with a minus sign),
+\eqn{E_{s+h}} the annuity payments in arrears, \eqn{b} the death benefit
+valued at \eqn{s+h}, and \eqn{p = 1 - q} the survival probability over the
+step. It starts from the reserve just after inception (\eqn{-\alpha S} on
+the gross basis, \eqn{-Z S} on the Zillmer basis, 0 otherwise), so it
+equals the retrospective reserve for any premium. It works with any
+\code{k}, \code{premiumFrequency} and non-integer \code{t}.
+
+At a payment date the reserve is computed just before the payments due in
+advance and just after those due in arrears. Between payment dates the
+reserve accrues with interest and survivorship.
+
+When survival to \code{t} is negligible (in the far tail of the table) the
+retrospective and recursive reserves lose accuracy, because rounding errors
+are divided by the survival probability; the prospective method is stable.
 
 The value at the maturity date is the reserve just before the survival
 benefit is paid (the sum insured for endowments, 0 for term insurance).
