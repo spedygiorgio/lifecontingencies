@@ -107,6 +107,11 @@ jobs:
         run: |
           R CMD check --no-manual --ignore-vignettes lifecontingencies_*.tar.gz \
             || touch check-failed
+          # show the installation log and the test output in the job log
+          tail -n 80 lifecontingencies.Rcheck/00install.out || true
+          if [ -f check-failed ]; then
+            tail -n 80 lifecontingencies.Rcheck/tests/testthat.Rout.fail 2>/dev/null || true
+          fi
 
       - name: Compiler warnings in the package sources (gcc15)
         if: matrix.container == 'gcc15'
