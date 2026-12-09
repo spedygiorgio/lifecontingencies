@@ -3,7 +3,14 @@
 \docType{class}
 \name{selecttable-class}
 \alias{selecttable-class}
+\alias{show,selecttable-method}
 \title{Select and ultimate life table}
+\usage{
+\S4method{show}{selecttable}(object)
+}
+\arguments{
+\item{object}{A \code{selecttable} object.}
+}
 \description{
 S4 class for a select-and-ultimate life table.
 }

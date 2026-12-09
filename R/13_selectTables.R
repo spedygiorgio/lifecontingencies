@@ -44,6 +44,9 @@ setValidity("selecttable", function(object) {
   if (length(check)) check else TRUE
 })
 
+#' @rdname selecttable-class
+#' @param object A \code{selecttable} object.
+#' @export
 setMethod("show", "selecttable", function(object) {
   cat("Select and ultimate table:", object@name, "\n")
   cat("Ages at selection:", min(object@x), "-", max(object@x),

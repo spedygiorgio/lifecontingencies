@@ -80,6 +80,16 @@ sapply(c("prospective", "retrospective", "recursive"), function(m)
   reserve(soa08Act, "term", x = 40, n = 20, t = 10, benefit = S, method = m))
 ```
 
+Two further bases are available. `basis = "fpt"` gives the full preliminary
+term reserve, where the first-year premium only buys one-year term cover, and
+`lossVariance()` measures the risk around the reserve with Hattendorf's
+theorem:
+
+```{r fpt-variance}
+reserve(soa08Act, "wholeLife", x = 40, t = c(1, 5, 10), benefit = S, basis = "fpt")
+sqrt(lossVariance(soa08Act, "endowment", x = 40, n = 20, t = c(0, 10), benefit = S))
+```
+
 The results match the textbook values for the Illustrative Life Table
 [@bowers1997actuarial], $1000\,P_{40} = 10.89$ and
 $1000\,{}_{10}V_{40} = 104.60$:
