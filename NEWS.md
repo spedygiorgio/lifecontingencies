@@ -1,5 +1,8 @@
 # lifecontingencies 1.6.4
 
+* `lossVariance()` returns the variance of the future loss of the products
+  covered by `premium()`/`reserve()` (Hattendorf's theorem), on a net or
+  gross basis. `reserve()` gains `basis = "fpt"` (full preliminary term).
 * New product-based interface for premiums and reserves: `premium()` and
   `reserve()` cover endowment, term, pure endowment, whole life and (deferred,
   temporary) life annuities, with limited, single and fractional premiums.

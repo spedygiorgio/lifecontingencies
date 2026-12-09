@@ -228,8 +228,9 @@ premium <- function(actuarialtable, product = c("endowment", "term",
 #' @param t Time since inception (in years) at which the reserve is computed,
 #'   \eqn{0 \le t \le n + m}. Can be a vector.
 #' @param basis \code{"net"} (riserva pura), \code{"gross"} (riserva di
-#'   inventario: future gross premiums against future benefits and expenses)
-#'   or \code{"zillmer"} (net reserve less the unamortised Zillmer amount).
+#'   inventario: future gross premiums against future benefits and expenses),
+#'   \code{"zillmer"} (net reserve less the unamortised Zillmer amount) or
+#'   \code{"fpt"} (full preliminary term).
 #' @param method \code{"prospective"}, \code{"retrospective"} or
 #'   \code{"recursive"}. The three agree when the premium satisfies the
 #'   equivalence principle on the same basis.
@@ -246,7 +247,15 @@ premium <- function(actuarialtable, product = c("endowment", "term",
 #'   \item zillmer: \eqn{{}_tV^{Z} = {}_tV^{net} - Z S\,
 #'     \ddot a^{P}_{x+t}/\ddot a^{P}_{x}}, where \eqn{Z} is the Zillmer rate.
 #'     It equals \eqn{-Z S} at inception and the net reserve once premiums
-#'     have stopped. Regulation may require flooring it at zero.
+#'     have stopped. Regulation may require flooring it at zero;
+#'   \item fpt (full preliminary term): the first-year premium only buys
+#'     one-year term cover, \eqn{S A^1_{x:\overline{1}|}}, and the renewal
+#'     premium is the net premium of the same contract issued at \eqn{x+1} for
+#'     \eqn{n-1} years with one year less of premiums. Hence
+#'     \eqn{{}_0V^{FPT} = {}_1V^{FPT} = 0} and
+#'     \eqn{{}_tV^{FPT}_x = {}_{t-1}V_{x+1}} for \eqn{t \ge 1}. It applies to
+#'     insurance products with at least two years of premiums; expenses are
+#'     ignored and reserves inside the first policy year are not provided.
 #' }
 #' The retrospective reserve accumulates past premiums less past benefits and
 #' expenses with interest and survivorship. The recursive method applies
@@ -279,7 +288,7 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
                     "pureEndowment", "wholeLife", "annuity"), x, n = NULL, t,
                     i = actuarialtable@interest, benefit = 1, m = 0, k = 1,
                     premiumTerm = NULL, premiumFrequency = 1, expenses = NULL,
-                    basis = c("net", "gross", "zillmer"),
+                    basis = c("net", "gross", "zillmer", "fpt"),
                     method = c("prospective", "retrospective", "recursive"),
                     premium = NULL, payment = "advance")
 {
@@ -297,6 +306,9 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
   term <- ct$n + ct$m           # total duration of the contract
   if (any(t < 0 | t > term))
     stop("t must lie between 0 and the contract duration ", term)
+  if (basis == "fpt")
+    return(.lcFPT(actuarialtable, product, x, ct, t, i, benefit, k,
+                  premiumFrequency, method, premium, payment))
 
   # loadings relevant to the basis
   ld <- switch(basis,
@@ -417,4 +429,107 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
     V[s + 2L] <- (start * (1 + i) - q * death) / p
   }
   V[t + 1L]
+}
+
+# Full preliminary term: renewal contract issued at x + 1 for n - 1 years.
+.lcFPT <- function(tb, product, x, ct, t, i, benefit, k, freq, method,
+                   premium, payment)
+{
+  if (product == "annuity")
+    stop("the full preliminary term basis applies to insurance products only")
+  if (!is.null(premium))
+    stop("a premium cannot be supplied with basis = \"fpt\"")
+  if (ct$premiumTerm < 2)
+    stop("the full preliminary term basis needs at least two years of premiums")
+  if (any(t > 0 & t < 1))
+    stop("full preliminary term reserves inside the first policy year are not provided")
+  vapply(t, function(s) {
+    if (s == 0) return(0)
+    reserve(tb, product, x = x + 1, n = ct$n - 1, t = s - 1, i = i,
+            benefit = benefit, k = k, premiumTerm = ct$premiumTerm - 1,
+            premiumFrequency = freq, basis = "net", method = method,
+            payment = payment)
+  }, numeric(1))
+}
+
+#' Variance of the future loss (Hattendorf)
+#'
+#' Variance of the prospective loss random variable \eqn{{}_tL} of a standard
+#' single-life product, conditional on survival to time \code{t}, computed with
+#' Hattendorf's theorem.
+#'
+#' @inheritParams reserve
+#' @param t Integer time(s) since inception, \eqn{0 \le t \le n + m}.
+#' @param basis \code{"net"} (net premium, no expenses) or \code{"gross"}
+#'   (gross premium, expenses as cash flows). Deterministic expenses do not add
+#'   variance, but the premium level does.
+#' @param premium Annual premium actually charged; if \code{NULL} the
+#'   equivalence premium on the chosen basis.
+#'
+#' @details
+#' Writing \eqn{{}_tL - {}_tV = \sum_{h \ge 0} v^{h} \Lambda_{t+h}} with
+#' \eqn{\Lambda_h = v (b_{h+1} - {}_{h+1}V)(\mathbf{1}_{\{\textrm{death in year } h+1\}} - q_{x+h})},
+#' the one-year losses are uncorrelated and
+#' \deqn{\mathrm{Var}({}_tL) = \sum_{h \ge t} v^{2(h-t+1)}\, {}_{h-t}p_{x+t}\,
+#'   p_{x+h}\, q_{x+h}\, (b_{h+1} - {}_{h+1}V)^2 ,}
+#' where \eqn{b_{h+1}} is the death benefit paid at the end of year
+#' \eqn{h+1} and \eqn{{}_{h+1}V} the reserve on the same premium. For a whole
+#' life or endowment policy on the net basis this reduces to
+#' \eqn{(S + P/d)^2\,({}^2A - A^2)}.
+#'
+#' Annual premiums, yearly death benefits (\code{k = 1}) and annuities payable
+#' in advance are assumed.
+#'
+#' @return A numeric vector of variances, one per value of \code{t}.
+#' @seealso \code{\link{reserve}}, \code{\link{premium}}
+#' @references Dickson, D.C.M., Hardy, M.R., Waters, H.R. (2013),
+#'   \emph{Actuarial Mathematics for Life Contingent Risks}, 2nd ed., Cambridge
+#'   University Press, section 7.7.
+#' @examples
+#' data(soa08Act)
+#' # standard deviation of the loss at issue of a 20-year endowment
+#' sqrt(lossVariance(soa08Act, "endowment", x = 40, n = 20, benefit = 100000))
+#' # it shrinks with duration
+#' sqrt(lossVariance(soa08Act, "term", x = 40, n = 20, t = c(0, 10, 19),
+#'                   benefit = 100000))
+#' @export
+lossVariance <- function(actuarialtable, product = c("endowment", "term",
+                         "pureEndowment", "wholeLife", "annuity"), x,
+                         n = NULL, t = 0, i = actuarialtable@interest,
+                         benefit = 1, m = 0, premiumTerm = NULL,
+                         expenses = NULL, basis = c("net", "gross"),
+                         premium = NULL)
+{
+  product <- match.arg(product)
+  basis <- match.arg(basis)
+  expenses <- .lcCheckCommon(actuarialtable, product, i, expenses)
+  if (length(x) != 1L || length(m) != 1L || length(n) > 1L ||
+      length(premiumTerm) > 1L)
+    stop("lossVariance() values one contract at a time: x, n, m and ",
+         "premiumTerm must be single values (t can be a vector)")
+  ct <- .lcContract(actuarialtable, product, x, n, m, premiumTerm)
+  term <- ct$n + ct$m
+  if (any(t < 0 | t > term | t != round(t)))
+    stop("t must be an integer between 0 and the contract duration ", term)
+  if (is.null(premium))
+    premium <- premium(actuarialtable, product, x = x, n = ct$n, i = i,
+                       benefit = benefit, m = ct$m,
+                       premiumTerm = ct$premiumTerm,
+                       expenses = if (basis == "gross") expenses else NULL)
+  if (term == 0) return(rep(0, length(t)))
+  h <- 0:(term - 1)
+  V <- reserve(actuarialtable, product, x = x, n = ct$n, t = h + 1, i = i,
+               benefit = benefit, m = ct$m, premiumTerm = ct$premiumTerm,
+               expenses = expenses, basis = basis, premium = premium)
+  q <- 1 - pxt(actuarialtable, x + h, 1)
+  b <- if (product %in% c("endowment", "term", "wholeLife"))
+    ifelse(h < ct$n, benefit, 0) else rep(0, term)
+  v <- 1 / (1 + i)
+  oneYear <- v^2 * (1 - q) * q * (b - V)^2  # Var(Lambda_h | alive at h)
+  vapply(t, function(s) {
+    if (s >= term) return(0)
+    idx <- (s:(term - 1)) + 1L
+    surv <- c(1, cumprod(1 - q[idx]))[seq_along(idx)]
+    sum(v^(2 * (idx - 1L - s)) * surv * oneYear[idx])
+  }, numeric(1))
 }
