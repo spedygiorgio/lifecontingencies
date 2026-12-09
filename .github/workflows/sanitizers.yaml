@@ -58,6 +58,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # GitHub runs the container with HOME=/github/home, so R would miss the
+      # R-hub settings in /root (repositories matching this R-devel build,
+      # check environment variables): copy them over.
+      - name: Use the image's R settings
+        run: |
+          ls -la /root/.R* /root/.R 2>/dev/null || true
+          for f in /root/.Renviron /root/.Rprofile; do
+            [ -f "$f" ] && cp "$f" "$HOME"/
+          done
+          [ -d /root/.R ] && cp -r /root/.R "$HOME"/ || true
+
       - name: R and compiler versions
         run: |
           R --version | head -n 1
@@ -67,10 +78,13 @@ jobs:
       # Hard dependencies plus what the tests and the Rmd vignettes need. The
       # heavier Suggests (demography, StMoMo, forecast, markovchain, quarto)
       # are skipped: the tests that use them are skipped when missing.
+      # The repositories are left as configured in the image: R-hub points
+      # them to packages built for that R-devel, while plain CRAN sources
+      # (e.g. rlang) may not compile against it.
       - name: Install dependencies
         shell: Rscript {0}
         run: |
-          options(repos = c(CRAN = "https://cloud.r-project.org"))
+          print(getOption("repos"))
           if (!requireNamespace("pak", quietly = TRUE))
             install.packages("pak", repos = sprintf(
               "https://r-lib.github.io/p/pak/stable/%s/%s/%s",
