@@ -36,7 +36,10 @@ annuity after the deferment (lifelong if \code{NULL}).}
 
 \item{t}{Integer time(s) since inception, \eqn{0 \le t \le n + m}.}
 
-\item{i}{Interest rate (a single number).}
+\item{i}{Interest rate: a single number or a curve of spot rates built with
+\code{\link{rateCurve}} or \code{\link{smithWilson}}. With a curve,
+reserves are valued prospectively with the forward rates implied at
+time \code{t}.}
 
 \item{benefit}{Sum insured, or the annual amount for an annuity.}
 

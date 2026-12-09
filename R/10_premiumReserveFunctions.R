@@ -126,8 +126,8 @@ print.expenseLoading <- function(x, ...)
 {
   if (!inherits(actuarialtable, c("lifetable", "actuarialtable")))
     stop("Error! Only lifetable, actuarialtable classes are accepted")
-  if (length(i) != 1L)
-    stop("the interest rate i must be a single number")
+  if (!is.function(i) && length(i) != 1L)
+    stop("the interest rate i must be a single number or a rate curve")
   if (is.null(expenses))
     expenses <- expenseLoading()
   if (!inherits(expenses, "expenseLoading"))
@@ -152,7 +152,10 @@ print.expenseLoading <- function(x, ...)
 #'   \code{"pureEndowment"}; for \code{"wholeLife"} it defaults to the whole
 #'   remaining lifetime; for \code{"annuity"} it is the payment period of the
 #'   annuity after the deferment (lifelong if \code{NULL}).
-#' @param i Interest rate (a single number).
+#' @param i Interest rate: a single number or a curve of spot rates built with
+#'   \code{\link{rateCurve}} or \code{\link{smithWilson}}. With a curve,
+#'   reserves are valued prospectively with the forward rates implied at
+#'   time \code{t}.
 #' @param benefit Sum insured, or the annual amount for an annuity.
 #' @param m Deferment period, used by \code{"annuity"} only.
 #' @param k Number of benefit payments (or fractions of the year at which
@@ -306,6 +309,8 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
   term <- ct$n + ct$m           # total duration of the contract
   if (any(t < 0 | t > term))
     stop("t must lie between 0 and the contract duration ", term)
+  if (method != "prospective")
+    .lcNoCurve(i, paste("the", method, "method"))
   if (basis == "fpt")
     return(.lcFPT(actuarialtable, product, x, ct, t, i, benefit, k,
                   premiumFrequency, method, premium, payment))
@@ -331,7 +336,9 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
                        single = TRUE)
 
   # prospective value at a single time s (exact, any s)
+  iCurve <- i
   prosp <- function(s) {
+    i <- .lcShiftRate(iCurve, s)  # forward rates seen from time s
     xs <- x + s
     nRem <- if (product == "annuity") pmax(ct$n - pmax(s - ct$m, 0), 0)
             else ct$n - s
@@ -445,7 +452,8 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
     stop("full preliminary term reserves inside the first policy year are not provided")
   vapply(t, function(s) {
     if (s == 0) return(0)
-    reserve(tb, product, x = x + 1, n = ct$n - 1, t = s - 1, i = i,
+    reserve(tb, product, x = x + 1, n = ct$n - 1, t = s - 1,
+            i = .lcShiftRate(i, 1),
             benefit = benefit, k = k, premiumTerm = ct$premiumTerm - 1,
             premiumFrequency = freq, basis = "net", method = method,
             payment = payment)
@@ -503,6 +511,7 @@ lossVariance <- function(actuarialtable, product = c("endowment", "term",
   product <- match.arg(product)
   basis <- match.arg(basis)
   expenses <- .lcCheckCommon(actuarialtable, product, i, expenses)
+  .lcNoCurve(i, "lossVariance()")
   if (length(x) != 1L || length(m) != 1L || length(n) > 1L ||
       length(premiumTerm) > 1L)
     stop("lossVariance() values one contract at a time: x, n, m and ",

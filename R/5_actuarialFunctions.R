@@ -46,7 +46,10 @@
 #'   (coverage up to the limiting age), while \code{AExn} uses
 #'   \code{getOmega(actuarialtable) - x - 1}.
 #' @param i Annual effective interest rate. Defaults to
-#'   \code{actuarialtable@interest}.
+#'   \code{actuarialtable@interest}. It can also be a curve of spot rates
+#'   (see \code{\link{rateCurve}} and \code{\link{smithWilson}}), in which
+#'   case each payment is discounted with the spot rate of its maturity
+#'   (expected values only).
 #' @param type Output type: \code{"EV"} (expected value, default) or
 #'   \code{"ST"} (one stochastic realization drawn with
 #'   \code{\link{rLifeContingencies}}).
@@ -121,6 +124,13 @@ Exn <- function(actuarialtable, x, n, i = actuarialtable@interest, type = "EV", 
     if (missing(n))
       stop("Error! Need the term n!")
     type <- testtyperesarg(type)
+    if (is.function(i)) { # interest rate curve: spot rate at maturity n
+      if (type != "EV") stop("an interest rate curve needs type = \"EV\"")
+      ntot <- max(length(x), length(n))
+      x <- rep_len(x, ntot)
+      n <- rep_len(n, ntot)
+      return(pxt(actuarialtable, x, n) * (1 + i(n))^(-n * power))
+    }
     # x, n and i are recycled to a common length: one value per contract
     ntot <- max(length(x), length(n), length(i))
     if (min(length(x), length(n), length(i)) == 0L)
@@ -194,6 +204,8 @@ axn <- function(actuarialtable, x, n, i = actuarialtable@interest, m,
     stop("Error! Only lifetable, actuarialtable classes are accepted")
   
   type <- testtyperesarg(type)
+  if (is.function(i) && type != "EV")
+    stop("an interest rate curve needs type = \"EV\"")
   payment <- testpaymentarg(payment) # "advance"->"due"; "arrears"->"immediate"
   
   #class(object) %in% c("lifetable","actuarialtable") 
@@ -614,6 +626,8 @@ Axn <- function(actuarialtable, x, n, i = actuarialtable@interest, m,
     stop("Error! Only lifetable, actuarialtable classes are accepted")
   
   type <- testtyperesarg(type)
+  if (is.function(i) && type != "EV")
+    stop("an interest rate curve needs type = \"EV\"")
   
   #class(object) %in% c("lifetable","actuarialtable") 
   if (missing(x))
@@ -1101,6 +1115,19 @@ AExn <- function(actuarialtable, x, n,i = actuarialtable@interest, k = 1, type =
       n <- getOmega(actuarialtable) - x - 1
     if (any(x < 0, n < 0))
       stop("Error! Negative parameters")
+    if (is.function(i)) { # interest rate curve
+      if (type != "EV") stop("an interest rate curve needs type = \"EV\"")
+      ntot <- max(length(x), length(n))
+      x <- rep_len(x, ntot)
+      n <- rep_len(n, ntot)
+      out <- rep(1, ntot)
+      idx <- which(n > 0)
+      if (length(idx))
+        out[idx] <- Axn(actuarialtable, x = x[idx], n = n[idx], i = i, m = 0,
+                        k = k, power = power) +
+          Exn(actuarialtable, x = x[idx], n = n[idx], i = i, power = power)
+      return(out)
+    }
     # x, n and i are recycled to a common length: one value per contract
     ntot <- max(length(x), length(n), length(i))
     if (min(length(x), length(n), length(i)) == 0L)

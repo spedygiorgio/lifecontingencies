@@ -34,7 +34,10 @@ possibly deferred and temporary).}
 remaining lifetime; for \code{"annuity"} it is the payment period of the
 annuity after the deferment (lifelong if \code{NULL}).}
 
-\item{i}{Interest rate (a single number).}
+\item{i}{Interest rate: a single number or a curve of spot rates built with
+\code{\link{rateCurve}} or \code{\link{smithWilson}}. With a curve,
+reserves are valued prospectively with the forward rates implied at
+time \code{t}.}
 
 \item{benefit}{Sum insured, or the annual amount for an annuity.}
 

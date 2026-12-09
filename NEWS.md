@@ -1,5 +1,18 @@
 # lifecontingencies 1.6.4
 
+* Select and ultimate tables: new class `selecttable`, `selectTable()` and
+  `selectLife()` (an ordinary table for a life selected at age [x], so every
+  actuarial function gives select values).
+* `readXTbML()` reads SOA XTbML tables (ultimate, or select and ultimate);
+  an example file with the Standard Select Survival Model is in
+  `inst/extdata/sssm-example.xml`.
+* Interest rate curves: `rateCurve()` (flat-forward or linear) and
+  `smithWilson()` (EIOPA method). A curve can be passed as `i` to `Exn()`,
+  `Axn()`, `AExn()`, `axn()`, `presentValue()`, `premium()` and `reserve()`
+  (prospective reserves use the implied forward rates).
+* Generational tables: `generationalTable()` (base table plus improvement
+  rates, cohort or period) and `cohortTable()` (cohort diagonal of projected
+  qx or mx, e.g. from StMoMo).
 * New dataset `sultAct`: the SOA Standard Ultimate Life Table at 5%.
 * `lifetableFromLaw()` builds a life table (or an actuarial table) from
   Makeham, Gompertz, Weibull, de Moivre or exponential laws, or from any

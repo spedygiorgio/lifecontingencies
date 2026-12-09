@@ -57,7 +57,10 @@ use \code{pmax(ceiling((getOmega(actuarialtable)+1 - x - m)*k)/k, 0)}
 \code{getOmega(actuarialtable) - x - 1}.}
 
 \item{i}{Annual effective interest rate. Defaults to
-\code{actuarialtable@interest}.}
+\code{actuarialtable@interest}. It can also be a curve of spot rates
+(see \code{\link{rateCurve}} and \code{\link{smithWilson}}), in which
+case each payment is discounted with the spot rate of its maturity
+(expected values only).}
 
 \item{type}{Output type: \code{"EV"} (expected value, default) or
 \code{"ST"} (one stochastic realization drawn with

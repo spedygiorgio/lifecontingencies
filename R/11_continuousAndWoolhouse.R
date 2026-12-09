@@ -22,7 +22,7 @@
 {
   if (type != "EV")
     stop("continuous and Woolhouse values are available for type = \"EV\" only")
-  if (length(i) != 1L)
+  if (is.function(i) || length(i) != 1L)
     stop("continuous and Woolhouse values need a single interest rate i")
 }
 
