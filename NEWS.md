@@ -1,5 +1,14 @@
 # lifecontingencies 1.6.4
 
+* New dataset `sultAct`: the SOA Standard Ultimate Life Table at 5%.
+* `lifetableFromLaw()` builds a life table (or an actuarial table) from
+  Makeham, Gompertz, Weibull, de Moivre or exponential laws, or from any
+  user-supplied force of mortality.
+* Continuous insurances and annuities: `k = Inf` in `Axn()`, `AExn()` and
+  `axn()` (uniform distribution of deaths). `axn(..., woolhouse = TRUE)` uses
+  Woolhouse's three-term approximation for k-thly and continuous annuities.
+* `adjustTable()` applies extra mortality: multiplicative factor on qx, age
+  rating and an additive constant force of mortality.
 * `lossVariance()` returns the variance of the future loss of the products
   covered by `premium()`/`reserve()` (Hattendorf's theorem), on a net or
   gross basis. `reserve()` gains `basis = "fpt"` (full preliminary term).
