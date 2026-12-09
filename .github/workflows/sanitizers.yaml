@@ -81,6 +81,12 @@ jobs:
       # The repositories are left as configured in the image: R-hub points
       # them to packages built for that R-devel, while plain CRAN sources
       # (e.g. rlang) may not compile against it.
+      # pak installs missing system libraries with the image's package
+      # manager, whose index may be stale.
+      - name: Refresh the system package index
+        run: |
+          if command -v apt-get >/dev/null; then apt-get update -qq; fi
+
       - name: Install dependencies
         shell: Rscript {0}
         run: |
@@ -89,8 +95,10 @@ jobs:
             install.packages("pak", repos = sprintf(
               "https://r-lib.github.io/p/pak/stable/%s/%s/%s",
               .Platform$pkgType, R.Version()$os, R.Version()$arch))
+          # hard dependencies only (dependencies = TRUE would pull in the
+          # Suggests of every package, about 250 of them)
           pak::pkg_install(c("deps::.", "testthat", "knitr", "rmarkdown",
-                             "formatR", "survival"), dependencies = TRUE)
+                             "formatR", "survival"))
 
       - name: Build
         run: R CMD build --no-build-vignettes --no-manual --no-resave-data .
