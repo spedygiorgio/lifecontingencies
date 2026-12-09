@@ -1,5 +1,17 @@
 # lifecontingencies 1.6.4
 
+* Removed the legacy internal functions `pxtold()`, `qxtold()`, `.qxnt()`,
+  `axnold()` and `Axnold()` from the package namespace (file
+  `R/5b_BackupActuarialFunctions.R` deleted). They are kept verbatim in
+  `inst/reference/legacy-reference.R` and loaded only by the regression
+  tests, the benchmarks in `inst/benchmarks/`, so they remain an independent
+  numerical reference. The `compute-detail` vignette now uses the public
+  (vectorised) `pxt()`.
+* `Exn()` and `AExn()` are fully vectorised over `x`, `n` and `i` (scalars are
+  recycled); regression tests now check every vector call against the
+  element-by-element result. `Axn()` and `axn()` no longer warn when a scalar
+  argument (e.g. the default `m = 0`) is silently recycled; a warning is still
+  raised for incompatible non-scalar lengths.
 * The `mdt` (multiple decrement table) validity method now rejects tables
   that would imply a negative survival probability (GH #34). Negative
   decrement counts, and survivor (`lx`) values driven below zero by

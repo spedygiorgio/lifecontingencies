@@ -1,9 +1,15 @@
 library(lifecontingencies)
 data(soa08Act)
 
+
+# Legacy reference implementations (kept outside the package namespace).
+legacy <- new.env(parent = asNamespace("lifecontingencies"))
+sys.source(system.file("reference", "legacy-reference.R", package = "lifecontingencies"),
+           envir = legacy)
+
 # Legacy demographic performance comparisons.
-pXt_old <- Vectorize(lifecontingencies:::pxtold, "x")
-pxT_old <- Vectorize(lifecontingencies:::pxtold, "t")
+pXt_old <- Vectorize(legacy$pxtold, "x")
+pxT_old <- Vectorize(legacy$pxtold, "t")
 
 for (frac in c("linear", "harm", "exp")) {
   ages <- seq(1, 100, by = 1/4)

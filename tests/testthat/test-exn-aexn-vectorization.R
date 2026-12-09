@@ -70,3 +70,17 @@ test_that("stochastic draws return one value per element", {
   expect_true(all(out %in% c(0, 1.06^-10)))
   expect_length(AExn(soa08Act, c(40, 50), 10, type = "ST"), 2)
 })
+
+test_that("recycling a scalar argument is silent, a genuine length mismatch warns", {
+  # the default m = 0 (and a scalar n) are silently recycled, as in base R
+  expect_no_warning(Axn(soa08Act, x = c(60, 65), n = c(10, 20)))
+  expect_no_warning(Axn(soa08Act, x = c(60, 65), n = 10))
+  expect_no_warning(axn(soa08Act, x = c(60, 65), n = c(10, 20), k = 12, payment = "due"))
+  expect_no_warning(AExn(soa08Act, x = c(60, 65), n = c(10, 20)))
+  # incompatible non-scalar lengths still warn
+  expect_warning(Axn(soa08Act, x = c(60, 65), n = c(10, 20, 30)), "recycled")
+  expect_warning(axn(soa08Act, x = c(60, 65), n = c(10, 20, 30)), "recycled")
+  # and the values are unaffected
+  expect_equal(suppressWarnings(Axn(soa08Act, x = c(60, 65), n = c(10, 20, 30))),
+               c(Axn(soa08Act, 60, 10), Axn(soa08Act, 65, 20), Axn(soa08Act, 60, 30)))
+})
