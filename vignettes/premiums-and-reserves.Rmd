@@ -55,6 +55,16 @@ load <- expenseLoading(alpha = 0.04, beta = 0.05, gamma = 0.002)
 premium(soa08Act, "endowment", x = 40, n = 20, benefit = S, expenses = load)
 ```
 
+Costs proportional to the premium can have a different rate in the first
+policy year, such as first-year commissions: `beta1` replaces `beta` on the
+premiums due in the first year. The premium still enters the equivalence
+equation linearly, so it is solved in closed form.
+
+```{r gross-first-year}
+load1 <- expenseLoading(alpha = 0.01, beta = 0.05, beta1 = 0.40, gamma = 0.002)
+premium(soa08Act, "endowment", x = 40, n = 20, benefit = S, expenses = load1)
+```
+
 # Reserves
 
 `reserve()` takes the same description plus the valuation time `t` and a

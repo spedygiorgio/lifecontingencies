@@ -91,7 +91,9 @@ With remaining values at age \eqn{x+t}:
   \item net: \eqn{{}_tV = S A_{x+t} - P \ddot a^{P}_{x+t}};
   \item gross: \eqn{{}_tV = S (A_{x+t} + \gamma \ddot a^{n}_{x+t}) -
     (1-\beta) P' \ddot a^{P}_{x+t}}, which equals \eqn{-\alpha S} at
-    inception;
+    inception (with a first-year rate \eqn{\beta_1 \neq \beta}, see
+    \code{\link{expenseLoading}}, the premiums due in the first year are
+    taken net of \eqn{\beta_1} instead of \eqn{\beta});
   \item zillmer: \eqn{{}_tV^{Z} = {}_tV^{net} - Z S\,
     \ddot a^{P}_{x+t}/\ddot a^{P}_{x}}, where \eqn{Z} is the Zillmer rate.
     It equals \eqn{-Z S} at inception and the net reserve once premiums
