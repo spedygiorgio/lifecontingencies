@@ -133,8 +133,6 @@ test_that("input validation", {
   expect_error(reserve(tb, "endowment", x = 40, n = 10, t = 11), "between 0")
   expect_error(reserve(tb, "endowment", x = c(40, 50), n = 10, t = 1),
                "one contract")
-  expect_error(reserve(tb, "endowment", x = 40, n = 10, t = 1, k = 12,
-                       method = "recursive"), "k = 1")
   expect_error(expenseLoading(beta = 1), "beta")
   expect_error(expenseLoading(alpha = -0.01), "non-negative")
   expect_warning(expenseLoading(alpha = 0.02, zillmer = 0.03), "Zillmer rate")
@@ -187,7 +185,9 @@ test_that("loss variance: closed forms and limits", {
   expect_equal(lossVariance(tb, "endowment", x = 40, n = 20, benefit = S),
                (S + P / d)^2 * (AExn(tb, 40, 20, power = 2) - AExn(tb, 40, 20)^2))
   expect_equal(lossVariance(tb, "endowment", x = 40, n = 20, t = 20), 0)
-  expect_error(lossVariance(tb, "term", x = 40, n = 20, t = 2.5), "integer")
+  # non-integer t is supported by the cash-flow engine
+  v <- lossVariance(tb, "term", x = 40, n = 20, t = c(2, 2.5, 3))
+  expect_true(all(is.finite(v) & v > 0))
 })
 
 # ---- full preliminary term -------------------------------------------------

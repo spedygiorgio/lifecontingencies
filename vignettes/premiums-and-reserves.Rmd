@@ -71,23 +71,33 @@ matplot(t, res, type = "l", lty = 1:3, col = 1, xlab = "t", ylab = "reserve")
 legend("topleft", colnames(res), lty = 1:3, bty = "n")
 ```
 
-The prospective, retrospective and recursive (Fackler) methods give the same
-value when the premium follows the equivalence principle; a commercial premium
-can be supplied with `premium =`.
+The prospective, retrospective and recursive (Fackler) methods evaluate the
+same cash flows, anchored at inception, so they agree for any `k`,
+`premiumFrequency` and time `t`, also between two payment dates:
 
 ```{r methods}
 sapply(c("prospective", "retrospective", "recursive"), function(m)
-  reserve(soa08Act, "term", x = 40, n = 20, t = 10, benefit = S, method = m))
+  reserve(soa08Act, "endowment", x = 40, n = 20, t = c(7.25, 10), benefit = S,
+          k = 12, premiumFrequency = 12, method = m))
 ```
 
-Two further bases are available. `basis = "fpt"` gives the full preliminary
+A commercial premium can be supplied with `premium =`: the recursion still
+matches the retrospective reserve, while the prospective one values the future
+cash flows only, so the two differ.
+
+Two further tools are available. `basis = "fpt"` gives the full preliminary
 term reserve, where the first-year premium only buys one-year term cover, and
 `lossVariance()` measures the risk around the reserve with Hattendorf's
-theorem:
+theorem. For a whole life policy with net premium it equals
+$(1 + P/d)^2\,({}^2A_x - A_x^2)$, computed with the second moment `A2xn()`:
 
 ```{r fpt-variance}
 reserve(soa08Act, "wholeLife", x = 40, t = c(1, 5, 10), benefit = S, basis = "fpt")
 sqrt(lossVariance(soa08Act, "endowment", x = 40, n = 20, t = c(0, 10), benefit = S))
+P <- premium(soa08Act, "wholeLife", x = 40)
+d <- 0.06 / 1.06
+c(formula    = (1 + P / d)^2 * (A2xn(soa08Act, 40) - Axn(soa08Act, 40)^2),
+  hattendorf = lossVariance(soa08Act, "wholeLife", x = 40))
 ```
 
 The results match the textbook values for the Illustrative Life Table
