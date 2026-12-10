@@ -4,6 +4,53 @@
 
 CRAN release: 2026-11-22
 
+- Select and ultimate tables: new class `selecttable`,
+  [`selectTable()`](https://spedygiorgio.github.io/lifecontingencies/reference/selectTable.md)
+  and
+  [`selectLife()`](https://spedygiorgio.github.io/lifecontingencies/reference/selectLife.md)
+  (an ordinary table for a life selected at age \[x\], so every
+  actuarial function gives select values).
+- [`readXTbML()`](https://spedygiorgio.github.io/lifecontingencies/reference/readXTbML.md)
+  reads SOA XTbML tables (ultimate, or select and ultimate); an example
+  file with the Standard Select Survival Model is in
+  `inst/extdata/sssm-example.xml`.
+- Interest rate curves:
+  [`rateCurve()`](https://spedygiorgio.github.io/lifecontingencies/reference/rateCurve.md)
+  (flat-forward or linear) and
+  [`smithWilson()`](https://spedygiorgio.github.io/lifecontingencies/reference/smithWilson.md)
+  (EIOPA method). A curve can be passed as `i` to
+  [`Exn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md),
+  [`Axn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md),
+  [`AExn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md),
+  [`axn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md),
+  [`presentValue()`](https://spedygiorgio.github.io/lifecontingencies/reference/presentValue.md),
+  [`premium()`](https://spedygiorgio.github.io/lifecontingencies/reference/premium.md)
+  and
+  [`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)
+  (prospective reserves use the implied forward rates).
+- Generational tables:
+  [`generationalTable()`](https://spedygiorgio.github.io/lifecontingencies/reference/generationalTable.md)
+  (base table plus improvement rates, cohort or period) and
+  [`cohortTable()`](https://spedygiorgio.github.io/lifecontingencies/reference/cohortTable.md)
+  (cohort diagonal of projected qx or mx, e.g. from StMoMo).
+- New dataset `sultAct`: the SOA Standard Ultimate Life Table at 5%.
+- [`lifetableFromLaw()`](https://spedygiorgio.github.io/lifecontingencies/reference/lifetableFromLaw.md)
+  builds a life table (or an actuarial table) from Makeham, Gompertz,
+  Weibull, de Moivre or exponential laws, or from any user-supplied
+  force of mortality.
+- Continuous insurances and annuities: `k = Inf` in
+  [`Axn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md),
+  [`AExn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md)
+  and
+  [`axn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md)
+  (uniform distribution of deaths). `axn(..., woolhouse = TRUE)` uses
+  Woolhouse’s three-term approximation for k-thly and continuous
+  annuities.
+- [`adjustTable()`](https://spedygiorgio.github.io/lifecontingencies/reference/adjustTable.md)
+  applies extra mortality: multiplicative factor on qx, age rating and
+  an additive constant force of mortality.
+- [`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)
+  gains `basis = "fpt"` (full preliminary term).
 - New product-based interface for premiums and reserves:
   [`premium()`](https://spedygiorgio.github.io/lifecontingencies/reference/premium.md)
   and

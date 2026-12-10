@@ -53,6 +53,9 @@ devtools::install_github('spedygiorgio/lifecontingencies')
 
   Class `"actuarialtable"`
 
+- [`adjustTable()`](https://spedygiorgio.github.io/lifecontingencies/reference/adjustTable.md)
+  : Extra mortality: adjust a life table
+
 - [`annuity()`](https://spedygiorgio.github.io/lifecontingencies/reference/annuity.md)
   : Present value of an annuity-certain
 
@@ -69,6 +72,9 @@ devtools::install_github('spedygiorgio/lifecontingencies')
 
 - [`buildMdtFromIndependentRates()`](https://spedygiorgio.github.io/lifecontingencies/reference/buildMdtFromIndependentRates.md)
   : Build an mdt object from a matrix of independent (ASDT) rates
+
+- [`cohortTable()`](https://spedygiorgio.github.io/lifecontingencies/reference/cohortTable.md)
+  : Cohort life table from projected mortality rates
 
 - [`de_angelis_di_falco`](https://spedygiorgio.github.io/lifecontingencies/reference/de_angelis_di_falco.md)
   : Italian Health Insurance Data
@@ -120,6 +126,9 @@ devtools::install_github('spedygiorgio/lifecontingencies')
 - [`expenseLoading()`](https://spedygiorgio.github.io/lifecontingencies/reference/expenseLoading.md)
   : Expense loadings for premiums and reserves
 
+- [`generationalTable()`](https://spedygiorgio.github.io/lifecontingencies/reference/generationalTable.md)
+  : Generational life table from mortality improvement rates
+
 - [`getDecrements()`](https://spedygiorgio.github.io/lifecontingencies/reference/getDecrements.md)
   :
 
@@ -165,6 +174,9 @@ devtools::install_github('spedygiorgio/lifecontingencies')
   :
 
   Class `"lifetable"`
+
+- [`lifetableFromLaw()`](https://spedygiorgio.github.io/lifecontingencies/reference/lifetableFromLaw.md)
+  : Life table from a parametric mortality law
 
 - [`lossVariance()`](https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.md)
   : Variance of the future loss (Hattendorf's theorem)
@@ -255,6 +267,12 @@ devtools::install_github('spedygiorgio/lifecontingencies')
   [`rLifexyz()`](https://spedygiorgio.github.io/lifecontingencies/reference/rLifes.md)
   : Function to generate random future lifetimes
 
+- [`rateCurve()`](https://spedygiorgio.github.io/lifecontingencies/reference/rateCurve.md)
+  : Term structure of interest rates
+
+- [`readXTbML()`](https://spedygiorgio.github.io/lifecontingencies/reference/readXTbML.md)
+  : Read a mortality table in XTbML format
+
 - [`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)
   : Reserve of a life insurance product
 
@@ -265,6 +283,18 @@ devtools::install_github('spedygiorgio/lifecontingencies')
   [`AE2xn()`](https://spedygiorgio.github.io/lifecontingencies/reference/secondMoments.md)
   [`a2xn()`](https://spedygiorgio.github.io/lifecontingencies/reference/secondMoments.md)
   : Second moments of present values
+
+- [`selectLife()`](https://spedygiorgio.github.io/lifecontingencies/reference/selectLife.md)
+  : Life table of a life selected at a given age
+
+- [`selectTable()`](https://spedygiorgio.github.io/lifecontingencies/reference/selectTable.md)
+  : Create a select and ultimate table
+
+- [`show(`*`<selecttable>`*`)`](https://spedygiorgio.github.io/lifecontingencies/reference/selecttable-class.md)
+  : Select and ultimate life table
+
+- [`smithWilson()`](https://spedygiorgio.github.io/lifecontingencies/reference/smithWilson.md)
+  : Smith-Wilson yield curve
 
 - [`soa08`](https://spedygiorgio.github.io/lifecontingencies/reference/soa08.md)
   : Society of Actuaries Illustrative Life Table object.
@@ -277,6 +307,9 @@ devtools::install_github('spedygiorgio/lifecontingencies')
 
 - [`soaLt`](https://spedygiorgio.github.io/lifecontingencies/reference/soaLt.md)
   : Society of Actuaries life table
+
+- [`sultAct`](https://spedygiorgio.github.io/lifecontingencies/reference/sultAct.md)
+  : SOA Standard Ultimate Life Table with interest rate at 5%
 
 - [`varxn()`](https://spedygiorgio.github.io/lifecontingencies/reference/varxn.md)
   [`sdxn()`](https://spedygiorgio.github.io/lifecontingencies/reference/varxn.md)

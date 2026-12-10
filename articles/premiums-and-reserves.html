@@ -72,111 +72,47 @@ Spedicato</h4>
 
     
     
+<p><code><a href="../reference/premium.html">premium()</a></code> and <code><a href="../reference/reserve.html">reserve()</a></code> value standard
+single-life contracts from a description of the product. They compose
+the elementary functions <code><a href="../reference/endowment_trio.html">Axn()</a></code>, <code><a href="../reference/endowment_trio.html">Exn()</a></code>,
+<code><a href="../reference/endowment_trio.html">AExn()</a></code> and <code><a href="../reference/endowment_trio.html">axn()</a></code>, so premium and reserve
+always share the same technical basis.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/spedygiorgio/lifecontingencies" class="external-link">lifecontingencies</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">soa08Act</span><span class="op">)</span>  <span class="co"># SOA Illustrative Life Table, i = 6%</span></span>
 <span><span class="va">S</span> <span class="op">&lt;-</span> <span class="fl">100000</span>     <span class="co"># sum insured</span></span></code></pre></div>
-<p>Premiums and reserves are compositions of the elementary actuarial
-values already in the package: <code><a href="../reference/endowment_trio.html">Axn()</a></code> (term insurance),
-<code><a href="../reference/endowment_trio.html">Exn()</a></code> (pure endowment), <code><a href="../reference/endowment_trio.html">AExn()</a></code> (endowment) and
-<code><a href="../reference/endowment_trio.html">axn()</a></code> (life annuities). This vignette shows the composition
-first, then the product-based interface <code><a href="../reference/premium.html">premium()</a></code> /
-<code><a href="../reference/reserve.html">reserve()</a></code> that performs it, adds expense loadings and the
-Zillmer reserve, and checks the results three ways.</p>
 <div class="section level2">
-<h2 id="from-elementary-values-to-a-premium">From elementary values to a premium<a class="anchor" aria-label="anchor" href="#from-elementary-values-to-a-premium"></a>
+<h2 id="premiums">Premiums<a class="anchor" aria-label="anchor" href="#premiums"></a>
 </h2>
-<p>By the equivalence principle the net annual premium of a 20-year
-endowment on a life aged 40 equalises the expected present values of
-benefits and premiums:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mspace width="0.167em"></mspace><msub><mover><mi>a</mi><mo accent="true">̈</mo></mover><mrow><mn>40</mn><mo>:</mo><mover><mn>20</mn><mo accent="true">¯</mo></mover><mo stretchy="false" form="prefix">|</mo></mrow></msub><mo>=</mo><mi>S</mi><mspace width="0.167em"></mspace><msub><mi>A</mi><mrow><mn>40</mn><mo>:</mo><mover><mn>20</mn><mo accent="true">¯</mo></mover><mo stretchy="false" form="prefix">|</mo></mrow></msub></mrow><annotation encoding="application/x-tex">P\,\ddot a_{40:\overline{20}|} = S\,A_{40:\overline{20}|}</annotation></semantics></math>.</p>
+<p>The net annual premium of a 20-year endowment on a life aged 40, by
+hand and with <code><a href="../reference/premium.html">premium()</a></code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">S</span> <span class="op">*</span> <span class="fu"><a href="../reference/endowment_trio.html">AExn</a></span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="../reference/endowment_trio.html">axn</a></span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2842.116</span></span>
+<span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, benefit <span class="op">=</span> <span class="va">S</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 2842.116</span></span></code></pre></div>
-<p><code><a href="../reference/premium.html">premium()</a></code> does the same from a description of the
-product:</p>
+<p><code>product</code> can be <code>"endowment"</code>,
+<code>"term"</code>, <code>"pureEndowment"</code>,
+<code>"wholeLife"</code> or <code>"annuity"</code> (with deferment
+<code>m</code>). Premiums can be limited (<code>premiumTerm</code>),
+single (<code>premiumTerm = 0</code>) or paid in instalments
+(<code>premiumFrequency</code>; the function returns the annual
+amount).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, benefit <span class="op">=</span> <span class="va">S</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 2842.116</span></span></code></pre></div>
-<p>The available products are</p>
-<table class="table">
-<colgroup>
-<col width="21%">
-<col width="37%">
-<col width="41%">
-</colgroup>
-<thead><tr class="header">
-<th><code>product</code></th>
-<th>contract</th>
-<th>benefit value</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>"endowment"</code></td>
-<td>mista</td>
-<td><code>AExn(x, n)</code></td>
-</tr>
-<tr class="even">
-<td><code>"term"</code></td>
-<td>temporanea caso morte</td>
-<td><code>Axn(x, n)</code></td>
-</tr>
-<tr class="odd">
-<td><code>"pureEndowment"</code></td>
-<td>capitale differito</td>
-<td><code>Exn(x, n)</code></td>
-</tr>
-<tr class="even">
-<td><code>"wholeLife"</code></td>
-<td>vita intera</td>
-<td><code>Axn(x)</code></td>
-</tr>
-<tr class="odd">
-<td><code>"annuity"</code></td>
-<td>rendita vitalizia (differita)</td>
-<td><code>axn(x, n, m)</code></td>
-</tr>
-</tbody>
-</table>
-<p>Premiums can be limited (<code>premiumTerm</code>), single
-(<code>premiumTerm = 0</code>) or fractional
-(<code>premiumFrequency</code>); the function returns the
-<em>annual</em> premium and is vectorised over the age and the
-terms.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span>, benefit <span class="op">=</span> <span class="va">S</span>, premiumTerm <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 2096.034</span></span>
-<span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, benefit <span class="op">=</span> <span class="va">S</span>, premiumTerm <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 33426.85</span></span>
-<span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, benefit <span class="op">=</span> <span class="va">S</span>,</span>
-<span>        premiumFrequency <span class="op">=</span> <span class="fl">12</span><span class="op">)</span> <span class="op">/</span> <span class="fl">12</span>  <span class="co"># monthly instalment</span></span>
-<span><span class="co">#&gt; [1] 243.8185</span></span>
-<span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"term"</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">40</span>, <span class="fl">50</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">20</span>, benefit <span class="op">=</span> <span class="va">S</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1]  245.2384  511.2706 1154.5101</span></span>
-<span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"annuity"</span>, x <span class="op">=</span> <span class="fl">40</span>, m <span class="op">=</span> <span class="fl">25</span>, benefit <span class="op">=</span> <span class="fl">12000</span><span class="op">)</span>  <span class="co"># paid during deferment</span></span>
-<span><span class="co">#&gt; [1] 1728.432</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="expense-loadings">Expense loadings<a class="anchor" aria-label="anchor" href="#expense-loadings"></a>
-</h2>
-<p><code><a href="../reference/expenseLoading.html">expenseLoading()</a></code> describes the continental loadings:
-acquisition costs
+<span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"annuity"</span>, x <span class="op">=</span> <span class="fl">40</span>, m <span class="op">=</span> <span class="fl">25</span>, benefit <span class="op">=</span> <span class="fl">12000</span>, premiumTerm <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 22385.21</span></span></code></pre></div>
+<p>Expense loadings follow the continental convention: acquisition
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-(fraction of the sum insured, at inception), collection costs
+(on the sum insured, at inception), collection
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
-(fraction of each gross premium) and administration costs
+(on each premium) and administration
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>
-(fraction of the sum insured per year, for the whole term). The gross
-premium solves
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>′</mi><mspace width="0.167em"></mspace><msup><mover><mi>a</mi><mo accent="true">̈</mo></mover><mi>P</mi></msup><mo>=</mo><mi>S</mi><mi>A</mi><mo>+</mo><mi>α</mi><mi>S</mi><mo>+</mo><mi>β</mi><mi>P</mi><mi>′</mi><msup><mover><mi>a</mi><mo accent="true">̈</mo></mover><mi>P</mi></msup><mo>+</mo><mi>γ</mi><mi>S</mi><mspace width="0.167em"></mspace><msup><mover><mi>a</mi><mo accent="true">̈</mo></mover><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">P'\,\ddot a^{P} = S A + \alpha S + \beta P'\ddot a^{P} + \gamma S\,\ddot a^{n}.</annotation></semantics></math></p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+(on the sum insured, yearly). The gross premium solves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>′</mi><msup><mover><mi>a</mi><mo accent="true">̈</mo></mover><mi>P</mi></msup><mo>=</mo><mi>S</mi><mi>A</mi><mo>+</mo><mi>α</mi><mi>S</mi><mo>+</mo><mi>β</mi><mi>P</mi><mi>′</mi><msup><mover><mi>a</mi><mo accent="true">̈</mo></mover><mi>P</mi></msup><mo>+</mo><mi>γ</mi><mi>S</mi><mspace width="0.167em"></mspace><msup><mover><mi>a</mi><mo accent="true">̈</mo></mover><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">P'\ddot a^{P} = S A + \alpha S + \beta P'\ddot a^{P} + \gamma S\,\ddot a^{n}</annotation></semantics></math>.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">load</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/expenseLoading.html">expenseLoading</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.04</span>, beta <span class="op">=</span> <span class="fl">0.05</span>, gamma <span class="op">=</span> <span class="fl">0.002</span><span class="op">)</span></span>
-<span><span class="va">load</span></span>
-<span><span class="co">#&gt; Expense loadings (fractions of the sum insured unless stated)</span></span>
-<span><span class="co">#&gt;   alpha   (acquisition, at inception) : 0.04</span></span>
-<span><span class="co">#&gt;   beta    (collection, of each premium): 0.05</span></span>
-<span><span class="co">#&gt;   gamma   (administration, per year)   : 0.002</span></span>
-<span><span class="co">#&gt;   zillmer (Zillmer rate)               : 0.04</span></span>
 <span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, benefit <span class="op">=</span> <span class="va">S</span>, expenses <span class="op">=</span> <span class="va">load</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 3560.227</span></span></code></pre></div>
 </div>
@@ -184,122 +120,61 @@ premium solves
 <h2 id="reserves">Reserves<a class="anchor" aria-label="anchor" href="#reserves"></a>
 </h2>
 <p><code><a href="../reference/reserve.html">reserve()</a></code> takes the same description plus the valuation
-time <code>t</code> and a <code>basis</code>:</p>
-<ul>
-<li>
-<code>"net"</code>: future benefits less future net premiums
-(riserva pura);</li>
-<li>
-<code>"gross"</code>: future benefits and expenses less future gross
-premiums net of collection costs (riserva di inventario); it equals
+time <code>t</code> and a basis: <code>"net"</code>,
+<code>"gross"</code> (inventory reserve,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>α</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">-\alpha S</annotation></semantics></math>
-at inception;</li>
-<li>
-<code>"zillmer"</code>: the net reserve less the unamortised Zillmer
-amount,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow></mrow><mi>t</mi></msub><msup><mi>V</mi><mi>Z</mi></msup><mo>=</mo><msub><mrow></mrow><mi>t</mi></msub><mi>V</mi><mo>−</mo><mi>Z</mi><mi>S</mi><mspace width="0.167em"></mspace><msubsup><mover><mi>a</mi><mo accent="true">̈</mo></mover><mrow><mi>x</mi><mo>+</mo><mi>t</mi></mrow><mi>P</mi></msubsup><mi>/</mi><msubsup><mover><mi>a</mi><mo accent="true">̈</mo></mover><mi>x</mi><mi>P</mi></msubsup></mrow><annotation encoding="application/x-tex">{}_tV^Z = {}_tV - Z S\,\ddot a^{P}_{x+t}/\ddot a^{P}_x</annotation></semantics></math>,
-where the Zillmer rate
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
-defaults to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>.</li>
-</ul>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+at inception) or <code>"zillmer"</code> (net reserve less the
+unamortised Zillmer amount; the rate defaults to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>).</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t</span> <span class="op">&lt;-</span> <span class="fl">0</span><span class="op">:</span><span class="fl">20</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"net"</span>, <span class="st">"gross"</span>, <span class="st">"zillmer"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="va">t</span>, benefit <span class="op">=</span> <span class="va">S</span>,</span>
 <span>          expenses <span class="op">=</span> <span class="va">load</span>, basis <span class="op">=</span> <span class="va">b</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">res</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;           net    gross  zillmer</span></span>
-<span><span class="co">#&gt; [1,]     0.00 -4000.00 -4000.00</span></span>
-<span><span class="co">#&gt; [2,]  2742.15 -1148.17 -1148.17</span></span>
-<span><span class="co">#&gt; [3,]  5637.95  1863.47  1863.47</span></span>
-<span><span class="co">#&gt; [4,]  8696.55  5044.41  5044.41</span></span>
-<span><span class="co">#&gt; [5,] 11927.77  8404.88  8404.88</span></span>
-<span><span class="co">#&gt; [6,] 15342.26 11955.95 11955.95</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="va">t</span>, <span class="va">res</span>, type <span class="op">=</span> <span class="st">"l"</span>, lty <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, col <span class="op">=</span> <span class="fl">1</span>, xlab <span class="op">=</span> <span class="st">"t"</span>, ylab <span class="op">=</span> <span class="st">"reserve"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>, lty <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span>, col <span class="op">=</span> <span class="st">"grey"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>, lty <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="premiums-and-reserves_files/figure-html/reserves-1.png" class="r-plt" alt="" width="576"></p>
-<p>With premiums payable for the whole term, the gross and the Zillmer
-reserves coincide (with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">Z = \alpha</annotation></semantics></math>).
-For a limited-premium whole life policy they differ, and the Zillmer
-reserve joins the net reserve when premiums stop:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"net"</span>, <span class="st">"gross"</span>, <span class="st">"zillmer"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span>, premiumTerm <span class="op">=</span> <span class="fl">10</span>, t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">15</span><span class="op">)</span>,</span>
-<span>          benefit <span class="op">=</span> <span class="va">S</span>, expenses <span class="op">=</span> <span class="va">load</span>, basis <span class="op">=</span> <span class="va">b</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;           net     gross   zillmer</span></span>
-<span><span class="co">#&gt; [1,] 10837.04  9652.504  8535.291</span></span>
-<span><span class="co">#&gt; [2,] 24904.75 27558.114 24904.749</span></span>
-<span><span class="co">#&gt; [3,] 30514.31 32969.467 30514.305</span></span></code></pre></div>
-<p>Regulation usually requires the Zillmer reserve to be floored at zero
-(<code>pmax(v, 0)</code>); the function returns the unfloored value.</p>
-</div>
-<div class="section level2">
-<h2 id="three-methods-one-answer">Three methods, one answer<a class="anchor" aria-label="anchor" href="#three-methods-one-answer"></a>
-</h2>
-<p>The prospective, retrospective and recursive (Fackler) methods agree
-whenever the premium satisfies the equivalence principle on the same
-basis, which makes them a useful check:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>The prospective, retrospective and recursive (Fackler) methods
+evaluate the same cash flows, anchored at inception, so they agree for
+any <code>k</code>, <code>premiumFrequency</code> and time
+<code>t</code>, also between two payment dates:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"prospective"</span>, <span class="st">"retrospective"</span>, <span class="st">"recursive"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"term"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span>, benefit <span class="op">=</span> <span class="va">S</span>,</span>
-<span>          expenses <span class="op">=</span> <span class="va">load</span>, basis <span class="op">=</span> <span class="st">"zillmer"</span>, method <span class="op">=</span> <span class="va">m</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      prospective retrospective  recursive</span></span>
-<span><span class="co">#&gt; [1,]  -2118.8678    -2118.8678 -2118.8678</span></span>
-<span><span class="co">#&gt; [2,]   -398.7347     -398.7347  -398.7347</span></span></code></pre></div>
-<p>The three methods evaluate the same cash flows, anchored at
-inception, so they also agree with monthly death benefits, fractional
-premiums and at any time between two payment dates:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"prospective"</span>, <span class="st">"retrospective"</span>, <span class="st">"recursive"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">7.25</span>, <span class="fl">13.9</span><span class="op">)</span>,</span>
-<span>          benefit <span class="op">=</span> <span class="va">S</span>, k <span class="op">=</span> <span class="fl">12</span>, premiumFrequency <span class="op">=</span> <span class="fl">12</span>, expenses <span class="op">=</span> <span class="va">load</span>,</span>
-<span>          basis <span class="op">=</span> <span class="st">"gross"</span>, method <span class="op">=</span> <span class="va">m</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7.25</span>, <span class="fl">10</span><span class="op">)</span>, benefit <span class="op">=</span> <span class="va">S</span>,</span>
+<span>          k <span class="op">=</span> <span class="fl">12</span>, premiumFrequency <span class="op">=</span> <span class="fl">12</span>, method <span class="op">=</span> <span class="va">m</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      prospective retrospective recursive</span></span>
-<span><span class="co">#&gt; [1,]    3356.484      3356.484  3356.484</span></span>
-<span><span class="co">#&gt; [2,]   20628.894     20628.894 20628.894</span></span>
-<span><span class="co">#&gt; [3,]   54411.233     54411.233 54411.233</span></span></code></pre></div>
-<p>A premium different from the equivalence one (for example a
-commercial premium) can be passed through <code>premium =</code>. The
-recursion then still matches the retrospective reserve (both accumulate
-the past cash flows), while the prospective reserve values the future
-ones, so the two differ.</p>
-</div>
-<div class="section level2">
-<h2 id="variance-of-the-loss">Variance of the loss<a class="anchor" aria-label="anchor" href="#variance-of-the-loss"></a>
-</h2>
-<p>The second moments <code><a href="../reference/secondMoments.html">A2xn()</a></code>, <code><a href="../reference/secondMoments.html">AE2xn()</a></code> and
-<code><a href="../reference/secondMoments.html">a2xn()</a></code> give the variance of present values. For a whole
-life policy with net premium the variance of the loss at issue is
+<span><span class="co">#&gt; [1,]    23825.37      23825.37  23825.37</span></span>
+<span><span class="co">#&gt; [2,]    35693.78      35693.78  35693.78</span></span></code></pre></div>
+<p>A commercial premium can be supplied with <code>premium =</code>: the
+recursion still matches the retrospective reserve, while the prospective
+one values the future cash flows only, so the two differ.</p>
+<p>Two further tools are available. <code>basis = "fpt"</code> gives the
+full preliminary term reserve, where the first-year premium only buys
+one-year term cover, and <code><a href="../reference/lossVariance.html">lossVariance()</a></code> measures the risk
+around the reserve with Hattendorf’s theorem. For a whole life policy
+with net premium it equals
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>P</mi><mi>/</mi><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msup><mrow></mrow><mn>2</mn></msup><msub><mi>A</mi><mi>x</mi></msub><mo>−</mo><msubsup><mi>A</mi><mi>x</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(1 + P/d)^2\,({}^2A_x - A_x^2)</annotation></semantics></math>,
-and <code><a href="../reference/lossVariance.html">lossVariance()</a></code> (Hattendorf’s theorem) returns the same
-value for any product and any time:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span>
+computed with the second moment <code><a href="../reference/secondMoments.html">A2xn()</a></code>:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span>, t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span>, benefit <span class="op">=</span> <span class="va">S</span>, basis <span class="op">=</span> <span class="st">"fpt"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1]    0.000 3910.793 9666.193</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="../reference/lossVariance.html">lossVariance</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span><span class="op">)</span>, benefit <span class="op">=</span> <span class="va">S</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 12754.893  8229.373</span></span>
+<span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fl">0.06</span> <span class="op">/</span> <span class="fl">1.06</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>formula    <span class="op">=</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">P</span> <span class="op">/</span> <span class="va">d</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="../reference/secondMoments.html">A2xn</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="fl">40</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="../reference/endowment_trio.html">Axn</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="fl">40</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
-<span>  hattendorf <span class="op">=</span> <span class="fu"><a href="../reference/lossVariance.html">lossVariance</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span>, t <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>  hattendorf <span class="op">=</span> <span class="fu"><a href="../reference/lossVariance.html">lossVariance</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    formula hattendorf </span></span>
-<span><span class="co">#&gt; 0.03214167 0.03214167</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="../reference/lossVariance.html">lossVariance</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"term"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">15</span><span class="op">)</span>,</span>
-<span>                  benefit <span class="op">=</span> <span class="va">S</span>, k <span class="op">=</span> <span class="fl">12</span>, premiumFrequency <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 18517.54 20264.04 21170.06 19429.07</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="check-against-published-values">Check against published values<a class="anchor" aria-label="anchor" href="#check-against-published-values"></a>
-</h2>
-<p>For the Illustrative Life Table at 6% the classic textbook values
-<span class="citation">(Bowers et al. 1997)</span> are
+<span><span class="co">#&gt; 0.03214167 0.03214167</span></span></code></pre></div>
+<p>The results match the textbook values for the Illustrative Life Table
+<span class="citation">(Bowers et al. 1997)</span>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mspace width="0.167em"></mspace><msub><mi>P</mi><mn>40</mn></msub><mo>=</mo><mn>10.89</mn></mrow><annotation encoding="application/x-tex">1000\,P_{40} = 10.89</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mspace width="0.167em"></mspace><msub><mrow></mrow><mn>10</mn></msub><msub><mi>V</mi><mn>40</mn></msub><mo>=</mo><mn>104.60</mn></mrow><annotation encoding="application/x-tex">1000\,{}_{10}V_{40} = 104.60</annotation></semantics></math>:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 10.88807</span></span>
-<span><span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span>, t <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 104.5974</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span><span class="op">)</span>,</span>
+<span>         <span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span>, t <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1]  10.88807 104.59737</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

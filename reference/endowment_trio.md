@@ -30,6 +30,7 @@ axn(
   type = "EV",
   power = 1,
   payment = "advance",
+  woolhouse = FALSE,
   ...
 )
 
@@ -76,6 +77,12 @@ AExn(
 - i:
 
   Annual effective interest rate. Defaults to `actuarialtable@interest`.
+  It can also be a curve of spot rates (see
+  [`rateCurve`](https://spedygiorgio.github.io/lifecontingencies/reference/rateCurve.md)
+  and
+  [`smithWilson`](https://spedygiorgio.github.io/lifecontingencies/reference/smithWilson.md)),
+  in which case each payment is discounted with the spot rate of its
+  maturity (expected values only).
 
 - type:
 
@@ -95,11 +102,20 @@ AExn(
 - k:
 
   Fractional periods per year (\\k \ge 1\\); must be scalar. Default 1.
+  `k = Inf` gives the continuous insurance or annuity (uniform
+  distribution of deaths for `Axn`/`AExn`, where \\\bar A^1 = (i/\delta)
+  A^1\\).
 
 - payment:
 
   Payment timing for annuities: `"advance"` (alias `"due"`, the default
   for `axn`) or `"arrears"` (alias `"immediate"`).
+
+- woolhouse:
+
+  If `TRUE`, the `k`-thly annuity is obtained from the annual one with
+  Woolhouse's three-term formula instead of the uniform distribution of
+  deaths (see Details). Default `FALSE`.
 
 - ...:
 
@@ -137,6 +153,19 @@ fractional payments. For `type = "EV"` the annuity is
 \$\$a\_{\overline{n}\|}^{(k)} = \sum\_{j=1}^{nk} \frac{1}{k}\\ v^{t_j}\\
 {}\_{t_j}p_x,\$\$ with payment times \\t_j\\ determined by `payment` and
 `m`.
+
+With `k = Inf` `axn` returns the continuous annuity \\\bar a\\. Under
+the uniform distribution of deaths (default) \\{}\_{m\|}\bar
+a\_{x:\overline{n}\|} = \alpha(\infty)\\ {}\_{m\|}\ddot
+a\_{x:\overline{n}\|} - \beta(\infty)\\({}\_mE_x - {}\_{m+n}E_x)\\ with
+\\\alpha(\infty) = i d/\delta^2\\ and \\\beta(\infty) =
+(i-\delta)/\delta^2\\. With `woolhouse = TRUE` (any `k`, including
+`Inf`) \$\${}\_{m\|}\ddot a^{(k)}\_{x:\overline{n}\|} \approx
+{}\_{m\|}\ddot a\_{x:\overline{n}\|} - \frac{k-1}{2k}({}\_mE_x -
+{}\_{m+n}E_x) - \frac{k^2-1}{12k^2} \left({}\_mE_x(\delta+\mu\_{x+m}) -
+{}\_{m+n}E_x(\delta+\mu\_{x+m+n})\right),\$\$ where the force of
+mortality is estimated as \\\mu_y \approx -(\log p\_{y-1} + \log
+p_y)/2\\. Both need `type = "EV"` and a single interest rate.
 
 **Axn** — Life insurance (term / whole life) with fractional claim
 times, vectorized in `x`, `n` and `m` (recycled to a common length); `k`
@@ -209,4 +238,11 @@ axn(soa08Act, x = 60, n = 15, m = 5, k = 4, payment = "due")
 # Vectorization over x and n:
 axn(soa08Act, x = c(60, 65), n = c(10, 20), k = 12, payment = "due")
 #> [1] 7.024080 9.018623
+# Monthly annuity: UDD vs Woolhouse; continuous annuity
+axn(soa08Act, x = 65, k = 12)
+#> [1] 9.431589
+axn(soa08Act, x = 65, k = 12, woolhouse = TRUE)
+#> [1] 9.432065
+axn(soa08Act, x = 65, k = Inf)
+#> [1] 9.389874
 ```

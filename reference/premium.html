@@ -100,7 +100,10 @@ annuity after the deferment (lifelong if <code>NULL</code>).</p></dd>
 
 
 <dt id="arg-i">i<a class="anchor" aria-label="anchor" href="#arg-i"></a></dt>
-<dd><p>Interest rate (a single number).</p></dd>
+<dd><p>Interest rate: a single number or a curve of spot rates built with
+<code><a href="rateCurve.html">rateCurve</a></code> or <code><a href="smithWilson.html">smithWilson</a></code>. With a curve,
+reserves are valued prospectively with the forward rates implied at
+time <code>t</code>.</p></dd>
 
 
 <dt id="arg-benefit">benefit<a class="anchor" aria-label="anchor" href="#arg-benefit"></a></dt>

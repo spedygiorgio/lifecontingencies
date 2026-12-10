@@ -52,7 +52,12 @@ premium(
 
 - i:
 
-  Interest rate (a single number).
+  Interest rate: a single number or a curve of spot rates built with
+  [`rateCurve`](https://spedygiorgio.github.io/lifecontingencies/reference/rateCurve.md)
+  or
+  [`smithWilson`](https://spedygiorgio.github.io/lifecontingencies/reference/smithWilson.md).
+  With a curve, reserves are valued prospectively with the forward rates
+  implied at time `t`.
 
 - benefit:
 

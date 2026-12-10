@@ -20,7 +20,7 @@ reserve(
   premiumTerm = NULL,
   premiumFrequency = 1,
   expenses = NULL,
-  basis = c("net", "gross", "zillmer"),
+  basis = c("net", "gross", "zillmer", "fpt"),
   method = c("prospective", "retrospective", "recursive"),
   premium = NULL,
   payment = "advance"
@@ -57,7 +57,12 @@ reserve(
 
 - i:
 
-  Interest rate (a single number).
+  Interest rate: a single number or a curve of spot rates built with
+  [`rateCurve`](https://spedygiorgio.github.io/lifecontingencies/reference/rateCurve.md)
+  or
+  [`smithWilson`](https://spedygiorgio.github.io/lifecontingencies/reference/smithWilson.md).
+  With a curve, reserves are valued prospectively with the forward rates
+  implied at time `t`.
 
 - benefit:
 
@@ -90,8 +95,9 @@ reserve(
 - basis:
 
   `"net"` (riserva pura), `"gross"` (riserva di inventario: future gross
-  premiums against future benefits and expenses) or `"zillmer"` (net
-  reserve less the unamortised Zillmer amount).
+  premiums against future benefits and expenses), `"zillmer"` (net
+  reserve less the unamortised Zillmer amount) or `"fpt"` (full
+  preliminary term).
 
 - method:
 
@@ -127,7 +133,16 @@ With remaining values at age \\x+t\\:
 - zillmer: \\{}\_tV^{Z} = {}\_tV^{net} - Z S\\ \ddot a^{P}\_{x+t}/\ddot
   a^{P}\_{x}\\, where \\Z\\ is the Zillmer rate. It equals \\-Z S\\ at
   inception and the net reserve once premiums have stopped. Regulation
-  may require flooring it at zero.
+  may require flooring it at zero;
+
+- fpt (full preliminary term): the first-year premium only buys one-year
+  term cover, \\S A^1\_{x:\overline{1}\|}\\, and the renewal premium is
+  the net premium of the same contract issued at \\x+1\\ for \\n-1\\
+  years with one year less of premiums. Hence \\{}\_0V^{FPT} =
+  {}\_1V^{FPT} = 0\\ and \\{}\_tV^{FPT}\_x = {}\_{t-1}V\_{x+1}\\ for \\t
+  \ge 1\\. It applies to insurance products with at least two years of
+  premiums; expenses are ignored and reserves inside the first policy
+  year are not provided.
 
 All three methods evaluate the same cash flows, anchored at inception:
 premium instalments at multiples of `1/premiumFrequency`, administration
@@ -176,11 +191,11 @@ data(soa08Act)
 load <- expenseLoading(alpha = 0.04, beta = 0.05, gamma = 0.002)
 # net and Zillmer reserves of a 20-year endowment, yearly
 reserve(soa08Act, "endowment", x = 40, n = 20, t = 0:20, benefit = 100000)
-#>  [1] -1.909939e-11  2.742148e+03  5.637952e+03  8.696546e+03  1.192777e+04
-#>  [6]  1.534226e+04  1.895151e+04  2.276806e+04  2.680554e+04  3.107891e+04
-#> [11]  3.560458e+04  4.040067e+04  4.548727e+04  5.088671e+04  5.662396e+04
-#> [16]  6.272705e+04  6.922758e+04  7.616136e+04  8.356913e+04  9.149751e+04
-#> [21]  1.000000e+05
+#>  [1] 9.094947e-13 2.742148e+03 5.637952e+03 8.696546e+03 1.192777e+04
+#>  [6] 1.534226e+04 1.895151e+04 2.276806e+04 2.680554e+04 3.107891e+04
+#> [11] 3.560458e+04 4.040067e+04 4.548727e+04 5.088671e+04 5.662396e+04
+#> [16] 6.272705e+04 6.922758e+04 7.616136e+04 8.356913e+04 9.149751e+04
+#> [21] 1.000000e+05
 reserve(soa08Act, "endowment", x = 40, n = 20, t = 0:20, benefit = 100000,
         expenses = load, basis = "zillmer")
 #>  [1]  -4000.000  -1148.166   1863.470   5044.408   8404.883  11955.948

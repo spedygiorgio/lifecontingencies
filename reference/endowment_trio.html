@@ -90,6 +90,7 @@ arguments and are typically used together:</p><ul><li><p><strong>Exn</strong> â€
 <span>  type <span class="op">=</span> <span class="st">"EV"</span>,</span>
 <span>  power <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  payment <span class="op">=</span> <span class="st">"advance"</span>,</span>
+<span>  woolhouse <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -137,7 +138,10 @@ use <code>pmax(ceiling((getOmega(actuarialtable)+1 - x - m)*k)/k, 0)</code>
 
 <dt id="arg-i">i<a class="anchor" aria-label="anchor" href="#arg-i"></a></dt>
 <dd><p>Annual effective interest rate. Defaults to
-<code>actuarialtable@interest</code>.</p></dd>
+<code>actuarialtable@interest</code>. It can also be a curve of spot rates
+(see <code><a href="rateCurve.html">rateCurve</a></code> and <code><a href="smithWilson.html">smithWilson</a></code>), in which
+case each payment is discounted with the spot rate of its maturity
+(expected values only).</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
@@ -158,13 +162,21 @@ and <code>axn</code>).</p></dd>
 
 <dt id="arg-k">k<a class="anchor" aria-label="anchor" href="#arg-k"></a></dt>
 <dd><p>Fractional periods per year (\(k \ge 1\)); must be scalar.
-Default 1.</p></dd>
+Default 1. <code>k = Inf</code> gives the continuous insurance or annuity
+(uniform distribution of deaths for <code>Axn</code>/<code>AExn</code>, where
+\(\bar A^1 = (i/\delta) A^1\)).</p></dd>
 
 
 <dt id="arg-payment">payment<a class="anchor" aria-label="anchor" href="#arg-payment"></a></dt>
 <dd><p>Payment timing for annuities: <code>"advance"</code> (alias
 <code>"due"</code>, the default for <code>axn</code>) or <code>"arrears"</code> (alias
 <code>"immediate"</code>).</p></dd>
+
+
+<dt id="arg-woolhouse">woolhouse<a class="anchor" aria-label="anchor" href="#arg-woolhouse"></a></dt>
+<dd><p>If <code>TRUE</code>, the <code>k</code>-thly annuity is obtained
+from the annual one with Woolhouse's three-term formula instead of the
+uniform distribution of deaths (see Details). Default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -194,6 +206,18 @@ length and one value per element is returned.</p>
 and <code>k</code> fractional payments. For <code>type = "EV"</code> the annuity is
 $$a_{\overline{n}|}^{(k)} = \sum_{j=1}^{nk} \frac{1}{k}\, v^{t_j}\, {}_{t_j}p_x,$$
 with payment times \(t_j\) determined by <code>payment</code> and <code>m</code>.</p>
+<p>With <code>k = Inf</code> <code>axn</code> returns the continuous annuity
+\(\bar a\). Under the uniform distribution of deaths (default)
+\({}_{m|}\bar a_{x:\overline{n}|} = \alpha(\infty)\, {}_{m|}\ddot a_{x:\overline{n}|}
+- \beta(\infty)\,({}_mE_x - {}_{m+n}E_x)\) with
+\(\alpha(\infty) = i d/\delta^2\) and \(\beta(\infty) = (i-\delta)/\delta^2\).
+With <code>woolhouse = TRUE</code> (any <code>k</code>, including <code>Inf</code>)
+$${}_{m|}\ddot a^{(k)}_{x:\overline{n}|} \approx {}_{m|}\ddot a_{x:\overline{n}|}
+- \frac{k-1}{2k}({}_mE_x - {}_{m+n}E_x) - \frac{k^2-1}{12k^2}
+\left({}_mE_x(\delta+\mu_{x+m}) - {}_{m+n}E_x(\delta+\mu_{x+m+n})\right),$$
+where the force of mortality is estimated as
+\(\mu_y \approx -(\log p_{y-1} + \log p_y)/2\). Both need
+<code>type = "EV"</code> and a single interest rate.</p>
 <p><strong>Axn</strong> â€” Life insurance (term / whole life) with fractional claim
 times, vectorized in <code>x</code>, <code>n</code> and <code>m</code> (recycled to a
 common length); <code>k</code> must be scalar.</p>
@@ -263,6 +287,13 @@ contract by contract (<code>Axn</code> takes a single scalar <code>i</code>).</p
 <span class="r-in"><span><span class="co"># Vectorization over x and n:</span></span></span>
 <span class="r-in"><span><span class="fu">axn</span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">65</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">12</span>, payment <span class="op">=</span> <span class="st">"due"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7.024080 9.018623</span>
+<span class="r-in"><span><span class="co"># Monthly annuity: UDD vs Woolhouse; continuous annuity</span></span></span>
+<span class="r-in"><span><span class="fu">axn</span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="fl">65</span>, k <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9.431589</span>
+<span class="r-in"><span><span class="fu">axn</span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="fl">65</span>, k <span class="op">=</span> <span class="fl">12</span>, woolhouse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9.432065</span>
+<span class="r-in"><span><span class="fu">axn</span><span class="op">(</span><span class="va">soa08Act</span>, x <span class="op">=</span> <span class="fl">65</span>, k <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9.389874</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

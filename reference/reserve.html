@@ -67,7 +67,7 @@ with the prospective, retrospective or recursive method.</p>
 <span>  premiumTerm <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  premiumFrequency <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  expenses <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  basis <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"net"</span>, <span class="st">"gross"</span>, <span class="st">"zillmer"</span><span class="op">)</span>,</span>
+<span>  basis <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"net"</span>, <span class="st">"gross"</span>, <span class="st">"zillmer"</span>, <span class="st">"fpt"</span><span class="op">)</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"prospective"</span>, <span class="st">"retrospective"</span>, <span class="st">"recursive"</span><span class="op">)</span>,</span>
 <span>  premium <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  payment <span class="op">=</span> <span class="st">"advance"</span></span>
@@ -106,7 +106,10 @@ annuity after the deferment (lifelong if <code>NULL</code>).</p></dd>
 
 
 <dt id="arg-i">i<a class="anchor" aria-label="anchor" href="#arg-i"></a></dt>
-<dd><p>Interest rate (a single number).</p></dd>
+<dd><p>Interest rate: a single number or a curve of spot rates built with
+<code><a href="rateCurve.html">rateCurve</a></code> or <code><a href="smithWilson.html">smithWilson</a></code>. With a curve,
+reserves are valued prospectively with the forward rates implied at
+time <code>t</code>.</p></dd>
 
 
 <dt id="arg-benefit">benefit<a class="anchor" aria-label="anchor" href="#arg-benefit"></a></dt>
@@ -139,8 +142,9 @@ single premium.</p></dd>
 
 <dt id="arg-basis">basis<a class="anchor" aria-label="anchor" href="#arg-basis"></a></dt>
 <dd><p><code>"net"</code> (riserva pura), <code>"gross"</code> (riserva di
-inventario: future gross premiums against future benefits and expenses)
-or <code>"zillmer"</code> (net reserve less the unamortised Zillmer amount).</p></dd>
+inventario: future gross premiums against future benefits and expenses),
+<code>"zillmer"</code> (net reserve less the unamortised Zillmer amount) or
+<code>"fpt"</code> (full preliminary term).</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -172,7 +176,15 @@ is computed with <code><a href="premium.html">premium</a></code> on the chosen b
 <li><p>zillmer: \({}_tV^{Z} = {}_tV^{net} - Z S\,
     \ddot a^{P}_{x+t}/\ddot a^{P}_{x}\), where \(Z\) is the Zillmer rate.
     It equals \(-Z S\) at inception and the net reserve once premiums
-    have stopped. Regulation may require flooring it at zero.</p></li>
+    have stopped. Regulation may require flooring it at zero;</p></li>
+<li><p>fpt (full preliminary term): the first-year premium only buys
+    one-year term cover, \(S A^1_{x:\overline{1}|}\), and the renewal
+    premium is the net premium of the same contract issued at \(x+1\) for
+    \(n-1\) years with one year less of premiums. Hence
+    \({}_0V^{FPT} = {}_1V^{FPT} = 0\) and
+    \({}_tV^{FPT}_x = {}_{t-1}V_{x+1}\) for \(t \ge 1\). It applies to
+    insurance products with at least two years of premiums; expenses are
+    ignored and reserves inside the first policy year are not provided.</p></li>
 </ul><p>All three methods evaluate the same cash flows, anchored at inception:
 premium instalments at multiples of <code>1/premiumFrequency</code>,
 administration costs at integer durations, annuity payments at multiples of
@@ -216,11 +228,11 @@ benefit is paid (the sum insured for endowments, 0 for term insurance).</p>
 <span class="r-in"><span><span class="va">load</span> <span class="op">&lt;-</span> <span class="fu"><a href="expenseLoading.html">expenseLoading</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.04</span>, beta <span class="op">=</span> <span class="fl">0.05</span>, gamma <span class="op">=</span> <span class="fl">0.002</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># net and Zillmer reserves of a 20-year endowment, yearly</span></span></span>
 <span class="r-in"><span><span class="fu">reserve</span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">20</span>, benefit <span class="op">=</span> <span class="fl">100000</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] -1.909939e-11  2.742148e+03  5.637952e+03  8.696546e+03  1.192777e+04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [6]  1.534226e+04  1.895151e+04  2.276806e+04  2.680554e+04  3.107891e+04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [11]  3.560458e+04  4.040067e+04  4.548727e+04  5.088671e+04  5.662396e+04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [16]  6.272705e+04  6.922758e+04  7.616136e+04  8.356913e+04  9.149751e+04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [21]  1.000000e+05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 9.094947e-13 2.742148e+03 5.637952e+03 8.696546e+03 1.192777e+04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6] 1.534226e+04 1.895151e+04 2.276806e+04 2.680554e+04 3.107891e+04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [11] 3.560458e+04 4.040067e+04 4.548727e+04 5.088671e+04 5.662396e+04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16] 6.272705e+04 6.922758e+04 7.616136e+04 8.356913e+04 9.149751e+04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [21] 1.000000e+05</span>
 <span class="r-in"><span><span class="fu">reserve</span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">20</span>, benefit <span class="op">=</span> <span class="fl">100000</span>,</span></span>
 <span class="r-in"><span>        expenses <span class="op">=</span> <span class="va">load</span>, basis <span class="op">=</span> <span class="st">"zillmer"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  -4000.000  -1148.166   1863.470   5044.408   8404.883  11955.948</span>

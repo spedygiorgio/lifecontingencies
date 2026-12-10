@@ -18,11 +18,13 @@
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/UkLifeTables.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/accumulatedValue.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/actuarialtable-class.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/adjustTable.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/annuity.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/arithmetic_variation_insurances.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/autoplot.lifetable.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/axyn.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/buildMdtFromIndependentRates.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/cohortTable.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/de_angelis_di_falco.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/decreasingAnnuity.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/demoCanada.html</loc></url>
@@ -38,6 +40,7 @@
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/exn.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/expenseLoading.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/generationalTable.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/getDecrements.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/getLifeContingencies.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/getOmega.html</loc></url>
@@ -47,6 +50,7 @@
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/intensity-interest.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/lifecontingencies-package.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/lifetable-class.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/lifetableFromLaw.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/mdt-class.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/mdtToLong.html</loc></url>
@@ -69,13 +73,20 @@
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/qxt.prime.fromMdt.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/rLifeContingencies.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/rLifes.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/rateCurve.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/readXTbML.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/reserve.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/rmdt.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/secondMoments.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/selectLife.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/selectTable.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/selecttable-class.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/smithWilson.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/soa08.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/soa08Act.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/soaIllustrativeServiceTable.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/soaLt.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/sultAct.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/varxn.html</loc></url>
 </urlset>
 

@@ -31,7 +31,9 @@ presentValue(cashFlows, timeIds, interestRates, probabilities, power = 1)
 
   Either a scalar effective interest rate or a numeric vector of the
   same length as `timeIds`: entry `j` discounts the `j`-th cash flow
-  back to time 0.
+  back to time 0. A rate curve (a function of the time to maturity, see
+  [`rateCurve`](https://spedygiorgio.github.io/lifecontingencies/reference/rateCurve.md))
+  is also accepted.
 
 - probabilities:
 

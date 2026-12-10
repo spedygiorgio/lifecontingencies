@@ -15,7 +15,7 @@ lossVariance(
   product = c("endowment", "term", "pureEndowment", "wholeLife", "annuity"),
   x,
   n = NULL,
-  t,
+  t = 0,
   i = actuarialtable@interest,
   benefit = 1,
   m = 0,
@@ -59,7 +59,7 @@ lossVariance(
 
 - i:
 
-  Interest rate (a single number).
+  Interest rate (a single number; rate curves are not supported).
 
 - benefit:
 
@@ -91,9 +91,8 @@ lossVariance(
 
 - basis:
 
-  `"net"` (riserva pura), `"gross"` (riserva di inventario: future gross
-  premiums against future benefits and expenses) or `"zillmer"` (net
-  reserve less the unamortised Zillmer amount).
+  `"net"`, `"gross"` or `"zillmer"`, as in
+  [`reserve`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md).
 
 - premium:
 
