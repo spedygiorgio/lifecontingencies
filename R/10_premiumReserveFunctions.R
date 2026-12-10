@@ -21,7 +21,13 @@
 #'
 #' @param alpha Acquisition costs, as a fraction of the sum insured, incurred
 #'   once at inception.
-#' @param beta Collection costs, as a fraction of each gross premium.
+#' @param beta Collection costs (or renewal commissions), as a fraction of
+#'   each gross premium.
+#' @param beta1 Costs proportional to the gross premiums paid in the first
+#'   policy year (typically first-year commissions plus premium taxes), as a
+#'   fraction of each such premium. Defaults to \code{beta}, i.e. the same
+#'   rate in every year. It replaces \code{beta} on the premium instalments
+#'   due in \eqn{[0, 1)}; for a single premium it is the rate on that premium.
 #' @param gamma Administration costs, as a fraction of the sum insured per
 #'   year, payable in advance for the whole contract term while the insured
 #'   is alive.
@@ -38,20 +44,44 @@
 #' that is
 #' \deqn{P' = S\,\frac{A + \alpha + \gamma\,\ddot a^{n}}{(1-\beta)\,\ddot a^{P}}.}
 #'
+#' When the first-year rate \eqn{\beta_1} differs from \eqn{\beta}, the
+#' extra cost \eqn{(\beta_1 - \beta) P'} on the premiums of the first year is
+#' added to the outgo. The gross premium still enters linearly, so the
+#' equivalence equation is solved in closed form:
+#' \deqn{P' = S\,\frac{A + \alpha + \gamma\,\ddot a^{n}}{(1-\beta)\,\ddot a^{P}
+#'   - (\beta_1 - \beta)\,\ddot a^{P,1}},}
+#' where \eqn{\ddot a^{P,1}} is the value of the premium instalments due in
+#' the first year (\eqn{\ddot a^{(f)}_{x:\overline{1}|}} with \eqn{f}
+#' instalments a year, 1 for a single premium). The denominator is always
+#' positive because \eqn{\beta, \beta_1 < 1}.
+#'
+#' Typical exam-style expense bases map as follows, with sum insured \eqn{S}:
+#' first-year and renewal percentages of premium go to \code{beta1} and
+#' \code{beta}; renewal per-policy and per-mille expenses \eqn{e_r} (paid
+#' every year of the contract) give \code{gamma} \eqn{= e_r/S}; the excess
+#' \eqn{e_1 - e_r} of the first-year ones gives \code{alpha}
+#' \eqn{= (e_1 - e_r)/S}.
+#'
 #' @return An object of class \code{"expenseLoading"} (a named list).
 #' @seealso \code{\link{premium}}, \code{\link{reserve}}
 #' @examples
 #' expenseLoading(alpha = 0.04, beta = 0.05, gamma = 0.002)
+#' # 40% of the first-year premiums (commission), 10% of renewal premiums,
+#' # 75 per policy in year 1 and 25 a year afterwards, sum insured 100000
+#' expenseLoading(alpha = 50 / 1e5, beta = 0.10, beta1 = 0.40,
+#'                gamma = 25 / 1e5)
 #' @export
-expenseLoading <- function(alpha = 0, beta = 0, gamma = 0, zillmer = alpha)
+expenseLoading <- function(alpha = 0, beta = 0, gamma = 0, zillmer = alpha,
+                           beta1 = beta)
 {
-  vals <- c(alpha = alpha, beta = beta, gamma = gamma, zillmer = zillmer)
-  if (any(lengths(list(alpha, beta, gamma, zillmer)) != 1L))
-    stop("alpha, beta, gamma and zillmer must be single numbers")
+  if (any(lengths(list(alpha, beta, gamma, zillmer, beta1)) != 1L))
+    stop("alpha, beta, beta1, gamma and zillmer must be single numbers")
+  vals <- c(alpha = alpha, beta = beta, gamma = gamma, zillmer = zillmer,
+            beta1 = beta1)
   if (any(!is.finite(vals)) || any(vals < 0))
     stop("expense loadings must be finite and non-negative")
-  if (beta >= 1)
-    stop("beta must be lower than 1")
+  if (beta >= 1 || beta1 >= 1)
+    stop("beta and beta1 must be lower than 1")
   if (zillmer > alpha)
     warning("the Zillmer rate exceeds the acquisition loading alpha")
   structure(as.list(vals), class = "expenseLoading")
@@ -64,10 +94,16 @@ print.expenseLoading <- function(x, ...)
   cat("Expense loadings (fractions of the sum insured unless stated)\n")
   cat(sprintf("  alpha   (acquisition, at inception) : %g\n", x$alpha))
   cat(sprintf("  beta    (collection, of each premium): %g\n", x$beta))
+  b1 <- .lcBeta1(x)
+  if (b1 != x$beta)
+    cat(sprintf("  beta1   (of first-year premiums)     : %g\n", b1))
   cat(sprintf("  gamma   (administration, per year)   : %g\n", x$gamma))
   cat(sprintf("  zillmer (Zillmer rate)               : %g\n", x$zillmer))
   invisible(x)
 }
+
+# First-year premium rate; objects created before beta1 existed lack it.
+.lcBeta1 <- function(ld) if (is.null(ld$beta1)) ld$beta else ld$beta1
 
 # Normalises a contract description. Missing terms are filled with the
 # product defaults; returns a list with x, n, m, premiumTerm (all recycled).
@@ -218,7 +254,15 @@ premium <- function(actuarialtable, product = c("endowment", "term",
   # administration costs run over the whole contract (deferment included)
   aN <- .lcAnnuityDue(actuarialtable, ct$x, ct$n + ct$m, i, 1)
   num <- A + expenses$alpha + expenses$gamma * aN
-  benefit * num / ((1 - expenses$beta) * aP)
+  den <- (1 - expenses$beta) * aP
+  extra1 <- .lcBeta1(expenses) - expenses$beta
+  if (extra1 != 0) {
+    # value of the premium instalments due in the first policy year
+    aP1 <- .lcAnnuityDue(actuarialtable, ct$x, pmin(ct$premiumTerm, 1), i,
+                         premiumFrequency, single = TRUE)
+    den <- den - extra1 * aP1
+  }
+  benefit * num / den
 }
 
 #' Reserve of a life insurance product
@@ -246,7 +290,9 @@ premium <- function(actuarialtable, product = c("endowment", "term",
 #'   \item net: \eqn{{}_tV = S A_{x+t} - P \ddot a^{P}_{x+t}};
 #'   \item gross: \eqn{{}_tV = S (A_{x+t} + \gamma \ddot a^{n}_{x+t}) -
 #'     (1-\beta) P' \ddot a^{P}_{x+t}}, which equals \eqn{-\alpha S} at
-#'     inception;
+#'     inception (with a first-year rate \eqn{\beta_1 \neq \beta}, see
+#'     \code{\link{expenseLoading}}, the premiums due in the first year are
+#'     taken net of \eqn{\beta_1} instead of \eqn{\beta});
 #'   \item zillmer: \eqn{{}_tV^{Z} = {}_tV^{net} - Z S\,
 #'     \ddot a^{P}_{x+t}/\ddot a^{P}_{x}}, where \eqn{Z} is the Zillmer rate.
 #'     It equals \eqn{-Z S} at inception and the net reserve once premiums
@@ -358,9 +404,10 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
 
   # loadings relevant to the basis
   ld <- switch(basis,
-    net     = list(alpha = 0, beta = 0, gamma = 0),
-    zillmer = list(alpha = expenses$zillmer, beta = 0, gamma = 0),
-    gross   = expenses[c("alpha", "beta", "gamma")])
+    net     = list(alpha = 0, beta = 0, beta1 = 0, gamma = 0),
+    zillmer = list(alpha = expenses$zillmer, beta = 0, beta1 = 0, gamma = 0),
+    gross   = list(alpha = expenses$alpha, beta = expenses$beta,
+                   beta1 = .lcBeta1(expenses), gamma = expenses$gamma))
   if (is.null(premium)) {
     premium <- if (basis == "gross")
       premium(actuarialtable, product, x = x, n = ct$n, i = i,
@@ -404,10 +451,12 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
 {
   n <- ct$n; m <- ct$m; pt <- ct$premiumTerm
   term <- n + m
-  # premiums, net of collection costs; Zillmer amortisation on that basis
-  P <- (1 - ld$beta) * (premium + zill * benefit / aP0)
+  # premiums, net of collection costs (rate beta1 in the first policy year);
+  # Zillmer amortisation on that basis
+  P <- premium + zill * benefit / aP0
   premT <- if (pt == 0) 0 else .lcGrid(0, pt, freq)
-  premA <- if (pt == 0) rep(-P, 1L) else rep(-P / freq, length(premT))
+  bet <- ifelse(.lcTimeKey(premT) < 1, ld$beta1, ld$beta)
+  premA <- if (pt == 0) -(1 - bet) * P else -(1 - bet) * P / freq
   startT <- premT; startA <- premA
   if (ld$gamma > 0) {
     gT <- .lcGrid(0, term, 1)

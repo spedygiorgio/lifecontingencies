@@ -4,13 +4,14 @@
 \alias{expenseLoading}
 \title{Expense loadings for premiums and reserves}
 \usage{
-expenseLoading(alpha = 0, beta = 0, gamma = 0, zillmer = alpha)
+expenseLoading(alpha = 0, beta = 0, gamma = 0, zillmer = alpha, beta1 = beta)
 }
 \arguments{
 \item{alpha}{Acquisition costs, as a fraction of the sum insured, incurred
 once at inception.}
 
-\item{beta}{Collection costs, as a fraction of each gross premium.}
+\item{beta}{Collection costs (or renewal commissions), as a fraction of
+each gross premium.}
 
 \item{gamma}{Administration costs, as a fraction of the sum insured per
 year, payable in advance for the whole contract term while the insured
@@ -19,6 +20,12 @@ is alive.}
 \item{zillmer}{Zillmer rate, as a fraction of the sum insured, used by the
 Zillmer reserve. Defaults to \code{alpha} (full zillmerisation); set a
 lower value when regulation caps the rate.}
+
+\item{beta1}{Costs proportional to the gross premiums paid in the first
+policy year (typically first-year commissions plus premium taxes), as a
+fraction of each such premium. Defaults to \code{beta}, i.e. the same
+rate in every year. It replaces \code{beta} on the premium instalments
+due in \eqn{[0, 1)}; for a single premium it is the rate on that premium.}
 }
 \value{
 An object of class \code{"expenseLoading"} (a named list).
@@ -36,9 +43,31 @@ gross premium \eqn{P'} solves
 \deqn{P'\,\ddot a^{P} = S A + \alpha S + \beta P' \ddot a^{P} + \gamma S \ddot a^{n},}
 that is
 \deqn{P' = S\,\frac{A + \alpha + \gamma\,\ddot a^{n}}{(1-\beta)\,\ddot a^{P}}.}
+
+When the first-year rate \eqn{\beta_1} differs from \eqn{\beta}, the
+extra cost \eqn{(\beta_1 - \beta) P'} on the premiums of the first year is
+added to the outgo. The gross premium still enters linearly, so the
+equivalence equation is solved in closed form:
+\deqn{P' = S\,\frac{A + \alpha + \gamma\,\ddot a^{n}}{(1-\beta)\,\ddot a^{P}
+  - (\beta_1 - \beta)\,\ddot a^{P,1}},}
+where \eqn{\ddot a^{P,1}} is the value of the premium instalments due in
+the first year (\eqn{\ddot a^{(f)}_{x:\overline{1}|}} with \eqn{f}
+instalments a year, 1 for a single premium). The denominator is always
+positive because \eqn{\beta, \beta_1 < 1}.
+
+Typical exam-style expense bases map as follows, with sum insured \eqn{S}:
+first-year and renewal percentages of premium go to \code{beta1} and
+\code{beta}; renewal per-policy and per-mille expenses \eqn{e_r} (paid
+every year of the contract) give \code{gamma} \eqn{= e_r/S}; the excess
+\eqn{e_1 - e_r} of the first-year ones gives \code{alpha}
+\eqn{= (e_1 - e_r)/S}.
 }
 \examples{
 expenseLoading(alpha = 0.04, beta = 0.05, gamma = 0.002)
+# 40\% of the first-year premiums (commission), 10\% of renewal premiums,
+# 75 per policy in year 1 and 25 a year afterwards, sum insured 100000
+expenseLoading(alpha = 50 / 1e5, beta = 0.10, beta1 = 0.40,
+               gamma = 25 / 1e5)
 }
 \seealso{
 \code{\link{premium}}, \code{\link{reserve}}
