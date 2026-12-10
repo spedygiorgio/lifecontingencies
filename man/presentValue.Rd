@@ -15,7 +15,8 @@ are due.}
 
 \item{interestRates}{Either a scalar effective interest rate or a numeric
 vector of the same length as \code{timeIds}: entry \code{j} discounts the
-\code{j}-th cash flow back to time 0.}
+\code{j}-th cash flow back to time 0. A rate curve (a function of the
+time to maturity, see \code{\link{rateCurve}}) is also accepted.}
 
 \item{probabilities}{Optional numeric vector of occurrence probabilities,
 one per element of \code{cashFlows}. If missing a vector of 1's

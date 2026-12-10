@@ -17,7 +17,7 @@ reserve(
   premiumTerm = NULL,
   premiumFrequency = 1,
   expenses = NULL,
-  basis = c("net", "gross", "zillmer"),
+  basis = c("net", "gross", "zillmer", "fpt"),
   method = c("prospective", "retrospective", "recursive"),
   premium = NULL,
   payment = "advance"
@@ -41,7 +41,10 @@ annuity after the deferment (lifelong if \code{NULL}).}
 \item{t}{Time since inception (in years) at which the reserve is computed,
 \eqn{0 \le t \le n + m}. Can be a vector.}
 
-\item{i}{Interest rate (a single number).}
+\item{i}{Interest rate: a single number or a curve of spot rates built with
+\code{\link{rateCurve}} or \code{\link{smithWilson}}. With a curve,
+reserves are valued prospectively with the forward rates implied at
+time \code{t}.}
 
 \item{benefit}{Sum insured, or the annual amount for an annuity.}
 
@@ -60,8 +63,9 @@ single premium.}
 \code{\link{expenseLoading}} for the gross premium.}
 
 \item{basis}{\code{"net"} (riserva pura), \code{"gross"} (riserva di
-inventario: future gross premiums against future benefits and expenses)
-or \code{"zillmer"} (net reserve less the unamortised Zillmer amount).}
+inventario: future gross premiums against future benefits and expenses),
+\code{"zillmer"} (net reserve less the unamortised Zillmer amount) or
+\code{"fpt"} (full preliminary term).}
 
 \item{method}{\code{"prospective"}, \code{"retrospective"} or
 \code{"recursive"}. The three agree when the premium satisfies the
@@ -91,7 +95,15 @@ With remaining values at age \eqn{x+t}:
   \item zillmer: \eqn{{}_tV^{Z} = {}_tV^{net} - Z S\,
     \ddot a^{P}_{x+t}/\ddot a^{P}_{x}}, where \eqn{Z} is the Zillmer rate.
     It equals \eqn{-Z S} at inception and the net reserve once premiums
-    have stopped. Regulation may require flooring it at zero.
+    have stopped. Regulation may require flooring it at zero;
+  \item fpt (full preliminary term): the first-year premium only buys
+    one-year term cover, \eqn{S A^1_{x:\overline{1}|}}, and the renewal
+    premium is the net premium of the same contract issued at \eqn{x+1} for
+    \eqn{n-1} years with one year less of premiums. Hence
+    \eqn{{}_0V^{FPT} = {}_1V^{FPT} = 0} and
+    \eqn{{}_tV^{FPT}_x = {}_{t-1}V_{x+1}} for \eqn{t \ge 1}. It applies to
+    insurance products with at least two years of premiums; expenses are
+    ignored and reserves inside the first policy year are not provided.
 }
 All three methods evaluate the same cash flows, anchored at inception:
 premium instalments at multiples of \code{1/premiumFrequency},

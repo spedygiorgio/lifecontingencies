@@ -138,3 +138,82 @@ test_that("input validation", {
   expect_warning(expenseLoading(alpha = 0.02, zillmer = 0.03), "Zillmer rate")
   expect_output(print(L), "acquisition")
 })
+
+# ---- loss variance (Hattendorf) -------------------------------------------
+
+# exact variance by enumerating the curtate future lifetime from time s
+brute_var <- function(product, x, n = NULL, m = 0, s = 0, gross = FALSE) {
+  i <- tb@interest; v <- 1 / (1 + i); om <- getOmega(tb)
+  P <- premium(tb, product, x, n = n, m = m, benefit = S,
+               expenses = if (gross) L else NULL)
+  if (is.null(n)) n <- om + 1 - x - m
+  pT <- if (product == "annuity") m else n
+  ks <- 0:(om + 1 - (x + s))
+  prob <- c(1, pxt(tb, x + s, ks[-1])) * (1 - pxt(tb, x + s + ks, 1))
+  loss <- vapply(ks, function(k) {
+    j <- 0:k; tt <- s + j
+    sum(v^j[tt < pT]) * -P * (if (gross) 1 - L$beta else 1) +
+      (if (gross) sum(v^j[tt < n + m]) * L$gamma * S else 0) +
+      (if (product %in% c("endowment", "term", "wholeLife") && s + k < n)
+        S * v^(k + 1) else 0) +
+      (if (product %in% c("endowment", "pureEndowment") && s + k >= n)
+        S * v^(n - s) else 0) +
+      (if (product == "annuity") S * sum(v^j[tt >= m & tt < m + n]) else 0)
+  }, numeric(1))
+  mu <- sum(prob * loss); sum(prob * (loss - mu)^2)
+}
+
+test_that("Hattendorf matches the exact variance of the loss", {
+  cases <- list(list("endowment", n = 20), list("term", n = 20),
+                list("pureEndowment", n = 20), list("wholeLife"),
+                list("annuity", m = 25))
+  for (cs in cases) for (s in c(0, 7)) for (g in c(FALSE, TRUE)) {
+    args <- list(product = cs[[1]], x = 40, n = cs$n, m = if (is.null(cs$m)) 0 else cs$m)
+    hv <- do.call(lossVariance, c(list(tb), args, list(t = s, benefit = S,
+                  expenses = L, basis = if (g) "gross" else "net")))
+    expect_equal(hv, do.call(brute_var, c(args, list(s = s, gross = g))),
+                 tolerance = 1e-10, info = paste(cs[[1]], s, g))
+  }
+})
+
+test_that("loss variance: closed forms and limits", {
+  d <- tb@interest / (1 + tb@interest)
+  P <- premium(tb, "wholeLife", x = 40, benefit = S)
+  expect_equal(lossVariance(tb, "wholeLife", x = 40, benefit = S),
+               (S + P / d)^2 * (Axn(tb, 40, power = 2) - Axn(tb, 40)^2))
+  P <- premium(tb, "endowment", x = 40, n = 20, benefit = S)
+  expect_equal(lossVariance(tb, "endowment", x = 40, n = 20, benefit = S),
+               (S + P / d)^2 * (AExn(tb, 40, 20, power = 2) - AExn(tb, 40, 20)^2))
+  expect_equal(lossVariance(tb, "endowment", x = 40, n = 20, t = 20), 0)
+  # non-integer t is supported by the cash-flow engine
+  v <- lossVariance(tb, "term", x = 40, n = 20, t = c(2, 2.5, 3))
+  expect_true(all(is.finite(v) & v > 0))
+})
+
+# ---- full preliminary term -------------------------------------------------
+
+test_that("full preliminary term reserves", {
+  fpt <- reserve(tb, "wholeLife", x = 40, t = 0:10, benefit = S, basis = "fpt")
+  expect_equal(fpt[1:2], c(0, 0))
+  expect_equal(fpt[-1], reserve(tb, "wholeLife", x = 41, t = 0:9, benefit = S))
+  # first-year premium buys one-year term cover: equivalence at issue
+  alpha <- S * Axn(tb, 40, 1)
+  beta <- premium(tb, "wholeLife", x = 41, benefit = S)
+  expect_equal(S * Axn(tb, 40) - alpha - beta * Exn(tb, 40, 1) * axn(tb, 41), 0,
+               tolerance = 1e-8)
+  # FPT reserve is below the net level-premium reserve
+  net <- reserve(tb, "endowment", x = 40, n = 20, t = 1:19, benefit = S)
+  f <- reserve(tb, "endowment", x = 40, n = 20, t = 1:19, benefit = S, basis = "fpt")
+  expect_true(all(f <= net))
+  for (mt in c("retrospective", "recursive"))
+    expect_equal(reserve(tb, "endowment", x = 40, n = 20, t = c(0, 1, 5, 20),
+                         benefit = S, basis = "fpt", method = mt),
+                 reserve(tb, "endowment", x = 40, n = 20, t = c(0, 1, 5, 20),
+                         benefit = S, basis = "fpt"), tolerance = 1e-9)
+  expect_error(reserve(tb, "annuity", x = 40, m = 20, t = 3, basis = "fpt"),
+               "insurance")
+  expect_error(reserve(tb, "endowment", x = 40, n = 20, t = 3, premiumTerm = 0,
+                       basis = "fpt"), "two years")
+  expect_error(reserve(tb, "endowment", x = 40, n = 20, t = 0.5, basis = "fpt"),
+               "first policy year")
+})

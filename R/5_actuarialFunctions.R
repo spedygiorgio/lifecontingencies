@@ -46,7 +46,10 @@
 #'   (coverage up to the limiting age), while \code{AExn} uses
 #'   \code{getOmega(actuarialtable) - x - 1}.
 #' @param i Annual effective interest rate. Defaults to
-#'   \code{actuarialtable@interest}.
+#'   \code{actuarialtable@interest}. It can also be a curve of spot rates
+#'   (see \code{\link{rateCurve}} and \code{\link{smithWilson}}), in which
+#'   case each payment is discounted with the spot rate of its maturity
+#'   (expected values only).
 #' @param type Output type: \code{"EV"} (expected value, default) or
 #'   \code{"ST"} (one stochastic realization drawn with
 #'   \code{\link{rLifeContingencies}}).
@@ -121,6 +124,13 @@ Exn <- function(actuarialtable, x, n, i = actuarialtable@interest, type = "EV", 
     if (missing(n))
       stop("Error! Need the term n!")
     type <- testtyperesarg(type)
+    if (is.function(i)) { # interest rate curve: spot rate at maturity n
+      if (type != "EV") stop("an interest rate curve needs type = \"EV\"")
+      ntot <- max(length(x), length(n))
+      x <- rep_len(x, ntot)
+      n <- rep_len(n, ntot)
+      return(pxt(actuarialtable, x, n) * (1 + i(n))^(-n * power))
+    }
     # x, n and i are recycled to a common length: one value per contract
     ntot <- max(length(x), length(n), length(i))
     if (min(length(x), length(n), length(i)) == 0L)
@@ -149,12 +159,28 @@ Exn <- function(actuarialtable, x, n, i = actuarialtable@interest, type = "EV", 
 #' @param payment Payment timing for annuities: \code{"advance"} (alias
 #'   \code{"due"}, the default for \code{axn}) or \code{"arrears"} (alias
 #'   \code{"immediate"}).
+#' @param woolhouse If \code{TRUE}, the \code{k}-thly annuity is obtained
+#'   from the annual one with Woolhouse's three-term formula instead of the
+#'   uniform distribution of deaths (see Details). Default \code{FALSE}.
 #'
 #' @details
 #' \strong{axn} — Survival annuity (immediate/due) with deferment \code{m}
 #' and \code{k} fractional payments. For \code{type = "EV"} the annuity is
 #' \deqn{a_{\overline{n}|}^{(k)} = \sum_{j=1}^{nk} \frac{1}{k}\, v^{t_j}\, {}_{t_j}p_x,}
 #' with payment times \eqn{t_j} determined by \code{payment} and \code{m}.
+#'
+#' With \code{k = Inf} \code{axn} returns the continuous annuity
+#' \eqn{\bar a}. Under the uniform distribution of deaths (default)
+#' \eqn{{}_{m|}\bar a_{x:\overline{n}|} = \alpha(\infty)\, {}_{m|}\ddot a_{x:\overline{n}|}
+#' - \beta(\infty)\,({}_mE_x - {}_{m+n}E_x)} with
+#' \eqn{\alpha(\infty) = i d/\delta^2} and \eqn{\beta(\infty) = (i-\delta)/\delta^2}.
+#' With \code{woolhouse = TRUE} (any \code{k}, including \code{Inf})
+#' \deqn{{}_{m|}\ddot a^{(k)}_{x:\overline{n}|} \approx {}_{m|}\ddot a_{x:\overline{n}|}
+#' - \frac{k-1}{2k}({}_mE_x - {}_{m+n}E_x) - \frac{k^2-1}{12k^2}
+#' \left({}_mE_x(\delta+\mu_{x+m}) - {}_{m+n}E_x(\delta+\mu_{x+m+n})\right),}
+#' where the force of mortality is estimated as
+#' \eqn{\mu_y \approx -(\log p_{y-1} + \log p_y)/2}. Both need
+#' \code{type = "EV"} and a single interest rate.
 #'
 #' @examples
 #' ## axn specific legacy examples
@@ -163,16 +189,23 @@ Exn <- function(actuarialtable, x, n, i = actuarialtable@interest, type = "EV", 
 #' axn(soa08Act, x = 60, n = 15, m = 5, k = 4, payment = "due")
 #' # Vectorization over x and n:
 #' axn(soa08Act, x = c(60, 65), n = c(10, 20), k = 12, payment = "due")
+#' # Monthly annuity: UDD vs Woolhouse; continuous annuity
+#' axn(soa08Act, x = 65, k = 12)
+#' axn(soa08Act, x = 65, k = 12, woolhouse = TRUE)
+#' axn(soa08Act, x = 65, k = Inf)
 #'
 #' @export
 axn <- function(actuarialtable, x, n, i = actuarialtable@interest, m,
-                    k = 1, type = "EV",power = 1, payment = "advance", ...)
+                    k = 1, type = "EV",power = 1, payment = "advance",
+                    woolhouse = FALSE, ...)
 {
   #checks
   if (!inherits(actuarialtable, c("lifetable","actuarialtable")))
     stop("Error! Only lifetable, actuarialtable classes are accepted")
   
   type <- testtyperesarg(type)
+  if (is.function(i) && type != "EV")
+    stop("an interest rate curve needs type = \"EV\"")
   payment <- testpaymentarg(payment) # "advance"->"due"; "arrears"->"immediate"
   
   #class(object) %in% c("lifetable","actuarialtable") 
@@ -185,6 +218,14 @@ axn <- function(actuarialtable, x, n, i = actuarialtable@interest, m,
   }
   if (missing(m))
     m <- 0
+  if (is.infinite(k) || isTRUE(woolhouse)) # continuous (UDD) or Woolhouse
+  {
+    .lcCheckApprox(type, i)
+    return(.lcAnnuityApprox(actuarialtable, x = x,
+                            n = if (missing(n)) NULL else n, i = i, m = m,
+                            k = k, power = power, payment = payment,
+                            woolhouse = isTRUE(woolhouse)))
+  }
   if (missing(n))
   {
     #put zero if x+m > omega+1
@@ -565,7 +606,9 @@ axyzn <- function(tablesList, x, n,i, m,k = 1, status = "joint", type = "EV",pow
 #' @param m Deferment (years). Default 0. Vector accepted (for \code{Axn}
 #'   and \code{axn}).
 #' @param k Fractional periods per year (\eqn{k \ge 1}); must be scalar.
-#'   Default 1.
+#'   Default 1. \code{k = Inf} gives the continuous insurance or annuity
+#'   (uniform distribution of deaths for \code{Axn}/\code{AExn}, where
+#'   \eqn{\bar A^1 = (i/\delta) A^1}).
 #' @param ... Extra arguments forwarded to \code{\link{pxt}} /
 #'   \code{\link{qxt}} (e.g. a different fractional-age assumption).
 #'
@@ -583,6 +626,8 @@ Axn <- function(actuarialtable, x, n, i = actuarialtable@interest, m,
     stop("Error! Only lifetable, actuarialtable classes are accepted")
   
   type <- testtyperesarg(type)
+  if (is.function(i) && type != "EV")
+    stop("an interest rate curve needs type = \"EV\"")
   
   #class(object) %in% c("lifetable","actuarialtable") 
   if (missing(x))
@@ -594,6 +639,13 @@ Axn <- function(actuarialtable, x, n, i = actuarialtable@interest, m,
   }
   if (missing(m))
     m <- 0
+  if (is.infinite(k)) # continuous insurance, uniform distribution of deaths
+  {
+    .lcCheckApprox(type, i)
+    return(.lcContinuousInsurance(actuarialtable, x = x,
+                                  n = if (missing(n)) NULL else n, i = i,
+                                  m = m, power = power))
+  }
   if (missing(n))
   {
     #put zero if x+m > omega+1
@@ -1057,10 +1109,25 @@ AExn <- function(actuarialtable, x, n,i = actuarialtable@interest, k = 1, type =
     type <- testtyperesarg(type)
     if (any(k < 1))
       stop("Error! Periods in a year shall be no less than 1")
+    if (any(is.infinite(k)) && type != "EV")
+      stop("continuous values are available for type = \"EV\" only")
     if (missing(n))
       n <- getOmega(actuarialtable) - x - 1
     if (any(x < 0, n < 0))
       stop("Error! Negative parameters")
+    if (is.function(i)) { # interest rate curve
+      if (type != "EV") stop("an interest rate curve needs type = \"EV\"")
+      ntot <- max(length(x), length(n))
+      x <- rep_len(x, ntot)
+      n <- rep_len(n, ntot)
+      out <- rep(1, ntot)
+      idx <- which(n > 0)
+      if (length(idx))
+        out[idx] <- Axn(actuarialtable, x = x[idx], n = n[idx], i = i, m = 0,
+                        k = k, power = power) +
+          Exn(actuarialtable, x = x[idx], n = n[idx], i = i, power = power)
+      return(out)
+    }
     # x, n and i are recycled to a common length: one value per contract
     ntot <- max(length(x), length(n), length(i))
     if (min(length(x), length(n), length(i)) == 0L)

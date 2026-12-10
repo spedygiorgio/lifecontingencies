@@ -9,7 +9,7 @@ lossVariance(
   product = c("endowment", "term", "pureEndowment", "wholeLife", "annuity"),
   x,
   n = NULL,
-  t,
+  t = 0,
   i = actuarialtable@interest,
   benefit = 1,
   m = 0,
@@ -40,7 +40,7 @@ annuity after the deferment (lifelong if \code{NULL}).}
 \item{t}{Time since inception (in years) at which the reserve is computed,
 \eqn{0 \le t \le n + m}. Can be a vector.}
 
-\item{i}{Interest rate (a single number).}
+\item{i}{Interest rate (a single number; rate curves are not supported).}
 
 \item{benefit}{Sum insured, or the annual amount for an annuity.}
 
@@ -58,9 +58,8 @@ single premium.}
 \item{expenses}{\code{NULL} for the net premium, or an object built with
 \code{\link{expenseLoading}} for the gross premium.}
 
-\item{basis}{\code{"net"} (riserva pura), \code{"gross"} (riserva di
-inventario: future gross premiums against future benefits and expenses)
-or \code{"zillmer"} (net reserve less the unamortised Zillmer amount).}
+\item{basis}{\code{"net"}, \code{"gross"} or \code{"zillmer"}, as in
+\code{\link{reserve}}.}
 
 \item{premium}{Annual premium actually charged. If \code{NULL} (default) it
 is computed with \code{\link{premium}} on the chosen basis.}

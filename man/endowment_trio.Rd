@@ -20,6 +20,7 @@ axn(
   type = "EV",
   power = 1,
   payment = "advance",
+  woolhouse = FALSE,
   ...
 )
 
@@ -56,7 +57,10 @@ use \code{pmax(ceiling((getOmega(actuarialtable)+1 - x - m)*k)/k, 0)}
 \code{getOmega(actuarialtable) - x - 1}.}
 
 \item{i}{Annual effective interest rate. Defaults to
-\code{actuarialtable@interest}.}
+\code{actuarialtable@interest}. It can also be a curve of spot rates
+(see \code{\link{rateCurve}} and \code{\link{smithWilson}}), in which
+case each payment is discounted with the spot rate of its maturity
+(expected values only).}
 
 \item{type}{Output type: \code{"EV"} (expected value, default) or
 \code{"ST"} (one stochastic realization drawn with
@@ -69,11 +73,17 @@ use \code{pmax(ceiling((getOmega(actuarialtable)+1 - x - m)*k)/k, 0)}
 and \code{axn}).}
 
 \item{k}{Fractional periods per year (\eqn{k \ge 1}); must be scalar.
-Default 1.}
+Default 1. \code{k = Inf} gives the continuous insurance or annuity
+(uniform distribution of deaths for \code{Axn}/\code{AExn}, where
+\eqn{\bar A^1 = (i/\delta) A^1}).}
 
 \item{payment}{Payment timing for annuities: \code{"advance"} (alias
 \code{"due"}, the default for \code{axn}) or \code{"arrears"} (alias
 \code{"immediate"}).}
+
+\item{woolhouse}{If \code{TRUE}, the \code{k}-thly annuity is obtained
+from the annual one with Woolhouse's three-term formula instead of the
+uniform distribution of deaths (see Details). Default \code{FALSE}.}
 
 \item{...}{Extra arguments forwarded to \code{\link{pxt}} /
 \code{\link{qxt}} (e.g. a different fractional-age assumption).}
@@ -117,6 +127,19 @@ length and one value per element is returned.
 and \code{k} fractional payments. For \code{type = "EV"} the annuity is
 \deqn{a_{\overline{n}|}^{(k)} = \sum_{j=1}^{nk} \frac{1}{k}\, v^{t_j}\, {}_{t_j}p_x,}
 with payment times \eqn{t_j} determined by \code{payment} and \code{m}.
+
+With \code{k = Inf} \code{axn} returns the continuous annuity
+\eqn{\bar a}. Under the uniform distribution of deaths (default)
+\eqn{{}_{m|}\bar a_{x:\overline{n}|} = \alpha(\infty)\, {}_{m|}\ddot a_{x:\overline{n}|}
+- \beta(\infty)\,({}_mE_x - {}_{m+n}E_x)} with
+\eqn{\alpha(\infty) = i d/\delta^2} and \eqn{\beta(\infty) = (i-\delta)/\delta^2}.
+With \code{woolhouse = TRUE} (any \code{k}, including \code{Inf})
+\deqn{{}_{m|}\ddot a^{(k)}_{x:\overline{n}|} \approx {}_{m|}\ddot a_{x:\overline{n}|}
+- \frac{k-1}{2k}({}_mE_x - {}_{m+n}E_x) - \frac{k^2-1}{12k^2}
+\left({}_mE_x(\delta+\mu_{x+m}) - {}_{m+n}E_x(\delta+\mu_{x+m+n})\right),}
+where the force of mortality is estimated as
+\eqn{\mu_y \approx -(\log p_{y-1} + \log p_y)/2}. Both need
+\code{type = "EV"} and a single interest rate.
 
 \strong{Axn} — Life insurance (term / whole life) with fractional claim
 times, vectorized in \code{x}, \code{n} and \code{m} (recycled to a
@@ -163,6 +186,10 @@ axn(soa08Act, x = 60, n = 15, m = 5, k = 4, payment = "immediate")
 axn(soa08Act, x = 60, n = 15, m = 5, k = 4, payment = "due")
 # Vectorization over x and n:
 axn(soa08Act, x = c(60, 65), n = c(10, 20), k = 12, payment = "due")
+# Monthly annuity: UDD vs Woolhouse; continuous annuity
+axn(soa08Act, x = 65, k = 12)
+axn(soa08Act, x = 65, k = 12, woolhouse = TRUE)
+axn(soa08Act, x = 65, k = Inf)
 
 }
 \references{
@@ -173,7 +200,7 @@ Bowers, N. L., Gerber, H. U., Hickman, J. C., Jones, D. A.,
 \code{\link{Axn}}, \code{\link{AExn}}, \code{\link{axn}},
   \code{\link{Exn}}, \code{\link{rLifeContingencies}}
 
-Other life-contingency APVs:
+Other life-contingency APVs: 
 \code{\link{arithmetic_variation_insurances}}
 }
 \concept{life-contingency APVs}

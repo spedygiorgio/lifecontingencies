@@ -40,7 +40,8 @@
 #'   are due.
 #' @param interestRates Either a scalar effective interest rate or a numeric
 #'   vector of the same length as \code{timeIds}: entry \code{j} discounts the
-#'   \code{j}-th cash flow back to time 0.
+#'   \code{j}-th cash flow back to time 0. A rate curve (a function of the
+#'   time to maturity, see \code{\link{rateCurve}}) is also accepted.
 #' @param probabilities Optional numeric vector of occurrence probabilities,
 #'   one per element of \code{cashFlows}. If missing a vector of 1's
 #'   (certainty) is assumed, which turns the output into a plain financial
@@ -93,6 +94,11 @@ presentValue <- function(cashFlows, timeIds, interestRates, probabilities, power
 	} else {
 		if (length(cashFlows) != length(probabilities)) stop("Error! Probabilities must have same length of cash flows")
 	}
+
+	# an interest rate curve (a function of the time to maturity, see
+	# rateCurve()) gives one spot rate per cash flow
+	if (is.function(interestRates))
+		interestRates <- interestRates(timeIds)
 
 	# dimensionality checks
 	if (!(length(cashFlows) == length(timeIds))) stop("Error! check dimensionality of cash flow and time ids vectors")

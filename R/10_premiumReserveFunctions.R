@@ -126,8 +126,8 @@ print.expenseLoading <- function(x, ...)
 {
   if (!inherits(actuarialtable, c("lifetable", "actuarialtable")))
     stop("Error! Only lifetable, actuarialtable classes are accepted")
-  if (length(i) != 1L)
-    stop("the interest rate i must be a single number")
+  if (!is.function(i) && length(i) != 1L)
+    stop("the interest rate i must be a single number or a rate curve")
   if (is.null(expenses))
     expenses <- expenseLoading()
   if (!inherits(expenses, "expenseLoading"))
@@ -152,7 +152,10 @@ print.expenseLoading <- function(x, ...)
 #'   \code{"pureEndowment"}; for \code{"wholeLife"} it defaults to the whole
 #'   remaining lifetime; for \code{"annuity"} it is the payment period of the
 #'   annuity after the deferment (lifelong if \code{NULL}).
-#' @param i Interest rate (a single number).
+#' @param i Interest rate: a single number or a curve of spot rates built with
+#'   \code{\link{rateCurve}} or \code{\link{smithWilson}}. With a curve,
+#'   reserves are valued prospectively with the forward rates implied at
+#'   time \code{t}.
 #' @param benefit Sum insured, or the annual amount for an annuity.
 #' @param m Deferment period, used by \code{"annuity"} only.
 #' @param k Number of benefit payments (or fractions of the year at which
@@ -228,8 +231,9 @@ premium <- function(actuarialtable, product = c("endowment", "term",
 #' @param t Time since inception (in years) at which the reserve is computed,
 #'   \eqn{0 \le t \le n + m}. Can be a vector.
 #' @param basis \code{"net"} (riserva pura), \code{"gross"} (riserva di
-#'   inventario: future gross premiums against future benefits and expenses)
-#'   or \code{"zillmer"} (net reserve less the unamortised Zillmer amount).
+#'   inventario: future gross premiums against future benefits and expenses),
+#'   \code{"zillmer"} (net reserve less the unamortised Zillmer amount) or
+#'   \code{"fpt"} (full preliminary term).
 #' @param method \code{"prospective"}, \code{"retrospective"} or
 #'   \code{"recursive"}. The three agree when the premium satisfies the
 #'   equivalence principle on the same basis.
@@ -246,7 +250,15 @@ premium <- function(actuarialtable, product = c("endowment", "term",
 #'   \item zillmer: \eqn{{}_tV^{Z} = {}_tV^{net} - Z S\,
 #'     \ddot a^{P}_{x+t}/\ddot a^{P}_{x}}, where \eqn{Z} is the Zillmer rate.
 #'     It equals \eqn{-Z S} at inception and the net reserve once premiums
-#'     have stopped. Regulation may require flooring it at zero.
+#'     have stopped. Regulation may require flooring it at zero;
+#'   \item fpt (full preliminary term): the first-year premium only buys
+#'     one-year term cover, \eqn{S A^1_{x:\overline{1}|}}, and the renewal
+#'     premium is the net premium of the same contract issued at \eqn{x+1} for
+#'     \eqn{n-1} years with one year less of premiums. Hence
+#'     \eqn{{}_0V^{FPT} = {}_1V^{FPT} = 0} and
+#'     \eqn{{}_tV^{FPT}_x = {}_{t-1}V_{x+1}} for \eqn{t \ge 1}. It applies to
+#'     insurance products with at least two years of premiums; expenses are
+#'     ignored and reserves inside the first policy year are not provided.
 #' }
 #' All three methods evaluate the same cash flows, anchored at inception:
 #' premium instalments at multiples of \code{1/premiumFrequency},
@@ -298,7 +310,7 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
                     "pureEndowment", "wholeLife", "annuity"), x, n = NULL, t,
                     i = actuarialtable@interest, benefit = 1, m = 0, k = 1,
                     premiumTerm = NULL, premiumFrequency = 1, expenses = NULL,
-                    basis = c("net", "gross", "zillmer"),
+                    basis = c("net", "gross", "zillmer", "fpt"),
                     method = c("prospective", "retrospective", "recursive"),
                     premium = NULL, payment = "advance")
 {
@@ -306,7 +318,18 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
   method <- match.arg(method)
   if (missing(t))
     stop("the valuation time t is required")
-  sch <- .lcReserveSchedule(actuarialtable, match.arg(product), x, n, t, i,
+  product <- match.arg(product)
+  if (method != "prospective")
+    .lcNoCurve(i, paste("the", method, "method"))
+  if (basis == "fpt") {
+    .lcCheckCommon(actuarialtable, product, i, expenses)
+    ct <- .lcContract(actuarialtable, product, x, n, m, premiumTerm)
+    if (any(t < 0 | t > ct$n + ct$m))
+      stop("t must lie between 0 and the contract duration ", ct$n + ct$m)
+    return(.lcFPT(actuarialtable, product, x, ct, t, i, benefit, k,
+                  premiumFrequency, method, premium, payment))
+  }
+  sch <- .lcReserveSchedule(actuarialtable, product, x, n, t, i,
                             benefit, m, k, premiumTerm, premiumFrequency,
                             expenses, basis, premium, payment)
   switch(method,
@@ -437,23 +460,33 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
 
 # Value at inception of the flows; `future` selects, for each kind of flow,
 # the part that is still to come at time t (the complement is the past).
+# Discount factor from time tt back to inception: a single rate or a curve of
+# spot rates (see rateCurve()).
+.lcDisc <- function(i, tt)
+{
+  if (!is.function(i)) return((1 + i)^(-tt))
+  out <- rep(1, length(tt))
+  pos <- tt > 0
+  if (any(pos)) out[pos] <- (1 + i(tt[pos]))^(-tt[pos])
+  out
+}
+
 .lcPV0 <- function(sch, t, i, future)
 {
-  v <- 1 / (1 + i)
   S <- sch$surv
   st <- .lcTimeKey(sch$start$t); en <- .lcTimeKey(sch$end$t)
   tk <- .lcTimeKey(t)
   selS <- if (future) st >= tk else st < tk
   selE <- if (future) en > tk else en <= tk
-  out <- sum(sch$start$a[selS] * v^sch$start$t[selS] * S(sch$start$t[selS])) +
-    sum(sch$end$a[selE] * v^sch$end$t[selE] * S(sch$end$t[selE]))
+  out <- sum(sch$start$a[selS] * .lcDisc(i, sch$start$t[selS]) * S(sch$start$t[selS])) +
+    sum(sch$end$a[selE] * .lcDisc(i, sch$end$t[selE]) * S(sch$end$t[selE]))
   d <- sch$death
   if (nrow(d)) {
     lo <- if (future) pmax(d$a, t) else d$a
     hi <- if (future) d$b else pmin(d$b, t)
     ok <- .lcTimeKey(hi) > .lcTimeKey(lo)
     if (any(ok))
-      out <- out + sum(d$amt[ok] * v^d$b[ok] * (S(lo[ok]) - S(hi[ok])))
+      out <- out + sum(d$amt[ok] * .lcDisc(i, d$b[ok]) * (S(lo[ok]) - S(hi[ok])))
   }
   out
 }
@@ -462,7 +495,7 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
   vapply(t, function(s) {
     Ss <- sch$surv(s)
     if (Ss <= 0) return(0)
-    .lcPV0(sch, s, i, future = TRUE) * (1 + i)^s / Ss
+    .lcPV0(sch, s, i, future = TRUE) / (.lcDisc(i, s) * Ss)
   }, numeric(1))
 
 .lcRetrospective <- function(sch, t, i)
@@ -500,4 +533,26 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
   }
   list(V = V[match(.lcTimeKey(t), grid)], grid = grid, Vgrid = V, C = C,
        E = E, DB = DB, q = q, S = S)
+}
+
+# Full preliminary term: renewal contract issued at x + 1 for n - 1 years.
+.lcFPT <- function(tb, product, x, ct, t, i, benefit, k, freq, method,
+                   premium, payment)
+{
+  if (product == "annuity")
+    stop("the full preliminary term basis applies to insurance products only")
+  if (!is.null(premium))
+    stop("a premium cannot be supplied with basis = \"fpt\"")
+  if (ct$premiumTerm < 2)
+    stop("the full preliminary term basis needs at least two years of premiums")
+  if (any(t > 0 & t < 1))
+    stop("full preliminary term reserves inside the first policy year are not provided")
+  vapply(t, function(s) {
+    if (s <= 1) return(0)  # 0V = 1V = 0 by construction
+    reserve(tb, product, x = x + 1, n = ct$n - 1, t = s - 1,
+            i = .lcShiftRate(i, 1),
+            benefit = benefit, k = k, premiumTerm = ct$premiumTerm - 1,
+            premiumFrequency = freq, basis = "net", method = method,
+            payment = payment)
+  }, numeric(1))
 }

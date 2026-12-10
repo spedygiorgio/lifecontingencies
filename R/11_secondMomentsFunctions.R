@@ -125,6 +125,9 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
 #' prospective reserve.
 #'
 #' @inheritParams reserve
+#' @param i Interest rate (a single number; rate curves are not supported).
+#' @param basis \code{"net"}, \code{"gross"} or \code{"zillmer"}, as in
+#'   \code{\link{reserve}}.
 #'
 #' @details Over the grid of payment dates used by \code{\link{reserve}}
 #'   (step \eqn{h} from \eqn{s} to \eqn{s+h}), Hattendorf's theorem gives
@@ -156,15 +159,15 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
 #' @export
 lossVariance <- function(actuarialtable, product = c("endowment", "term",
                          "pureEndowment", "wholeLife", "annuity"), x,
-                         n = NULL, t, i = actuarialtable@interest, benefit = 1,
+                         n = NULL, t = 0, i = actuarialtable@interest,
+                         benefit = 1,
                          m = 0, k = 1, premiumTerm = NULL,
                          premiumFrequency = 1, expenses = NULL,
                          basis = c("net", "gross", "zillmer"), premium = NULL,
                          payment = "advance")
 {
   basis <- match.arg(basis)
-  if (missing(t))
-    stop("the valuation time t is required")
+  .lcNoCurve(i, "lossVariance()")
   sch <- .lcReserveSchedule(actuarialtable, match.arg(product), x, n, t, i,
                             benefit, m, k, premiumTerm, premiumFrequency,
                             expenses, basis, premium, payment)
