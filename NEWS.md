@@ -1,5 +1,9 @@
 # lifecontingencies 1.6.4
 
+* `expenseLoading()` gains `beta1`, the rate of the costs proportional to
+  the premiums paid in the first policy year (e.g. first-year commissions),
+  used by `premium()`, `reserve()` and `lossVariance()` on the gross basis.
+  It defaults to `beta`, so existing results are unchanged.
 * Select and ultimate tables: new class `selecttable`, `selectTable()` and
   `selectLife()` (an ordinary table for a life selected at age [x], so every
   actuarial function gives select values).
