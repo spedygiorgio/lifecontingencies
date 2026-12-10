@@ -54,7 +54,7 @@ reserve, following the continental
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">expenseLoading</span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0</span>, beta <span class="op">=</span> <span class="fl">0</span>, gamma <span class="op">=</span> <span class="fl">0</span>, zillmer <span class="op">=</span> <span class="va">alpha</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">expenseLoading</span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0</span>, beta <span class="op">=</span> <span class="fl">0</span>, gamma <span class="op">=</span> <span class="fl">0</span>, zillmer <span class="op">=</span> <span class="va">alpha</span>, beta1 <span class="op">=</span> <span class="va">beta</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -67,7 +67,8 @@ once at inception.</p></dd>
 
 
 <dt id="arg-beta">beta<a class="anchor" aria-label="anchor" href="#arg-beta"></a></dt>
-<dd><p>Collection costs, as a fraction of each gross premium.</p></dd>
+<dd><p>Collection costs (or renewal commissions), as a fraction of
+each gross premium.</p></dd>
 
 
 <dt id="arg-gamma">gamma<a class="anchor" aria-label="anchor" href="#arg-gamma"></a></dt>
@@ -80,6 +81,14 @@ is alive.</p></dd>
 <dd><p>Zillmer rate, as a fraction of the sum insured, used by the
 Zillmer reserve. Defaults to <code>alpha</code> (full zillmerisation); set a
 lower value when regulation caps the rate.</p></dd>
+
+
+<dt id="arg-beta-">beta1<a class="anchor" aria-label="anchor" href="#arg-beta-"></a></dt>
+<dd><p>Costs proportional to the gross premiums paid in the first
+policy year (typically first-year commissions plus premium taxes), as a
+fraction of each such premium. Defaults to <code>beta</code>, i.e. the same
+rate in every year. It replaces <code>beta</code> on the premium instalments
+due in \([0, 1)\); for a single premium it is the rate on that premium.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -95,6 +104,22 @@ gross premium \(P'\) solves
 $$P'\,\ddot a^{P} = S A + \alpha S + \beta P' \ddot a^{P} + \gamma S \ddot a^{n},$$
 that is
 $$P' = S\,\frac{A + \alpha + \gamma\,\ddot a^{n}}{(1-\beta)\,\ddot a^{P}}.$$</p>
+<p>When the first-year rate \(\beta_1\) differs from \(\beta\), the
+extra cost \((\beta_1 - \beta) P'\) on the premiums of the first year is
+added to the outgo. The gross premium still enters linearly, so the
+equivalence equation is solved in closed form:
+$$P' = S\,\frac{A + \alpha + \gamma\,\ddot a^{n}}{(1-\beta)\,\ddot a^{P}
+  - (\beta_1 - \beta)\,\ddot a^{P,1}},$$
+where \(\ddot a^{P,1}\) is the value of the premium instalments due in
+the first year (\(\ddot a^{(f)}_{x:\overline{1}|}\) with \(f\)
+instalments a year, 1 for a single premium). The denominator is always
+positive because \(\beta, \beta_1 &lt; 1\).</p>
+<p>Typical exam-style expense bases map as follows, with sum insured \(S\):
+first-year and renewal percentages of premium go to <code>beta1</code> and
+<code>beta</code>; renewal per-policy and per-mille expenses \(e_r\) (paid
+every year of the contract) give <code>gamma</code> \(= e_r/S\); the excess
+\(e_1 - e_r\) of the first-year ones gives <code>alpha</code>
+\(= (e_1 - e_r)/S\).</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -109,6 +134,16 @@ $$P' = S\,\frac{A + \alpha + \gamma\,\ddot a^{n}}{(1-\beta)\,\ddot a^{P}}.$$</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   beta    (collection, of each premium): 0.05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   gamma   (administration, per year)   : 0.002</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   zillmer (Zillmer rate)               : 0.04</span>
+<span class="r-in"><span><span class="co"># 40% of the first-year premiums (commission), 10% of renewal premiums,</span></span></span>
+<span class="r-in"><span><span class="co"># 75 per policy in year 1 and 25 a year afterwards, sum insured 100000</span></span></span>
+<span class="r-in"><span><span class="fu">expenseLoading</span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">50</span> <span class="op">/</span> <span class="fl">1e5</span>, beta <span class="op">=</span> <span class="fl">0.10</span>, beta1 <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
+<span class="r-in"><span>               gamma <span class="op">=</span> <span class="fl">25</span> <span class="op">/</span> <span class="fl">1e5</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Expense loadings (fractions of the sum insured unless stated)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   alpha   (acquisition, at inception) : 0.0005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   beta    (collection, of each premium): 0.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   beta1   (of first-year premiums)     : 0.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   gamma   (administration, per year)   : 0.00025</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   zillmer (Zillmer rate)               : 0.0005</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

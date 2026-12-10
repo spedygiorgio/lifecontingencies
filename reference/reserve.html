@@ -172,7 +172,9 @@ is computed with <code><a href="premium.html">premium</a></code> on the chosen b
     <p>With remaining values at age \(x+t\):</p><ul><li><p>net: \({}_tV = S A_{x+t} - P \ddot a^{P}_{x+t}\);</p></li>
 <li><p>gross: \({}_tV = S (A_{x+t} + \gamma \ddot a^{n}_{x+t}) -
     (1-\beta) P' \ddot a^{P}_{x+t}\), which equals \(-\alpha S\) at
-    inception;</p></li>
+    inception (with a first-year rate \(\beta_1 \neq \beta\), see
+    <code><a href="expenseLoading.html">expenseLoading</a></code>, the premiums due in the first year are
+    taken net of \(\beta_1\) instead of \(\beta\));</p></li>
 <li><p>zillmer: \({}_tV^{Z} = {}_tV^{net} - Z S\,
     \ddot a^{P}_{x+t}/\ddot a^{P}_{x}\), where \(Z\) is the Zillmer rate.
     It equals \(-Z S\) at inception and the net reserve once premiums

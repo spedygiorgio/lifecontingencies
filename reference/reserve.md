@@ -128,7 +128,11 @@ With remaining values at age \\x+t\\:
 - net: \\{}\_tV = S A\_{x+t} - P \ddot a^{P}\_{x+t}\\;
 
 - gross: \\{}\_tV = S (A\_{x+t} + \gamma \ddot a^{n}\_{x+t}) - (1-\beta)
-  P' \ddot a^{P}\_{x+t}\\, which equals \\-\alpha S\\ at inception;
+  P' \ddot a^{P}\_{x+t}\\, which equals \\-\alpha S\\ at inception (with
+  a first-year rate \\\beta_1 \neq \beta\\, see
+  [`expenseLoading`](https://spedygiorgio.github.io/lifecontingencies/reference/expenseLoading.md),
+  the premiums due in the first year are taken net of \\\beta_1\\
+  instead of \\\beta\\);
 
 - zillmer: \\{}\_tV^{Z} = {}\_tV^{net} - Z S\\ \ddot a^{P}\_{x+t}/\ddot
   a^{P}\_{x}\\, where \\Z\\ is the Zillmer rate. It equals \\-Z S\\ at

@@ -56,6 +56,17 @@ premium(soa08Act, "endowment", x = 40, n = 20, benefit = S, expenses = load)
 #> [1] 3560.227
 ```
 
+Costs proportional to the premium can have a different rate in the first
+policy year, such as first-year commissions: `beta1` replaces `beta` on
+the premiums due in the first year. The premium still enters the
+equivalence equation linearly, so it is solved in closed form.
+
+``` r
+load1 <- expenseLoading(alpha = 0.01, beta = 0.05, beta1 = 0.40, gamma = 0.002)
+premium(soa08Act, "endowment", x = 40, n = 20, benefit = S, expenses = load1)
+#> [1] 3398.175
+```
+
 ## Reserves
 
 [`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)

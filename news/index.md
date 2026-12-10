@@ -4,6 +4,15 @@
 
 CRAN release: 2026-11-22
 
+- [`expenseLoading()`](https://spedygiorgio.github.io/lifecontingencies/reference/expenseLoading.md)
+  gains `beta1`, the rate of the costs proportional to the premiums paid
+  in the first policy year (e.g. first-year commissions), used by
+  [`premium()`](https://spedygiorgio.github.io/lifecontingencies/reference/premium.md),
+  [`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)
+  and
+  [`lossVariance()`](https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.md)
+  on the gross basis. It defaults to `beta`, so existing results are
+  unchanged.
 - Select and ultimate tables: new class `selecttable`,
   [`selectTable()`](https://spedygiorgio.github.io/lifecontingencies/reference/selectTable.md)
   and
