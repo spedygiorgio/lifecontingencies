@@ -1,0 +1,165 @@
+# Compiler and sanitizer checks, close to CRAN's "additional issues" checks.
+#
+# DRAFT (2026-12): not yet run on GitHub; the container names come from
+# rhub::rhub_platforms() (r-hub/containers). Each job runs R-devel inside an
+# R-hub container image:
+# * gcc15:       Fedora, R-devel built with GCC 15 (CRAN's gcc15 check);
+#                any compiler warning in the package's own C++ fails the job.
+#                Compile-only: as of 2026-12 the image's R-devel (2026-03
+#                snapshot) cannot load current CRAN builds of vctrs/rlang, so
+#                the package compiles but cannot be loaded; R-level checks
+#                run in R-CMD-check.yaml and in the sanitizer jobs.
+# * clang-asan:  R-devel built with clang and AddressSanitizer;
+# * clang-ubsan: R-devel built with clang and UndefinedBehaviorSanitizer.
+# For the sanitizer jobs the tests, examples and vignettes run inside the
+# instrumented R; the job fails if any sanitizer report appears in the logs
+# (R CMD check itself does not fail on them).
+#
+# It runs weekly, by hand, and on pushes/PRs that touch the compiled code.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+  push:
+    branches: [main, master]
+    paths:
+      - 'src/**'
+      - '.github/workflows/sanitizers.yaml'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'src/**'
+      - '.github/workflows/sanitizers.yaml'
+
+name: sanitizers.yaml
+
+permissions: read-all
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    name: ${{ matrix.container }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        container: [gcc15, clang-asan, clang-ubsan]
+
+    container:
+      image: ghcr.io/r-hub/containers/${{ matrix.container }}:latest
+
+    env:
+      NOT_CRAN: "false"
+      _R_CHECK_FORCE_SUGGESTS_: "false"
+      _R_CHECK_CRAN_INCOMING_: "false"
+      NO_COLOR: "1"
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # GitHub runs the container with HOME=/github/home, so R would miss the
+      # R-hub settings in /root (repositories matching this R-devel build,
+      # check environment variables): copy them over.
+      - name: Use the image's R settings
+        run: |
+          ls -la /root/.R* /root/.R 2>/dev/null || true
+          for f in /root/.Renviron /root/.Rprofile; do
+            [ -f "$f" ] && cp "$f" "$HOME"/
+          done
+          [ -d /root/.R ] && cp -r /root/.R "$HOME"/ || true
+
+      - name: R and compiler versions
+        run: |
+          R --version | head -n 1
+          R CMD config CXX
+          $(R CMD config CXX | cut -d' ' -f1) --version | head -n 1
+
+      # Hard dependencies plus what the tests and the Rmd vignettes need. The
+      # heavier Suggests (demography, StMoMo, forecast, markovchain, quarto)
+      # are skipped: the tests that use them are skipped when missing.
+      # The repositories are left as configured in the image: R-hub points
+      # them to packages built for that R-devel, while plain CRAN sources
+      # (e.g. rlang) may not compile against it.
+      # pak installs missing system libraries with the image's package
+      # manager, whose index may be stale.
+      - name: Refresh the system package index
+        run: |
+          if command -v apt-get >/dev/null; then apt-get update -qq; fi
+
+      - name: Install dependencies
+        shell: Rscript {0}
+        run: |
+          print(getOption("repos"))
+          if (!requireNamespace("pak", quietly = TRUE))
+            install.packages("pak", repos = sprintf(
+              "https://r-lib.github.io/p/pak/stable/%s/%s/%s",
+              .Platform$pkgType, R.Version()$os, R.Version()$arch))
+          # hard dependencies only (dependencies = TRUE would pull in the
+          # Suggests of every package, about 250 of them)
+          pak::pkg_install(c("deps::.", "testthat", "knitr", "rmarkdown",
+                             "formatR", "survival"))
+
+      - name: Build
+        run: R CMD build --no-build-vignettes --no-manual --no-resave-data .
+
+      # gcc15: compile only (see the note at the top). The lazy-loading
+      # failure caused by the image is reported as a warning, not an error.
+      - name: Compile (gcc15)
+        if: matrix.container == 'gcc15'
+        run: |
+          mkdir -p lifecontingencies.Rcheck
+          if ! R CMD INSTALL --no-test-load -l "$RUNNER_TEMP" lifecontingencies_*.tar.gz \
+               > lifecontingencies.Rcheck/00install.out 2>&1; then
+            cat lifecontingencies.Rcheck/00install.out
+            if grep -q '^installing to ' lifecontingencies.Rcheck/00install.out; then
+              echo "::warning::compiled with GCC 15, but R could not load the package in this image"
+            else
+              echo "::error::compilation with GCC 15 failed"
+              exit 1
+            fi
+          fi
+
+      - name: Check
+        if: matrix.container != 'gcc15'
+        run: |
+          R CMD check --no-manual --ignore-vignettes lifecontingencies_*.tar.gz \
+            || touch check-failed
+          # show the installation log and the test output in the job log
+          tail -n 80 lifecontingencies.Rcheck/00install.out || true
+          if [ -f check-failed ]; then
+            tail -n 80 lifecontingencies.Rcheck/tests/testthat.Rout.fail 2>/dev/null || true
+          fi
+
+      - name: Compiler warnings in the package sources (gcc15)
+        if: matrix.container == 'gcc15'
+        run: |
+          log=lifecontingencies.Rcheck/00install.out
+          # warnings from the package's own files, not from Rcpp's headers
+          if grep -E '^[^ ]*(lifecontingenciesRcpp|pxtRcpp|simKernels|RcppExports)\.cpp:[0-9]+:[0-9]+: warning' "$log"; then
+            echo "::error::compiler warnings in the package sources"
+            exit 1
+          fi
+
+      - name: Sanitizer reports
+        if: matrix.container != 'gcc15'
+        run: |
+          if grep -rnE 'runtime error:|ERROR: AddressSanitizer|ERROR: LeakSanitizer|SUMMARY: (Address|UndefinedBehavior)Sanitizer' \
+               lifecontingencies.Rcheck/; then
+            echo "::error::sanitizer reports found (see above)"
+            exit 1
+          fi
+
+      - name: Fail if R CMD check failed
+        run: test ! -f check-failed
+
+      - name: Upload check results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.container }}-results
+          path: lifecontingencies.Rcheck/

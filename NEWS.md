@@ -7,6 +7,25 @@
   loadings and the Zillmer rate. Reserves are available on a net, gross
   (inventory) or Zillmer basis, with the prospective, retrospective or
   recursive (Fackler) method. New vignette "Premiums and reserves".
+* `reserve()`: the three methods now evaluate the same cash flows, anchored
+  at inception, so they agree exactly at any `t`, including between payment
+  dates. The recursive (Fackler) method works with any `k`,
+  `premiumFrequency` and non-integer `t`, and starts from the reserve just
+  after inception (minus the acquisition or Zillmer amount), so with a
+  non-equivalence premium it matches the retrospective reserve. Before, the
+  prospective and retrospective reserves disagreed at times not on the
+  premium/benefit grid, and the recursive one required `k = 1`, yearly
+  premiums and integer `t`.
+* New second moments of present values (roadmap item A6): `A2xn()` and
+  `AE2xn()` for term/whole life and endowment insurances, `a2xn()` for
+  (deferred, temporary, k-thly) life annuities.
+* New `lossVariance()`: variance of the future loss at time `t` by
+  Hattendorf's theorem, for all the products of `premium()`/`reserve()`.
+* `NAMESPACE` regenerated with roxygen2 8.1.1: it now also exports the
+  `getDecrements` S4 methods, as their documentation already declared.
+* New draft workflow `sanitizers.yaml`: R CMD check on the R-hub `gcc15`,
+  `clang-asan` and `clang-ubsan` containers, failing on compiler warnings in
+  the package sources or on sanitizer reports.
 * Removed the legacy internal functions `pxtold()`, `qxtold()`, `.qxnt()`,
   `axnold()` and `Axnold()` from the package namespace (file
   `R/5b_BackupActuarialFunctions.R` deleted). They are kept verbatim in

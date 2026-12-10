@@ -133,8 +133,6 @@ test_that("input validation", {
   expect_error(reserve(tb, "endowment", x = 40, n = 10, t = 11), "between 0")
   expect_error(reserve(tb, "endowment", x = c(40, 50), n = 10, t = 1),
                "one contract")
-  expect_error(reserve(tb, "endowment", x = 40, n = 10, t = 1, k = 12,
-                       method = "recursive"), "k = 1")
   expect_error(expenseLoading(beta = 1), "beta")
   expect_error(expenseLoading(alpha = -0.01), "non-negative")
   expect_warning(expenseLoading(alpha = 0.02, zillmer = 0.03), "Zillmer rate")

@@ -248,12 +248,31 @@ premium <- function(actuarialtable, product = c("endowment", "term",
 #'     It equals \eqn{-Z S} at inception and the net reserve once premiums
 #'     have stopped. Regulation may require flooring it at zero.
 #' }
-#' The retrospective reserve accumulates past premiums less past benefits and
-#' expenses with interest and survivorship. The recursive method applies
+#' All three methods evaluate the same cash flows, anchored at inception:
+#' premium instalments at multiples of \code{1/premiumFrequency},
+#' administration costs at integer durations, annuity payments at multiples of
+#' \code{1/k} after the deferment, and death benefits paid at the end of the
+#' \code{1/k}-th of year of death. The prospective reserve values the future
+#' flows given survival to \code{t}; the retrospective reserve accumulates the
+#' past flows with interest and survivorship. The recursive method applies
 #' Fackler's recursion
-#' \eqn{({}_tV + P_t - E_t)(1+i) = q_{x+t} b_{t+1} + p_{x+t}\,{}_{t+1}V}
-#' year by year from inception; it requires \code{k = 1},
-#' \code{premiumFrequency = 1} and integer \code{t}.
+#' \deqn{({}_sV - C_s)(1+i)^{h} = q\, b + p\,({}_{s+h}V + E_{s+h})}
+#' over the grid of all payment dates (and the requested \code{t}), where
+#' \eqn{C_s} are the flows paid at \eqn{s} (premiums with a minus sign),
+#' \eqn{E_{s+h}} the annuity payments in arrears, \eqn{b} the death benefit
+#' valued at \eqn{s+h}, and \eqn{p = 1 - q} the survival probability over the
+#' step. It starts from the reserve just after inception (\eqn{-\alpha S} on
+#' the gross basis, \eqn{-Z S} on the Zillmer basis, 0 otherwise), so it
+#' equals the retrospective reserve for any premium. It works with any
+#' \code{k}, \code{premiumFrequency} and non-integer \code{t}.
+#'
+#' At a payment date the reserve is computed just before the payments due in
+#' advance and just after those due in arrears. Between payment dates the
+#' reserve accrues with interest and survivorship.
+#'
+#' When survival to \code{t} is negligible (in the far tail of the table) the
+#' retrospective and recursive reserves lose accuracy, because rounding errors
+#' are divided by the survival probability; the prospective method is stable.
 #'
 #' The value at the maturity date is the reserve just before the survival
 #' benefit is paid (the sum insured for endowments, 0 for term insurance).
@@ -283,12 +302,28 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
                     method = c("prospective", "retrospective", "recursive"),
                     premium = NULL, payment = "advance")
 {
-  product <- match.arg(product)
   basis <- match.arg(basis)
   method <- match.arg(method)
-  expenses <- .lcCheckCommon(actuarialtable, product, i, expenses)
   if (missing(t))
     stop("the valuation time t is required")
+  sch <- .lcReserveSchedule(actuarialtable, match.arg(product), x, n, t, i,
+                            benefit, m, k, premiumTerm, premiumFrequency,
+                            expenses, basis, premium, payment)
+  switch(method,
+    prospective   = .lcProspective(sch, t, i),
+    retrospective = .lcRetrospective(sch, t, i),
+    recursive     = .lcRecursive(sch, t, i)$V)
+}
+
+
+# Shared set-up of reserve() and lossVariance(): validates the contract,
+# computes the premium on the chosen basis when not given, and returns the
+# cash-flow schedule.
+.lcReserveSchedule <- function(actuarialtable, product, x, n, t, i, benefit,
+                               m, k, premiumTerm, premiumFrequency, expenses,
+                               basis, premium, payment)
+{
+  expenses <- .lcCheckCommon(actuarialtable, product, i, expenses)
   if (length(x) != 1L || length(m) != 1L || length(n) > 1L ||
       length(premiumTerm) > 1L)
     stop("reserve() values one contract at a time: x, n, m and premiumTerm ",
@@ -318,103 +353,151 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
   aP0 <- .lcAnnuityDue(actuarialtable, x, ct$premiumTerm, i, premiumFrequency,
                        single = TRUE)
 
-  # prospective value at a single time s (exact, any s)
-  prosp <- function(s) {
-    xs <- x + s
-    nRem <- if (product == "annuity") pmax(ct$n - pmax(s - ct$m, 0), 0)
-            else ct$n - s
-    mRem <- pmax(ct$m - s, 0)
-    # a single premium is already paid after inception
-    pRem <- if (ct$premiumTerm == 0) 0 else pmax(ct$premiumTerm - s, 0)
-    A <- .lcBenefitPV(actuarialtable, product, xs, nRem, mRem, i, k, payment)
-    aP <- if (ct$premiumTerm == 0 && s == 0) 1 else
-      .lcAnnuityDue(actuarialtable, xs, pRem, i, premiumFrequency)
-    aN <- .lcAnnuityDue(actuarialtable, xs, term - s, i, 1)
-    # gross basis: at s = 0 this is -alpha * benefit, the acquisition cost
-    v <- benefit * (A + ld$gamma * aN) - (1 - ld$beta) * premium * aP
-    if (zill > 0) v <- v - zill * benefit * aP / aP0
-    v
+  # all cash flows of the contract, anchored at inception
+  .lcSchedule(actuarialtable, product, x, ct, i, benefit, premium, ld,
+                     zill, aP0, k, premiumFrequency, payment)
+}
+
+###
+###   Cash-flow engine shared by reserve() and lossVariance().
+###
+###   A contract is described by three kinds of flows, all on the time axis
+###   since inception and all signed as outflows of the insurer (premiums are
+###   negative):
+###   - "start" flows, paid at time tau if the insured is alive at tau
+###     (premiums, annuities in advance, administration costs, survival
+###     benefits). The reserve at t includes the start flows at t.
+###   - "end" flows, paid at tau if alive at tau but booked just before tau
+###     (annuities in arrears, acquisition or Zillmer amount at time 0). The
+###     reserve at t excludes the end flows at t.
+###   - death benefits: amount paid at b for a death in the interval (a, b].
+###   The prospective, retrospective and recursive reserves are three
+###   evaluations of the same flows, hence agree exactly at any t.
+
+.lcTimeKey <- function(tt) round(tt, 10)
+
+.lcSchedule <- function(tb, product, x, ct, i, benefit, premium, ld, zill, aP0,
+                        k, freq, payment)
+{
+  n <- ct$n; m <- ct$m; pt <- ct$premiumTerm
+  term <- n + m
+  # premiums, net of collection costs; Zillmer amortisation on that basis
+  P <- (1 - ld$beta) * (premium + zill * benefit / aP0)
+  premT <- if (pt == 0) 0 else .lcGrid(0, pt, freq)
+  premA <- if (pt == 0) rep(-P, 1L) else rep(-P / freq, length(premT))
+  startT <- premT; startA <- premA
+  if (ld$gamma > 0) {
+    gT <- .lcGrid(0, term, 1)
+    startT <- c(startT, gT); startA <- c(startA, rep(benefit * ld$gamma, length(gT)))
   }
-
-  if (method == "prospective")
-    return(vapply(t, prosp, numeric(1)))
-
-  if (method == "retrospective") {
-    retro <- function(s) {
-      if (s == 0) return(prosp(0))
-      E <- Exn(actuarialtable, x = x, n = s, i = i)
-      if (E <= 0) stop("survival to time ", s, " has zero probability")
-      # past premiums and past benefits/expenses, valued at inception
-      aPast <- if (ct$premiumTerm == 0) 1 else
-        .lcAnnuityDue(actuarialtable, x, min(s, ct$premiumTerm), i,
-                      premiumFrequency)
-      bPast <- .lcPastBenefitPV(actuarialtable, product, x, ct$n, ct$m, s, i,
-                                k, payment)
-      gPast <- .lcAnnuityDue(actuarialtable, x, s, i, 1)
-      pastPrem <- (1 - ld$beta) * premium * aPast
-      pastOut <- benefit * (bPast + ld$gamma * gPast) +
-        if (basis == "gross") benefit * ld$alpha else 0
-      v <- (pastPrem - pastOut) / E
-      if (zill > 0) {
-        aPs <- if (ct$premiumTerm == 0) 0 else
-          .lcAnnuityDue(actuarialtable, x + s, max(ct$premiumTerm - s, 0), i,
-                        premiumFrequency)
-        v <- v - zill * benefit * aPs / aP0
+  endT <- numeric(0); endA <- numeric(0)
+  acq <- ld$alpha   # acquisition (gross) or Zillmer amount (zillmer basis)
+  if (acq > 0) { endT <- 0; endA <- benefit * acq }
+  death <- list(a = numeric(0), b = numeric(0), amt = numeric(0))
+  if (product == "annuity") {
+    if (n > 0) {
+      aT <- .lcGrid(m, m + n, k)
+      if (payment == "advance") {
+        startT <- c(startT, aT); startA <- c(startA, rep(benefit / k, length(aT)))
+      } else {
+        endT <- c(endT, aT + 1 / k); endA <- c(endA, rep(benefit / k, length(aT)))
       }
-      v
     }
-    return(vapply(t, retro, numeric(1)))
+  } else {
+    if (product %in% c("endowment", "pureEndowment")) {
+      startT <- c(startT, n); startA <- c(startA, benefit)
+    }
+    if (product %in% c("endowment", "term", "wholeLife") && n > 0) {
+      a <- .lcGrid(0, n, k)
+      death <- list(a = a, b = pmin(a + 1 / k, n), amt = rep(benefit, length(a)))
+    }
   }
-
-  # recursive (Fackler), yearly steps from inception
-  if (k != 1 || premiumFrequency != 1)
-    stop("the recursive method requires k = 1 and premiumFrequency = 1")
-  if (any(t != round(t)))
-    stop("the recursive method requires integer t")
-  .lcFackler(actuarialtable, product, x, ct, t, i, benefit, premium, ld, zill,
-             aP0, payment, prosp(0))
+  all <- c(startT, endT, death$a, death$b)
+  surv <- function(tt) {
+    out <- numeric(length(tt))
+    pos <- tt > 0
+    out[!pos] <- 1
+    if (any(pos)) out[pos] <- pxt(tb, rep(x, sum(pos)), tt[pos])
+    out[is.na(out)] <- 0
+    out
+  }
+  list(start = data.frame(t = startT, a = startA),
+       end = data.frame(t = endT, a = endA),
+       death = as.data.frame(death), term = term, surv = surv,
+       times = sort(unique(.lcTimeKey(c(0, all[all <= term])))))
 }
 
-# PV at inception of the benefits paid in [0, s): deaths for insurances,
-# annuity payments for annuities, nothing for pure endowments (paid at n).
-.lcPastBenefitPV <- function(tb, product, x, n, m, s, i, k, payment)
+# payment times from `from` (included) to `to` (excluded), `freq` a year
+.lcGrid <- function(from, to, freq)
 {
-  switch(product,
-    pureEndowment = 0,
-    endowment     = ,
-    term          = ,
-    wholeLife     = Axn(tb, x = x, n = min(s, n), i = i, m = 0, k = k),
-    annuity       = {
-      h <- min(max(s - m, 0), n)
-      if (h <= 0) 0 else
-        axn(tb, x = x, n = h, m = m, i = i, k = k, payment = payment)
-    })
+  nb <- ceiling(.lcTimeKey((to - from) * freq))
+  if (nb <= 0) return(numeric(0))
+  from + (seq_len(nb) - 1) / freq
 }
 
-.lcFackler <- function(tb, product, x, ct, t, i, benefit, premium, ld, zill,
-                       aP0, payment, V0)
+# Value at inception of the flows; `future` selects, for each kind of flow,
+# the part that is still to come at time t (the complement is the past).
+.lcPV0 <- function(sch, t, i, future)
 {
-  term <- ct$n + ct$m
-  tmax <- max(t)
-  V <- numeric(tmax + 1L)
-  V[1] <- V0
-  # Zillmer: net premium plus the amortisation of the Zillmer amount
-  P <- premium + zill * benefit / aP0
-  if (product == "annuity" && payment != "advance")
-    stop("the recursive method supports annuities payable in advance only")
-  for (s in seq_len(tmax) - 1L) {
-    q <- 1 - pxt(tb, x + s, 1)
-    p <- 1 - q
-    if (p <= 0) { V[s + 2L] <- 0; next }
-    paying <- s < ct$premiumTerm || (ct$premiumTerm == 0 && s == 0)
-    prem <- if (paying) (1 - ld$beta) * P else 0
-    expn <- benefit * ld$gamma
-    death <- if (product %in% c("endowment", "term", "wholeLife") && s < ct$n)
-      benefit else 0
-    annPay <- if (product == "annuity" && s >= ct$m && s < ct$m + ct$n)
-      benefit else 0
-    start <- V[s + 1L] + prem - expn - annPay
-    V[s + 2L] <- (start * (1 + i) - q * death) / p
+  v <- 1 / (1 + i)
+  S <- sch$surv
+  st <- .lcTimeKey(sch$start$t); en <- .lcTimeKey(sch$end$t)
+  tk <- .lcTimeKey(t)
+  selS <- if (future) st >= tk else st < tk
+  selE <- if (future) en > tk else en <= tk
+  out <- sum(sch$start$a[selS] * v^sch$start$t[selS] * S(sch$start$t[selS])) +
+    sum(sch$end$a[selE] * v^sch$end$t[selE] * S(sch$end$t[selE]))
+  d <- sch$death
+  if (nrow(d)) {
+    lo <- if (future) pmax(d$a, t) else d$a
+    hi <- if (future) d$b else pmin(d$b, t)
+    ok <- .lcTimeKey(hi) > .lcTimeKey(lo)
+    if (any(ok))
+      out <- out + sum(d$amt[ok] * v^d$b[ok] * (S(lo[ok]) - S(hi[ok])))
   }
-  V[t + 1L]
+  out
+}
+
+.lcProspective <- function(sch, t, i)
+  vapply(t, function(s) {
+    Ss <- sch$surv(s)
+    if (Ss <= 0) return(0)
+    .lcPV0(sch, s, i, future = TRUE) * (1 + i)^s / Ss
+  }, numeric(1))
+
+.lcRetrospective <- function(sch, t, i)
+  vapply(t, function(s) {
+    Ss <- sch$surv(s)
+    if (Ss <= 0) stop("survival to time ", s, " has zero probability")
+    -.lcPV0(sch, s, i, future = FALSE) * (1 + i)^s / Ss
+  }, numeric(1))
+
+# Fackler's recursion over the grid of all payment dates (and the requested
+# t), starting from the reserve just after inception: minus the flows booked
+# at time 0 (acquisition or Zillmer amount), zero otherwise. Returns the
+# reserves at t and the step quantities used by lossVariance().
+.lcRecursive <- function(sch, t, i)
+{
+  grid <- sort(unique(c(sch$times, .lcTimeKey(t))))
+  S <- sch$surv(grid)
+  key <- function(z) .lcTimeKey(z)
+  sumAt <- function(df, tt) vapply(tt, function(z) sum(df$a[key(df$t) == z]),
+                                   numeric(1))
+  C <- sumAt(sch$start, grid)   # start flows at each grid time
+  E <- sumAt(sch$end, grid)     # end flows at each grid time
+  nG <- length(grid)
+  V <- numeric(nG); DB <- numeric(nG); q <- numeric(nG)
+  V[1] <- -E[1]
+  d <- sch$death
+  for (j in seq_len(nG - 1L)) {
+    s <- grid[j]; s1 <- grid[j + 1L]; h <- s1 - s
+    if (S[j + 1L] <= 0) { V[j + 1L] <- 0; q[j] <- 1; next }
+    p <- S[j + 1L] / S[j]; q[j] <- 1 - p
+    # death benefit for deaths in (s, s1], valued at s1
+    w <- which(key(d$a) <= key(s) & key(d$b) >= key(s1))
+    DB[j] <- if (length(w)) sum(d$amt[w] * (1 + i)^(-(d$b[w] - s1))) else 0
+    V[j + 1L] <- ((V[j] - C[j]) * (1 + i)^h - q[j] * DB[j]) / p - E[j + 1L]
+  }
+  list(V = V[match(.lcTimeKey(t), grid)], grid = grid, Vgrid = V, C = C,
+       E = E, DB = DB, q = q, S = S)
 }
