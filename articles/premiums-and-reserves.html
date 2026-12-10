@@ -64,7 +64,7 @@
                         <h4 data-toc-skip class="author">G.A.
 Spedicato</h4>
             
-            <h4 data-toc-skip class="date">09 December, 2026</h4>
+            <h4 data-toc-skip class="date">10 December, 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/spedygiorgio/lifecontingencies/blob/master/vignettes/premiums-and-reserves.Rmd" class="external-link"><code>vignettes/premiums-and-reserves.Rmd</code></a></small>
       <div class="d-none name"><code>premiums-and-reserves.Rmd</code></div>
@@ -249,10 +249,43 @@ basis, which makes them a useful check:</p>
 <span><span class="co">#&gt;      prospective retrospective  recursive</span></span>
 <span><span class="co">#&gt; [1,]  -2118.8678    -2118.8678 -2118.8678</span></span>
 <span><span class="co">#&gt; [2,]   -398.7347     -398.7347  -398.7347</span></span></code></pre></div>
+<p>The three methods evaluate the same cash flows, anchored at
+inception, so they also agree with monthly death benefits, fractional
+premiums and at any time between two payment dates:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"prospective"</span>, <span class="st">"retrospective"</span>, <span class="st">"recursive"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">7.25</span>, <span class="fl">13.9</span><span class="op">)</span>,</span>
+<span>          benefit <span class="op">=</span> <span class="va">S</span>, k <span class="op">=</span> <span class="fl">12</span>, premiumFrequency <span class="op">=</span> <span class="fl">12</span>, expenses <span class="op">=</span> <span class="va">load</span>,</span>
+<span>          basis <span class="op">=</span> <span class="st">"gross"</span>, method <span class="op">=</span> <span class="va">m</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      prospective retrospective recursive</span></span>
+<span><span class="co">#&gt; [1,]    3356.484      3356.484  3356.484</span></span>
+<span><span class="co">#&gt; [2,]   20628.894     20628.894 20628.894</span></span>
+<span><span class="co">#&gt; [3,]   54411.233     54411.233 54411.233</span></span></code></pre></div>
 <p>A premium different from the equivalence one (for example a
-commercial premium) can be passed through <code>premium =</code>; the
-three methods then measure different things and are no longer expected
-to agree.</p>
+commercial premium) can be passed through <code>premium =</code>. The
+recursion then still matches the retrospective reserve (both accumulate
+the past cash flows), while the prospective reserve values the future
+ones, so the two differ.</p>
+</div>
+<div class="section level2">
+<h2 id="variance-of-the-loss">Variance of the loss<a class="anchor" aria-label="anchor" href="#variance-of-the-loss"></a>
+</h2>
+<p>The second moments <code><a href="../reference/secondMoments.html">A2xn()</a></code>, <code><a href="../reference/secondMoments.html">AE2xn()</a></code> and
+<code><a href="../reference/secondMoments.html">a2xn()</a></code> give the variance of present values. For a whole
+life policy with net premium the variance of the loss at issue is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>P</mi><mi>/</mi><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msup><mrow></mrow><mn>2</mn></msup><msub><mi>A</mi><mi>x</mi></msub><mo>−</mo><msubsup><mi>A</mi><mi>x</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(1 + P/d)^2\,({}^2A_x - A_x^2)</annotation></semantics></math>,
+and <code><a href="../reference/lossVariance.html">lossVariance()</a></code> (Hattendorf’s theorem) returns the same
+value for any product and any time:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fl">0.06</span> <span class="op">/</span> <span class="fl">1.06</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>formula    <span class="op">=</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">P</span> <span class="op">/</span> <span class="va">d</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="../reference/secondMoments.html">A2xn</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="fl">40</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="../reference/endowment_trio.html">Axn</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="fl">40</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
+<span>  hattendorf <span class="op">=</span> <span class="fu"><a href="../reference/lossVariance.html">lossVariance</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span>, t <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    formula hattendorf </span></span>
+<span><span class="co">#&gt; 0.03214167 0.03214167</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="../reference/lossVariance.html">lossVariance</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"term"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">15</span><span class="op">)</span>,</span>
+<span>                  benefit <span class="op">=</span> <span class="va">S</span>, k <span class="op">=</span> <span class="fl">12</span>, premiumFrequency <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 18517.54 20264.04 21170.06 19429.07</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="check-against-published-values">Check against published values<a class="anchor" aria-label="anchor" href="#check-against-published-values"></a>
@@ -262,7 +295,7 @@ to agree.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mspace width="0.167em"></mspace><msub><mi>P</mi><mn>40</mn></msub><mo>=</mo><mn>10.89</mn></mrow><annotation encoding="application/x-tex">1000\,P_{40} = 10.89</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mspace width="0.167em"></mspace><msub><mrow></mrow><mn>10</mn></msub><msub><mi>V</mi><mn>40</mn></msub><mo>=</mo><mn>104.60</mn></mrow><annotation encoding="application/x-tex">1000\,{}_{10}V_{40} = 104.60</annotation></semantics></math>:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 10.88807</span></span>
 <span><span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span>, t <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>

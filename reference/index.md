@@ -143,6 +143,9 @@
 
   Class `"lifetable"`
 
+- [`lossVariance()`](https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.md)
+  : Variance of the future loss (Hattendorf's theorem)
+
 - [`mdt-class`](https://spedygiorgio.github.io/lifecontingencies/reference/mdt-class.md)
   [`initialize,mdt-method`](https://spedygiorgio.github.io/lifecontingencies/reference/mdt-class.md)
   [`print,mdt-method`](https://spedygiorgio.github.io/lifecontingencies/reference/mdt-class.md)
@@ -234,6 +237,11 @@
 
 - [`rmdt()`](https://spedygiorgio.github.io/lifecontingencies/reference/rmdt.md)
   : Simulate from a multiple decrement table
+
+- [`A2xn()`](https://spedygiorgio.github.io/lifecontingencies/reference/secondMoments.md)
+  [`AE2xn()`](https://spedygiorgio.github.io/lifecontingencies/reference/secondMoments.md)
+  [`a2xn()`](https://spedygiorgio.github.io/lifecontingencies/reference/secondMoments.md)
+  : Second moments of present values
 
 - [`soa08`](https://spedygiorgio.github.io/lifecontingencies/reference/soa08.md)
   : Society of Actuaries Illustrative Life Table object.

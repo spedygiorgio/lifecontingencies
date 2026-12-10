@@ -158,9 +158,51 @@ sapply(c("prospective", "retrospective", "recursive"), function(m)
 #> [2,]   -398.7347     -398.7347  -398.7347
 ```
 
+The three methods evaluate the same cash flows, anchored at inception,
+so they also agree with monthly death benefits, fractional premiums and
+at any time between two payment dates:
+
+``` r
+sapply(c("prospective", "retrospective", "recursive"), function(m)
+  reserve(soa08Act, "endowment", x = 40, n = 20, t = c(2.5, 7.25, 13.9),
+          benefit = S, k = 12, premiumFrequency = 12, expenses = load,
+          basis = "gross", method = m))
+#>      prospective retrospective recursive
+#> [1,]    3356.484      3356.484  3356.484
+#> [2,]   20628.894     20628.894 20628.894
+#> [3,]   54411.233     54411.233 54411.233
+```
+
 A premium different from the equivalence one (for example a commercial
-premium) can be passed through `premium =`; the three methods then
-measure different things and are no longer expected to agree.
+premium) can be passed through `premium =`. The recursion then still
+matches the retrospective reserve (both accumulate the past cash flows),
+while the prospective reserve values the future ones, so the two differ.
+
+## Variance of the loss
+
+The second moments
+[`A2xn()`](https://spedygiorgio.github.io/lifecontingencies/reference/secondMoments.md),
+[`AE2xn()`](https://spedygiorgio.github.io/lifecontingencies/reference/secondMoments.md)
+and
+[`a2xn()`](https://spedygiorgio.github.io/lifecontingencies/reference/secondMoments.md)
+give the variance of present values. For a whole life policy with net
+premium the variance of the loss at issue is
+$(1 + P/d)^{2}\,\left( {}^{2}A_{x} - A_{x}^{2} \right)$, and
+[`lossVariance()`](https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.md)
+(Hattendorf’s theorem) returns the same value for any product and any
+time:
+
+``` r
+P <- premium(soa08Act, "wholeLife", x = 40)
+d <- 0.06 / 1.06
+c(formula    = (1 + P / d)^2 * (A2xn(soa08Act, 40) - Axn(soa08Act, 40)^2),
+  hattendorf = lossVariance(soa08Act, "wholeLife", x = 40, t = 0))
+#>    formula hattendorf 
+#> 0.03214167 0.03214167
+sqrt(lossVariance(soa08Act, "term", x = 40, n = 20, t = c(0, 5, 10, 15),
+                  benefit = S, k = 12, premiumFrequency = 12))
+#> [1] 18517.54 20264.04 21170.06 19429.07
+```
 
 ## Check against published values
 

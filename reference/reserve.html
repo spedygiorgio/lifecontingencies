@@ -173,12 +173,29 @@ is computed with <code><a href="premium.html">premium</a></code> on the chosen b
     \ddot a^{P}_{x+t}/\ddot a^{P}_{x}\), where \(Z\) is the Zillmer rate.
     It equals \(-Z S\) at inception and the net reserve once premiums
     have stopped. Regulation may require flooring it at zero.</p></li>
-</ul><p>The retrospective reserve accumulates past premiums less past benefits and
-expenses with interest and survivorship. The recursive method applies
+</ul><p>All three methods evaluate the same cash flows, anchored at inception:
+premium instalments at multiples of <code>1/premiumFrequency</code>,
+administration costs at integer durations, annuity payments at multiples of
+<code>1/k</code> after the deferment, and death benefits paid at the end of the
+<code>1/k</code>-th of year of death. The prospective reserve values the future
+flows given survival to <code>t</code>; the retrospective reserve accumulates the
+past flows with interest and survivorship. The recursive method applies
 Fackler's recursion
-\(({}_tV + P_t - E_t)(1+i) = q_{x+t} b_{t+1} + p_{x+t}\,{}_{t+1}V\)
-year by year from inception; it requires <code>k = 1</code>,
-<code>premiumFrequency = 1</code> and integer <code>t</code>.</p>
+$$({}_sV - C_s)(1+i)^{h} = q\, b + p\,({}_{s+h}V + E_{s+h})$$
+over the grid of all payment dates (and the requested <code>t</code>), where
+\(C_s\) are the flows paid at \(s\) (premiums with a minus sign),
+\(E_{s+h}\) the annuity payments in arrears, \(b\) the death benefit
+valued at \(s+h\), and \(p = 1 - q\) the survival probability over the
+step. It starts from the reserve just after inception (\(-\alpha S\) on
+the gross basis, \(-Z S\) on the Zillmer basis, 0 otherwise), so it
+equals the retrospective reserve for any premium. It works with any
+<code>k</code>, <code>premiumFrequency</code> and non-integer <code>t</code>.</p>
+<p>At a payment date the reserve is computed just before the payments due in
+advance and just after those due in arrears. Between payment dates the
+reserve accrues with interest and survivorship.</p>
+<p>When survival to <code>t</code> is negligible (in the far tail of the table) the
+retrospective and recursive reserves lose accuracy, because rounding errors
+are divided by the survival probability; the prospective method is stable.</p>
 <p>The value at the maturity date is the reserve just before the survival
 benefit is paid (the sum insured for endowments, 0 for term insurance).</p>
     </div>
@@ -199,10 +216,11 @@ benefit is paid (the sum insured for endowments, 0 for term insurance).</p>
 <span class="r-in"><span><span class="va">load</span> <span class="op">&lt;-</span> <span class="fu"><a href="expenseLoading.html">expenseLoading</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.04</span>, beta <span class="op">=</span> <span class="fl">0.05</span>, gamma <span class="op">=</span> <span class="fl">0.002</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># net and Zillmer reserves of a 20-year endowment, yearly</span></span></span>
 <span class="r-in"><span><span class="fu">reserve</span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">20</span>, benefit <span class="op">=</span> <span class="fl">100000</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1]      0.000   2742.148   5637.952   8696.546  11927.772  15342.257</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7]  18951.515  22768.060  26805.543  31078.908  35604.578  40400.674</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13]  45487.271  50886.711  56623.960  62727.047  69227.576  76161.355</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [19]  83569.134  91497.507 100000.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] -1.909939e-11  2.742148e+03  5.637952e+03  8.696546e+03  1.192777e+04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6]  1.534226e+04  1.895151e+04  2.276806e+04  2.680554e+04  3.107891e+04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [11]  3.560458e+04  4.040067e+04  4.548727e+04  5.088671e+04  5.662396e+04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16]  6.272705e+04  6.922758e+04  7.616136e+04  8.356913e+04  9.149751e+04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [21]  1.000000e+05</span>
 <span class="r-in"><span><span class="fu">reserve</span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">20</span>, benefit <span class="op">=</span> <span class="fl">100000</span>,</span></span>
 <span class="r-in"><span>        expenses <span class="op">=</span> <span class="va">load</span>, basis <span class="op">=</span> <span class="st">"zillmer"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  -4000.000  -1148.166   1863.470   5044.408   8404.883  11955.948</span>

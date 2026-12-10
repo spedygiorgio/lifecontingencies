@@ -129,11 +129,31 @@ With remaining values at age \\x+t\\:
   inception and the net reserve once premiums have stopped. Regulation
   may require flooring it at zero.
 
-The retrospective reserve accumulates past premiums less past benefits
-and expenses with interest and survivorship. The recursive method
-applies Fackler's recursion \\({}\_tV + P_t - E_t)(1+i) = q\_{x+t}
-b\_{t+1} + p\_{x+t}\\{}\_{t+1}V\\ year by year from inception; it
-requires `k = 1`, `premiumFrequency = 1` and integer `t`.
+All three methods evaluate the same cash flows, anchored at inception:
+premium instalments at multiples of `1/premiumFrequency`, administration
+costs at integer durations, annuity payments at multiples of `1/k` after
+the deferment, and death benefits paid at the end of the `1/k`-th of
+year of death. The prospective reserve values the future flows given
+survival to `t`; the retrospective reserve accumulates the past flows
+with interest and survivorship. The recursive method applies Fackler's
+recursion \$\$({}\_sV - C_s)(1+i)^{h} = q\\ b + p\\({}\_{s+h}V +
+E\_{s+h})\$\$ over the grid of all payment dates (and the requested
+`t`), where \\C_s\\ are the flows paid at \\s\\ (premiums with a minus
+sign), \\E\_{s+h}\\ the annuity payments in arrears, \\b\\ the death
+benefit valued at \\s+h\\, and \\p = 1 - q\\ the survival probability
+over the step. It starts from the reserve just after inception
+(\\-\alpha S\\ on the gross basis, \\-Z S\\ on the Zillmer basis, 0
+otherwise), so it equals the retrospective reserve for any premium. It
+works with any `k`, `premiumFrequency` and non-integer `t`.
+
+At a payment date the reserve is computed just before the payments due
+in advance and just after those due in arrears. Between payment dates
+the reserve accrues with interest and survivorship.
+
+When survival to `t` is negligible (in the far tail of the table) the
+retrospective and recursive reserves lose accuracy, because rounding
+errors are divided by the survival probability; the prospective method
+is stable.
 
 The value at the maturity date is the reserve just before the survival
 benefit is paid (the sum insured for endowments, 0 for term insurance).
@@ -156,10 +176,11 @@ data(soa08Act)
 load <- expenseLoading(alpha = 0.04, beta = 0.05, gamma = 0.002)
 # net and Zillmer reserves of a 20-year endowment, yearly
 reserve(soa08Act, "endowment", x = 40, n = 20, t = 0:20, benefit = 100000)
-#>  [1]      0.000   2742.148   5637.952   8696.546  11927.772  15342.257
-#>  [7]  18951.515  22768.060  26805.543  31078.908  35604.578  40400.674
-#> [13]  45487.271  50886.711  56623.960  62727.047  69227.576  76161.355
-#> [19]  83569.134  91497.507 100000.000
+#>  [1] -1.909939e-11  2.742148e+03  5.637952e+03  8.696546e+03  1.192777e+04
+#>  [6]  1.534226e+04  1.895151e+04  2.276806e+04  2.680554e+04  3.107891e+04
+#> [11]  3.560458e+04  4.040067e+04  4.548727e+04  5.088671e+04  5.662396e+04
+#> [16]  6.272705e+04  6.922758e+04  7.616136e+04  8.356913e+04  9.149751e+04
+#> [21]  1.000000e+05
 reserve(soa08Act, "endowment", x = 40, n = 20, t = 0:20, benefit = 100000,
         expenses = load, basis = "zillmer")
 #>  [1]  -4000.000  -1148.166   1863.470   5044.408   8404.883  11955.948
