@@ -44,13 +44,16 @@ context("Published worked examples for premium(), reserve() and lossVariance()")
 #   coincide.
 #
 # Examples not reproducible with the current product interface (not bugs,
-# features the interface does not model): first-year percent-of-premium
-# expenses different from renewal ones ([F] 71.1, 71.4; [SOA] 6.9, 6.34,
-# 6.43, 6.56, 7.10, 7.19, 7.20), death benefits payable at the moment of
-# death ([F] 49.2; [SOA] 6.22, 6.49, 7.9, 7.33), non-level benefits or
-# premiums ([F] 50.x, 52.1; [SOA] 6.14, 7.1, 7.4), expenses at the end of
-# the year ([SOA] 6.37) and modified reserves other than FPT ([SOA] 7.35,
-# 7.40).
+# features the interface does not model): death benefits payable at the
+# moment of death ([F] 49.2; [SOA] 6.22, 6.49, 7.9, 7.33), non-level
+# benefits or premiums ([F] 50.x, 52.1; [SOA] 6.14, 7.1, 7.4), expenses at
+# the end of the year ([SOA] 6.37) and modified reserves other than FPT
+# ([SOA] 7.35, 7.40).
+#
+# First-year percent-of-premium expenses different from renewal ones
+# ([F] 71.1, 71.4; [SOA] 6.9, 6.34, 6.43, 6.56, 7.10, 7.19, 7.20) are now
+# modelled with expenseLoading(beta1 = ...) and tested in
+# test-premium-first-year-expenses.R.
 
 data("soa08Act", package = "lifecontingencies", envir = environment())
 data("sultAct", package = "lifecontingencies", envir = environment())
