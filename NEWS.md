@@ -1,5 +1,9 @@
 # lifecontingencies 1.6.4
 
+* `duration()` with `k > 1` returned the duration in compounding periods
+  (k times the duration in years) for both the Macaulay and the modified
+  duration. It now returns years, as documented; results with `k = 1` are
+  unchanged and `convexity()` was already correct (#100).
 * `expenseLoading()` gains `beta1`, the rate of the costs proportional to
   the premiums paid in the first policy year (e.g. first-year commissions),
   used by `premium()`, `reserve()` and `lossVariance()` on the gross basis.

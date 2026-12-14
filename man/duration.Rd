@@ -39,6 +39,11 @@ parallel shift of the interest rate.
 With \eqn{v = (1 + i/k)^{-1}} and \eqn{t'_j = t_j k}, the Macaulay
 duration is
 \deqn{D = \frac{\sum_j t_j\, CF_j\, v^{t'_j}}{\sum_j CF_j\, v^{t'_j}} ,}
+expressed in years whatever the compounding frequency \code{k} (a single
+payment at time \eqn{t} has duration \eqn{t}). The modified duration
+\eqn{D/(1+i/k)} and the convexity are the first and second derivatives of
+the present value with respect to the nominal rate \eqn{i}, divided by the
+present value (with a minus sign for the duration),
 and the convexity is
 \deqn{C = \frac{\sum_j t_j (t_j + 1/k)\, CF_j\, v^{t'_j}}
                {\sum_j CF_j\, v^{t'_j}} (1 + i/k)^{-2} .}
