@@ -44,6 +44,8 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.6.4" id="lifecontingencies-164">lifecontingencies 1.6.4<a class="anchor" aria-label="anchor" href="#lifecontingencies-164"></a></h2><p class="text-muted">CRAN release: 2026-11-22</p>
 <ul><li>
+<code><a href="../reference/duration.html">duration()</a></code> with <code>k &gt; 1</code> returned the duration in compounding periods (k times the duration in years) for both the Macaulay and the modified duration. It now returns years, as documented; results with <code>k = 1</code> are unchanged and <code><a href="../reference/duration.html">convexity()</a></code> was already correct (<a href="https://github.com/spedygiorgio/lifecontingencies/issues/100" class="external-link">#100</a>).</li>
+<li>
 <code><a href="../reference/expenseLoading.html">expenseLoading()</a></code> gains <code>beta1</code>, the rate of the costs proportional to the premiums paid in the first policy year (e.g. first-year commissions), used by <code><a href="../reference/premium.html">premium()</a></code>, <code><a href="../reference/reserve.html">reserve()</a></code> and <code><a href="../reference/lossVariance.html">lossVariance()</a></code> on the gross basis. It defaults to <code>beta</code>, so existing results are unchanged.</li>
 <li>Select and ultimate tables: new class <code>selecttable</code>, <code><a href="../reference/selectTable.html">selectTable()</a></code> and <code><a href="../reference/selectLife.html">selectLife()</a></code> (an ordinary table for a life selected at age [x], so every actuarial function gives select values).</li>
 <li>

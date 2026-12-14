@@ -47,8 +47,13 @@ of the cash-flow series.
 
 With \\v = (1 + i/k)^{-1}\\ and \\t'\_j = t_j k\\, the Macaulay duration
 is \$\$D = \frac{\sum_j t_j\\ CF_j\\ v^{t'\_j}}{\sum_j CF_j\\ v^{t'\_j}}
-,\$\$ and the convexity is \$\$C = \frac{\sum_j t_j (t_j + 1/k)\\ CF_j\\
-v^{t'\_j}} {\sum_j CF_j\\ v^{t'\_j}} (1 + i/k)^{-2} .\$\$
+,\$\$ expressed in years whatever the compounding frequency `k` (a
+single payment at time \\t\\ has duration \\t\\). The modified duration
+\\D/(1+i/k)\\ and the convexity are the first and second derivatives of
+the present value with respect to the nominal rate \\i\\, divided by the
+present value (with a minus sign for the duration), and the convexity is
+\$\$C = \frac{\sum_j t_j (t_j + 1/k)\\ CF_j\\ v^{t'\_j}} {\sum_j CF_j\\
+v^{t'\_j}} (1 + i/k)^{-2} .\$\$
 
 ## References
 

@@ -4,6 +4,14 @@
 
 CRAN release: 2026-11-22
 
+- [`duration()`](https://spedygiorgio.github.io/lifecontingencies/reference/duration.md)
+  with `k > 1` returned the duration in compounding periods (k times the
+  duration in years) for both the Macaulay and the modified duration. It
+  now returns years, as documented; results with `k = 1` are unchanged
+  and
+  [`convexity()`](https://spedygiorgio.github.io/lifecontingencies/reference/duration.md)
+  was already correct
+  ([\#100](https://github.com/spedygiorgio/lifecontingencies/issues/100)).
 - [`expenseLoading()`](https://spedygiorgio.github.io/lifecontingencies/reference/expenseLoading.md)
   gains `beta1`, the rate of the costs proportional to the premiums paid
   in the first policy year (e.g. first-year commissions), used by
