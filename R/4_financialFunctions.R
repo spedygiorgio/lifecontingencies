@@ -141,6 +141,11 @@ presentValue <- function(cashFlows, timeIds, interestRates, probabilities, power
 #' With \eqn{v = (1 + i/k)^{-1}} and \eqn{t'_j = t_j k}, the Macaulay
 #' duration is
 #' \deqn{D = \frac{\sum_j t_j\, CF_j\, v^{t'_j}}{\sum_j CF_j\, v^{t'_j}} ,}
+#' expressed in years whatever the compounding frequency \code{k} (a single
+#' payment at time \eqn{t} has duration \eqn{t}). The modified duration
+#' \eqn{D/(1+i/k)} and the convexity are the first and second derivatives of
+#' the present value with respect to the nominal rate \eqn{i}, divided by the
+#' present value (with a minus sign for the duration),
 #' and the convexity is
 #' \deqn{C = \frac{\sum_j t_j (t_j + 1/k)\, CF_j\, v^{t'_j}}
 #'                {\sum_j CF_j\, v^{t'_j}} (1 + i/k)^{-2} .}
@@ -173,8 +178,9 @@ duration<-function(cashFlows, timeIds,i, k=1,macaulay=TRUE)
   v=(1+interestRates)^-(ts)
   pv<-sum((cashFlows*v))
   #pv=.C("add2", x=as.double(cashFlows), y=as.double(v),n=as.integer(length(cashFlows)),out=numeric(1))$out
-  #computing weighted time
-  weightedTime <- sum((cashFlows*v*ts))
+  #computing weighted time: times in years (t_j), not in periods (t_j k),
+  #so that the duration is in years for any compounding frequency k
+  weightedTime <- sum((cashFlows*v*timeIds))
   #weightedTime=.C("add3", x=as.double(cashFlows), y=as.double(v),z=as.double(ts),n=as.integer(length(cashFlows)),out=numeric(1))$out
   out <- weightedTime/pv	
   # if(macaulay==FALSE) out=out else out=out/(1+i/k) 
