@@ -38,7 +38,9 @@ rLifeContingenciesXyz(
 \item{n}{Size of sample}
 
 \item{lifecontingency}{A character string, either \code{"Exn"}, \code{"Axn"}, 
-\code{"axn"}, \code{"IAxn"} or \code{"DAxn"}}
+\code{"axn"}, \code{"IAxn"}, \code{"DAxn"}, \code{"AExn"} or
+\code{"Iaxn"} (increasing annuity-due paying \eqn{j} at time
+\eqn{m + j - 1}, as \code{\link{Iaxn}}; yearly payments only, \code{k = 1})}
 
 \item{object}{An \code{actuarialtable} object.}
 

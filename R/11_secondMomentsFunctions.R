@@ -23,7 +23,9 @@
 #' @param n Coverage term (payment period after the deferment for
 #'   \code{a2xn}). If missing, the insurance (or annuity) is lifelong;
 #'   required by \code{AE2xn}.
-#' @param i Interest rate.
+#' @param i Interest rate: a single number or a rate curve
+#'   (\code{\link{rateCurve}}), in which case each payment is discounted
+#'   with the square of its discount factor \eqn{P(0,t)^2}.
 #' @param m Deferment period (\code{A2xn} and \code{a2xn}).
 #' @param k Number of fractions of the year: insurances pay at the end of the
 #'   \eqn{1/k}-th of year of death, annuities pay \eqn{1/k} each
@@ -93,8 +95,8 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
     stop("Error! Only lifetable, actuarialtable classes are accepted")
   if (missing(x) || length(x) == 0L)
     stop("Error! Need age!")
-  if (length(i) != 1L)
-    stop("the interest rate i must be a single number")
+  if (!is.function(i) && length(i) != 1L)
+    stop("the interest rate i must be a single number or a rate curve")
   payment <- match.arg(payment, c("advance", "arrears"))
   if (missing(n))
     n <- pmax(ceiling((getOmega(actuarialtable) + 1 - x - m) * k) / k, 0)
@@ -102,7 +104,6 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
   x <- rep_len(x, ntot); n <- rep_len(n, ntot); m <- rep_len(m, ntot)
   if (any(x < 0, n < 0, m < 0))
     stop("Check x, n or m")
-  v <- 1 / (1 + i)
   vapply(seq_len(ntot), function(j) {
     if (n[j] <= 0) return(0)
     times <- .lcGrid(m[j], m[j] + n[j], k)
@@ -110,7 +111,7 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
     S <- pxt(actuarialtable, rep(x[j], length(times)), times)
     S[is.na(S)] <- 0
     # Y = cumulated PV of the payments received while alive
-    cumPV <- cumsum(v^times / k)
+    cumPV <- cumsum(.lcDisc(i, times) / k)
     # P(last payment received is the l-th) = S(tau_l) - S(tau_{l+1})
     probLast <- S - c(S[-1L], 0)
     sum(cumPV^2 * probLast)
@@ -125,7 +126,7 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
 #' prospective reserve.
 #'
 #' @inheritParams reserve
-#' @param i Interest rate (a single number; rate curves are not supported).
+#' @param i Interest rate: a single number or a rate curve.
 #' @param basis \code{"net"}, \code{"gross"} or \code{"zillmer"}, as in
 #'   \code{\link{reserve}}.
 #'
@@ -136,7 +137,13 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
 #'   where \eqn{b} is the death benefit valued at \eqn{s+h}, \eqn{{}_{s+h}V}
 #'   the prospective reserve, \eqn{E_{s+h}} the payments in arrears and
 #'   \eqn{p = 1-q} the survival probability over the step. It holds for any
-#'   premium, not only the equivalence premium. With the default
+#'   premium, not only the equivalence premium. With a rate curve the
+#'   discount factors \eqn{v^{h}} become the forward discount factors
+#'   \eqn{P(0,s+h)/P(0,s)}. On an \code{mdt} the one-step term
+#'   \eqn{p\,q\,(b - V - E)^2} becomes the variance of the value at the end
+#'   of the step over all the outcomes (each decrement with its benefit,
+#'   survival with \eqn{V + E}); several lives use the survival of the
+#'   status. With the default
 #'   \code{basis = "net"} and \code{t = 0} it is the variance of the loss at
 #'   issue of the net premium.
 #'
@@ -159,18 +166,21 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
 #' @export
 lossVariance <- function(actuarialtable, product = c("endowment", "term",
                          "pureEndowment", "wholeLife", "annuity"), x,
-                         n = NULL, t = 0, i = actuarialtable@interest,
+                         n = NULL, t = 0, i = NULL,
                          benefit = 1,
                          m = 0, k = 1, premiumTerm = NULL,
                          premiumFrequency = 1, expenses = NULL,
                          basis = c("net", "gross", "zillmer"), premium = NULL,
-                         payment = "advance")
+                         payment = "advance", status = "joint",
+                         decrementBenefits = NULL)
 {
   basis <- match.arg(basis)
-  .lcNoCurve(i, "lossVariance()")
+  .lcCheckTimes(t)
+  if (is.null(i)) i <- .lcDefaultRate(actuarialtable)
   sch <- .lcReserveSchedule(actuarialtable, match.arg(product), x, n, t, i,
                             benefit, m, k, premiumTerm, premiumFrequency,
-                            expenses, basis, premium, payment)
+                            expenses, basis, premium, payment, status,
+                            decrementBenefits)
   rec <- .lcRecursive(sch, t, i)
   g <- rec$grid
   nG <- length(g)
@@ -178,17 +188,24 @@ lossVariance <- function(actuarialtable, product = c("endowment", "term",
   # prospective reserves at the grid points (stable in the tail)
   Vp <- .lcProspective(sch, g, i)
   j <- seq_len(nG - 1L)
-  p <- 1 - rec$q[j]
-  # one-step variance contributions, valued at the start of each step
-  h <- diff(g)
-  contrib <- (1 + i)^(-2 * h) * p * rec$q[j] *
-    (rec$DB[j] - Vp[j + 1L] - rec$E[j + 1L])^2
+  # one-step variance of the value at the end of the step: an exit by cause
+  # c pays Bc, an exit by a cause without benefit pays 0, survival leads to
+  # the reserve plus the payments in arrears R
+  R <- Vp[j + 1L] + rec$E[j + 1L]
+  Qc <- rec$Qc[j, , drop = FALSE]; Bc <- rec$Bc[j, , drop = FALSE]
+  q0 <- pmax(rec$q[j] - rowSums(Qc), 0)     # exits without benefit
+  dev <- Bc - R
+  m1 <- rowSums(Qc * dev) - q0 * R
+  m2 <- rowSums(Qc * dev^2) + q0 * R^2
+  D <- rec$D
+  contrib <- (D[j + 1L] / D[j])^2 * pmax(m2 - m1^2, 0)
   S <- rec$S
   vapply(.lcTimeKey(t), function(s) {
     js <- which(.lcTimeKey(g[j]) >= s)
     if (!length(js)) return(0)
-    S0 <- S[match(s, .lcTimeKey(g))]
+    k0 <- match(s, .lcTimeKey(g))
+    S0 <- S[k0]
     if (S0 <= 0) return(0)
-    sum((1 + i)^(-2 * (g[js] - s)) * S[js] / S0 * contrib[js])
+    sum((D[js] / D[k0])^2 * S[js] / S0 * contrib[js])
   }, numeric(1))
 }

@@ -30,7 +30,9 @@ a2xn(
 \code{a2xn}). If missing, the insurance (or annuity) is lifelong;
 required by \code{AE2xn}.}
 
-\item{i}{Interest rate.}
+\item{i}{Interest rate: a single number or a rate curve
+(\code{\link{rateCurve}}), in which case each payment is discounted
+with the square of its discount factor \eqn{P(0,t)^2}.}
 
 \item{m}{Deferment period (\code{A2xn} and \code{a2xn}).}
 

@@ -1,5 +1,38 @@
 # lifecontingencies 1.6.4
 
+* `mdt` objects record the ages supplied by the user (attribute
+  `suppliedAges` of the table);
+  `independentRatesFromMdt()` now defaults to those ages instead of also
+  returning the synthetic ages added to complete the table. Objects saved
+  with earlier versions keep the old default.
+* `rLifeContingencies(lifecontingency = "Iaxn")` and `Iaxn(type = "ST")`
+  draw the present value of the increasing annuity-due (yearly payments).
+* `premium()`, `reserve()` and `lossVariance()` on several lives: pass a
+  list of tables, one age per table in `x`, and `status = "joint"` or
+  `"last"` (#91). Reserves are conditional on the status being intact.
+* `premium()`, `reserve()` and `lossVariance()` on multiple decrement tables
+  (`mdt`): `decrementBenefits` gives the benefit paid on each decrement as a
+  multiple of `benefit`; decrements without a benefit end the contract (#92).
+  Finan (2014) Examples 69.1-69.3 are reproduced directly.
+* Interest rate curves are now accepted by the retrospective and recursive
+  reserves, by `lossVariance()`, by `A2xn()`, `AE2xn()`, `a2xn()` and by
+  continuous values (`k = Inf`, UDD, numerical integration on the curve);
+  Woolhouse still needs a single rate (#90).
+* In `premium()`, `reserve()` and `lossVariance()` the default `i = NULL`
+  takes the rate of the table (same results as before); with an `mdt` the
+  rate must be given.
+* Uniform argument checks (#95) in `pxt()`, `qxt()`, `dxt()`, `exn()`,
+  `Exn()`, `Axn()`, `AExn()`, `axn()`, `premium()`, `reserve()` and
+  `lossVariance()`: messages name the function and the argument. Inputs that
+  are now an error, and used to give `NA`, `NaN` or an obscure error:
+  missing or non-numeric ages, terms and times; `k < 1` in `Axn()`/`axn()`;
+  interest rates that are missing, infinite or not greater than -1; a vector
+  age in `exn()`; non-finite `benefit`, `k`, `premiumFrequency`, `t` or
+  `premium`, or a `payment` other than `"advance"`/`"arrears"` in
+  `premium()`/`reserve()`/`lossVariance()`.
+* New regression tests on SOA FAM-L sample questions for select tables,
+  extra mortality, continuous benefits with monthly premiums, Woolhouse,
+  loss variance and select policy values (#94).
 * `duration()` with `k > 1` returned the duration in compounding periods
   (k times the duration in years) for both the Macaulay and the modified
   duration. It now returns years, as documented; results with `k = 1` are

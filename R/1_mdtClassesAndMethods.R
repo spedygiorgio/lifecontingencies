@@ -62,6 +62,15 @@
 setClass("mdt",
 		slots = c(name = "character", table = "data.frame")
 )
+
+# The ages supplied by the user, before the table is completed down to age 0
+# and up to the last decrement, are kept in the "suppliedAges" attribute of
+# the table, so that functions can default to them. Objects saved before
+# 1.6.4 lack it: all the ages of the table are returned.
+.mdtSuppliedAges <- function(object) {
+	ages <- attr(object@table, "suppliedAges")
+	if (!length(ages)) object@table$x else ages
+}
 #defines the validity of a multiple decrement table
 setValidity("mdt",
 		function(object){
@@ -120,7 +129,10 @@ setMethod("initialize",
 		          bottomCompletionSurvival = .MDT_BOTTOM_COMPLETION_SURVIVAL,
 		          ...)
 		{
+			supplied <- if ("x" %in% names(table)) as.numeric(table$x)
+			            else seq(0, length.out = nrow(table))
 			table<-.tableSanitizer(decrementDf=table, bottomCompletionSurvival=bottomCompletionSurvival)
+			attr(table, "suppliedAges") <- supplied
 			callNextMethod(.Object=.Object, name =name, table=table,...)
 		}
 )

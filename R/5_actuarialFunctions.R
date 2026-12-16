@@ -123,6 +123,10 @@ Exn <- function(actuarialtable, x, n, i = actuarialtable@interest, type = "EV", 
       stop("Error! Need age!")
     if (missing(n))
       stop("Error! Need the term n!")
+    .checkTable(actuarialtable, "Exn")
+    if (length(x)) .checkNum(x, "x", "Exn")
+    if (length(n)) .checkNum(n, "n", "Exn")
+    .checkRate(i, "Exn")
     type <- testtyperesarg(type)
     if (is.function(i)) { # interest rate curve: spot rate at maturity n
       if (type != "EV") stop("an interest rate curve needs type = \"EV\"")
@@ -180,7 +184,10 @@ Exn <- function(actuarialtable, x, n, i = actuarialtable@interest, type = "EV", 
 #' \left({}_mE_x(\delta+\mu_{x+m}) - {}_{m+n}E_x(\delta+\mu_{x+m+n})\right),}
 #' where the force of mortality is estimated as
 #' \eqn{\mu_y \approx -(\log p_{y-1} + \log p_y)/2}. Both need
-#' \code{type = "EV"} and a single interest rate.
+#' \code{type = "EV"}; Woolhouse needs a single interest rate. With a rate
+#' curve the continuous annuity is computed by numerical integration of
+#' \eqn{\int P(0,t)\, {}_tp_x\, dt} under UDD (Gauss-Legendre quadrature on
+#' each year of age).
 #'
 #' @examples
 #' ## axn specific legacy examples
@@ -218,9 +225,12 @@ axn <- function(actuarialtable, x, n, i = actuarialtable@interest, m,
   }
   if (missing(m))
     m <- 0
+  .checkNum(x, "x", "axn", finite = TRUE); .checkNum(m, "m", "axn", finite = TRUE)
+  if (!missing(n)) .checkNum(n, "n", "axn")
+  .checkNum(k, "k", "axn", min = 1); .checkRate(i, "axn")
   if (is.infinite(k) || isTRUE(woolhouse)) # continuous (UDD) or Woolhouse
   {
-    .lcCheckApprox(type, i)
+    .lcCheckApprox(type, i, isTRUE(woolhouse))
     return(.lcAnnuityApprox(actuarialtable, x = x,
                             n = if (missing(n)) NULL else n, i = i, m = m,
                             k = k, power = power, payment = payment,
@@ -608,7 +618,9 @@ axyzn <- function(tablesList, x, n,i, m,k = 1, status = "joint", type = "EV",pow
 #' @param k Fractional periods per year (\eqn{k \ge 1}); must be scalar.
 #'   Default 1. \code{k = Inf} gives the continuous insurance or annuity
 #'   (uniform distribution of deaths for \code{Axn}/\code{AExn}, where
-#'   \eqn{\bar A^1 = (i/\delta) A^1}).
+#'   \eqn{\bar A^1 = (i/\delta) A^1}; with a rate curve
+#'   \eqn{\int P(0,t)\, f(t)\, dt} by numerical integration, the density of
+#'   the time of death \eqn{f} being constant within each year of age).
 #' @param ... Extra arguments forwarded to \code{\link{pxt}} /
 #'   \code{\link{qxt}} (e.g. a different fractional-age assumption).
 #'
@@ -639,6 +651,9 @@ Axn <- function(actuarialtable, x, n, i = actuarialtable@interest, m,
   }
   if (missing(m))
     m <- 0
+  .checkNum(x, "x", "Axn", finite = TRUE); .checkNum(m, "m", "Axn", finite = TRUE)
+  if (!missing(n)) .checkNum(n, "n", "Axn")
+  .checkNum(k, "k", "Axn", min = 1); .checkRate(i, "Axn")
   if (is.infinite(k)) # continuous insurance, uniform distribution of deaths
   {
     .lcCheckApprox(type, i)
@@ -1074,6 +1089,10 @@ Iaxn <- function(actuarialtable, x, n,i = actuarialtable@interest, m = 0, type =
     if (missing(n))
       n = getOmega(actuarialtable) - x - m #n=getOmega(actuarialtable)-x-m-1
     
+    if (type == "ST")   # one draw of the present value
+      return(rLifeContingencies(n = 1, lifecontingency = "Iaxn",
+                                object = actuarialtable, x = x, t = n,
+                                i = interest, m = m, k = 1))
     #i an interest rate is provided the provided interest rate overrides the
     #actuarialtable interest rate
     payments = seq(from = 1, to = n, by = 1)
@@ -1107,8 +1126,14 @@ AExn <- function(actuarialtable, x, n,i = actuarialtable@interest, k = 1, type =
     if (missing(x))
       stop("Error! Need age!")
     type <- testtyperesarg(type)
-    if (any(k < 1))
+    .checkTable(actuarialtable, "AExn")
+    if (!is.numeric(k) || anyNA(k) || any(k < 1))
       stop("Error! Periods in a year shall be no less than 1")
+    if (any(x < 0, na.rm = TRUE) || (!missing(n) && any(n < 0, na.rm = TRUE)))
+      stop("Error! Negative parameters")
+    .checkNum(x, "x", "AExn")
+    if (!missing(n)) .checkNum(n, "n", "AExn")
+    .checkRate(i, "AExn")
     if (any(is.infinite(k)) && type != "EV")
       stop("continuous values are available for type = \"EV\" only")
     if (missing(n))

@@ -10,7 +10,7 @@ lossVariance(
   x,
   n = NULL,
   t = 0,
-  i = actuarialtable@interest,
+  i = NULL,
   benefit = 1,
   m = 0,
   k = 1,
@@ -19,18 +19,25 @@ lossVariance(
   expenses = NULL,
   basis = c("net", "gross", "zillmer"),
   premium = NULL,
-  payment = "advance"
+  payment = "advance",
+  status = "joint",
+  decrementBenefits = NULL
 )
 }
 \arguments{
-\item{actuarialtable}{A \code{lifetable} or \code{actuarialtable} object.}
+\item{actuarialtable}{A \code{lifetable} or \code{actuarialtable} object;
+a list of such tables for a contract on several lives (with one age per
+table in \code{x} and the \code{status}); or an \code{mdt} object for a
+contract exposed to several decrements (see
+\code{decrementBenefits}).}
 
 \item{product}{One of \code{"endowment"} (mista), \code{"term"}
 (temporanea caso morte), \code{"pureEndowment"} (capitale differito),
 \code{"wholeLife"} (vita intera) or \code{"annuity"} (rendita vitalizia,
 possibly deferred and temporary).}
 
-\item{x}{Age at inception.}
+\item{x}{Age at inception; for a list of tables, a vector with one age per
+life.}
 
 \item{n}{Contract term. Required for \code{"endowment"}, \code{"term"} and
 \code{"pureEndowment"}; for \code{"wholeLife"} it defaults to the whole
@@ -40,7 +47,7 @@ annuity after the deferment (lifelong if \code{NULL}).}
 \item{t}{Time since inception (in years) at which the reserve is computed,
 \eqn{0 \le t \le n + m}. Can be a vector.}
 
-\item{i}{Interest rate (a single number; rate curves are not supported).}
+\item{i}{Interest rate: a single number or a rate curve.}
 
 \item{benefit}{Sum insured, or the annual amount for an annuity.}
 
@@ -66,6 +73,16 @@ is computed with \code{\link{premium}} on the chosen basis.}
 
 \item{payment}{Annuity payment timing for \code{"annuity"}:
 \code{"advance"} (default) or \code{"arrears"}.}
+
+\item{status}{For a list of tables: \code{"joint"} (default, the status
+fails at the first death) or \code{"last"} (last survivor, it fails at
+the last death). Ignored otherwise.}
+
+\item{decrementBenefits}{For an \code{mdt}: a numeric vector named with
+decrements of the table, giving the benefit paid on each decrement as a
+multiple of \code{benefit}. Decrements not listed pay nothing and simply
+end the contract (e.g. lapses without surrender value). If \code{NULL}
+(default), every decrement pays \code{benefit}.}
 }
 \value{
 A numeric vector of variances, one per value of \code{t}.
@@ -84,7 +101,13 @@ Over the grid of payment dates used by \code{\link{reserve}}
   where \eqn{b} is the death benefit valued at \eqn{s+h}, \eqn{{}_{s+h}V}
   the prospective reserve, \eqn{E_{s+h}} the payments in arrears and
   \eqn{p = 1-q} the survival probability over the step. It holds for any
-  premium, not only the equivalence premium. With the default
+  premium, not only the equivalence premium. With a rate curve the
+  discount factors \eqn{v^{h}} become the forward discount factors
+  \eqn{P(0,s+h)/P(0,s)}. On an \code{mdt} the one-step term
+  \eqn{p\,q\,(b - V - E)^2} becomes the variance of the value at the end
+  of the step over all the outcomes (each decrement with its benefit,
+  survival with \eqn{V + E}); several lives use the survival of the
+  status. With the default
   \code{basis = "net"} and \code{t = 0} it is the variance of the loss at
   issue of the net premium.
 }

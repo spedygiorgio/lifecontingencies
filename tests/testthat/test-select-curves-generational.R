@@ -136,10 +136,10 @@ test_that("curves: valuation with forward rates and unsupported cases", {
     P * sum(pxt(tb, 45, 0:14) * df(5 + 0:14) / df(5))
   expect_equal(V5, manual, tolerance = 1e-10)
   expect_equal(reserve(tb, "endowment", 40, 20, t = 0, i = sw), 0, tolerance = 1e-9)
-  expect_error(reserve(tb, "endowment", 40, 20, t = 5, i = sw, method = "recursive"),
-               "curve")
-  expect_error(lossVariance(tb, "endowment", 40, 20, i = sw), "curve")
-  expect_error(axn(tb, 65, k = Inf, i = sw), "single interest")
+  # retrospective/recursive reserves, lossVariance() and continuous values
+  # accept a curve since issue #90 (see test-curves-reserves-moments.R);
+  # Woolhouse still needs a single rate
+  expect_error(axn(tb, 65, k = 12, woolhouse = TRUE, i = sw), "single interest")
   expect_error(Axn(tb, 65, i = sw, type = "ST"), "EV")
 })
 

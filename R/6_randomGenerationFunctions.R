@@ -22,8 +22,6 @@
 ###
 
 
-# TODO: function to generate Iaxn variates
-# TODO: check axn
 # 
 # Author: Giorgio A. Spedicato
 ###############################################################################
@@ -333,15 +331,19 @@ rLifexyz <- function(n,tablesList,x,k=1, type="Tx")
 }
 
 
-#to be fixed!!!
-.fIaxn<-function(Tdeath,y,n, i, m, k=1)
+# Increasing life annuity-due (Iaxn): payment j at time m + j - 1,
+# j = 1..n, while the insured is alive; Tdeath is the (curtate) age at death.
+# Vectorised over Tdeath.
+.fIaxnVec <- function(Tdeath, y, n, i, m)
 {
-	out=numeric(1)
-	K=Tdeath-y 
-	numOfPayments=max(min(n,K+1-m),0)
-	out=increasingAnnuity(i=i,n=numOfPayments,type="immediate")
-	return(out)
+	K <- floor(Tdeath - y + 1e-10)   # curtate future lifetime
+	N <- pmax(pmin(n, K - m + 1), 0)  # number of payments received
+	if (n <= 0) return(numeric(length(Tdeath)))
+	j <- seq_len(n)
+	cumPV <- c(0, cumsum(j * (1 + i)^-(m + j - 1)))
+	cumPV[N + 1]
 }
+.fIaxn <- function(Tdeath, y, n, i, m, k = 1) .fIaxnVec(Tdeath, y, n, i, m)
 
 #n-year endowment insurance function
 .fAExn<-function(Tdeath,y,n, i, k)
@@ -368,7 +370,9 @@ rLifexyz <- function(n,tablesList,x,k=1, type="Tx")
 #'
 #' @param n Size of sample
 #' @param lifecontingency A character string, either \code{"Exn"}, \code{"Axn"}, 
-#' \code{"axn"}, \code{"IAxn"} or \code{"DAxn"}
+#' \code{"axn"}, \code{"IAxn"}, \code{"DAxn"}, \code{"AExn"} or
+#' \code{"Iaxn"} (increasing annuity-due paying \eqn{j} at time
+#' \eqn{m + j - 1}, as \code{\link{Iaxn}}; yearly payments only, \code{k = 1})
 #' @param object An \code{actuarialtable} object.
 #' @param x Policyholder's age at issue time;  for \code{rLifeContingenciesXyz} a numeric vector of 
 #' the same length of \code{object}, containing the policyholders' ages
@@ -438,6 +442,12 @@ rLifeContingencies<-function (n, lifecontingency, object, x, t, i = object@inter
 		outs <- .fDAxnCppVec(deathsTimeX, y = x, n = t, i = i, m = m, k = k, nthreads = nt)
 	else if (lifecontingency == "AExn")
 		outs <- .fAExnCppVec(deathsTimeX, y = x, n = t, i = i, k = k, nthreads = nt)
+	else if (lifecontingency == "Iaxn") {
+		if (k != 1) stop("Iaxn variates are available for yearly payments only (k = 1)")
+		if (missing(t))
+			t = getOmega(object) - x - m
+		outs <- .fIaxnVec(deathsTimeX, y = x, n = t, i = i, m = m)
+	}
 	else if (lifecontingency == "axn") {
 		if (missing(t))
 			t = getOmega(object) - x - m
@@ -601,6 +611,8 @@ getLifecontingencyPv<-function (deathsTimeX, lifecontingency, object, x, t, i = 
 	else if (lifecontingency == "AExn") 
 		outs = sapply(deathsTimeX, .fAExn, y = x, n = t, 
 				i = i, k = k)
+	else if (lifecontingency == "Iaxn")
+		outs = .fIaxnVec(deathsTimeX, y = x, n = t, i = i, m = m)
 	else if (lifecontingency == "axn") {
 		if (missing(t)) 
 			t = getOmega(object) - x - m

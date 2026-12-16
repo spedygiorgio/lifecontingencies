@@ -46,6 +46,7 @@ setMethod("dxt", "mdt", function(object, x, t, decrement) {
     stop("Error! Missing x")
   if (missing(t))
     t <- 1
+  .checkNum(x, "x", "dxt"); .checkNum(t, "t", "dxt")
   if (!missing(decrement))
     .dxt.mdt(object = object, x = x, time = t, decrement = decrement)
   else
@@ -77,6 +78,7 @@ setMethod("dxt", "lifetable", function(object, x, t, decrement) {
     stop("Error! Missing x")
   if (missing(t))
     t <- 1
+  .checkNum(x, "x", "dxt"); .checkNum(t, "t", "dxt")
   omega <- getOmega(object)
   n <- max(length(x), length(t))
   x <- rep(x, length.out = n)
@@ -103,6 +105,7 @@ setMethod("pxt", "ANY",
 
 # Shared argument checks and x/t recycling for the pxt() methods.
 .pxtPrepareArgs <- function(x, t) {
+  .checkNum(x, "x", "pxt"); .checkNum(t, "t", "pxt")
   if (any(x < 0, t < 0))
     stop("Check x or t domain")
   if(length(x) <= 0)
@@ -449,8 +452,7 @@ setMethod("qxt", "ANY",
 	  stop("Missing x")
 	if(missing(t))
 	  t<-1 #default 1
-	if(any(x<0,t<0))
-	  stop("Check x or t domain")
+	.checkNum(x, "x", "qxt"); .checkNum(t, "t", "qxt")
 	#complement of pxt
 	1 - pxt(object=object, x=x, t=t, fractional=fractional, decrement=decrement)
 }
@@ -522,6 +524,8 @@ exn <- function(object,x,n,type="curtate",fxt=0.5,axOmega=1-fxt) {
 	#checks
 	if(!is(object, "lifetable")) stop("Error! Need lifetable or actuarialtable objects")
 	if(missing(x)) x=0
+	.checkNum(x, "x", "exn", scalar = TRUE, finite = TRUE)
+	if (!missing(n)) .checkNum(n, "n", "exn", scalar = TRUE)
 	omega <- getOmega(object)
 	fullLife <- missing(n)
 	if(missing(n)) n=omega-x +1 #to avoid errors

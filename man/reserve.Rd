@@ -10,7 +10,7 @@ reserve(
   x,
   n = NULL,
   t,
-  i = actuarialtable@interest,
+  i = NULL,
   benefit = 1,
   m = 0,
   k = 1,
@@ -20,18 +20,25 @@ reserve(
   basis = c("net", "gross", "zillmer", "fpt"),
   method = c("prospective", "retrospective", "recursive"),
   premium = NULL,
-  payment = "advance"
+  payment = "advance",
+  status = "joint",
+  decrementBenefits = NULL
 )
 }
 \arguments{
-\item{actuarialtable}{A \code{lifetable} or \code{actuarialtable} object.}
+\item{actuarialtable}{A \code{lifetable} or \code{actuarialtable} object;
+a list of such tables for a contract on several lives (with one age per
+table in \code{x} and the \code{status}); or an \code{mdt} object for a
+contract exposed to several decrements (see
+\code{decrementBenefits}).}
 
 \item{product}{One of \code{"endowment"} (mista), \code{"term"}
 (temporanea caso morte), \code{"pureEndowment"} (capitale differito),
 \code{"wholeLife"} (vita intera) or \code{"annuity"} (rendita vitalizia,
 possibly deferred and temporary).}
 
-\item{x}{Age at inception.}
+\item{x}{Age at inception; for a list of tables, a vector with one age per
+life.}
 
 \item{n}{Contract term. Required for \code{"endowment"}, \code{"term"} and
 \code{"pureEndowment"}; for \code{"wholeLife"} it defaults to the whole
@@ -43,8 +50,10 @@ annuity after the deferment (lifelong if \code{NULL}).}
 
 \item{i}{Interest rate: a single number or a curve of spot rates built with
 \code{\link{rateCurve}} or \code{\link{smithWilson}}. With a curve,
-reserves are valued prospectively with the forward rates implied at
-time \code{t}.}
+every flow is discounted to inception with the spot rate of its date, so
+reserves at time \code{t} use the forward rates implied at \code{t}.
+If \code{NULL} (default), the interest rate of the table (of the first
+table of a list); required for an \code{mdt}.}
 
 \item{benefit}{Sum insured, or the annual amount for an annuity.}
 
@@ -76,14 +85,26 @@ is computed with \code{\link{premium}} on the chosen basis.}
 
 \item{payment}{Annuity payment timing for \code{"annuity"}:
 \code{"advance"} (default) or \code{"arrears"}.}
+
+\item{status}{For a list of tables: \code{"joint"} (default, the status
+fails at the first death) or \code{"last"} (last survivor, it fails at
+the last death). Ignored otherwise.}
+
+\item{decrementBenefits}{For an \code{mdt}: a numeric vector named with
+decrements of the table, giving the benefit paid on each decrement as a
+multiple of \code{benefit}. Decrements not listed pay nothing and simply
+end the contract (e.g. lapses without surrender value). If \code{NULL}
+(default), every decrement pays \code{benefit}.}
 }
 \value{
 A numeric vector of reserves, one per value of \code{t}.
 }
 \description{
 Computes the policy value (mathematical reserve) at time \code{t} of a
-standard single-life product, on a net, gross (inventory) or Zillmer basis,
-with the prospective, retrospective or recursive method.
+standard life product, on a net, gross (inventory) or Zillmer basis,
+with the prospective, retrospective or recursive method. As in
+\code{\link{premium}}, the insured status can be a single life, several
+lives or a multiple decrement table.
 }
 \details{
 With remaining values at age \eqn{x+t}:
@@ -135,6 +156,17 @@ are divided by the survival probability; the prospective method is stable.
 
 The value at the maturity date is the reserve just before the survival
 benefit is paid (the sum insured for endowments, 0 for term insurance).
+
+With an interest rate curve all flows are discounted to inception with
+\eqn{P(0,s) = (1 + r(s))^{-s}}: the retrospective reserve accumulates with
+\eqn{1/P(0,t)} and each recursive step uses the forward discount factor
+\eqn{P(0,s+h)/P(0,s)}, so the three methods still agree.
+
+On several lives or an \code{mdt} the reserve is conditional on the
+status being intact at \code{t} (for an \code{mdt}, on no decrement
+having occurred). For a last-survivor contract this is the reserve given
+that at least one life is alive, averaged over the cases "both alive" and
+"one alive"; reserves by state belong to a multi-state model.
 }
 \examples{
 data(soa08Act)

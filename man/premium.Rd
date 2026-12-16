@@ -9,25 +9,32 @@ premium(
   product = c("endowment", "term", "pureEndowment", "wholeLife", "annuity"),
   x,
   n = NULL,
-  i = actuarialtable@interest,
+  i = NULL,
   benefit = 1,
   m = 0,
   k = 1,
   premiumTerm = NULL,
   premiumFrequency = 1,
   expenses = NULL,
-  payment = "advance"
+  payment = "advance",
+  status = "joint",
+  decrementBenefits = NULL
 )
 }
 \arguments{
-\item{actuarialtable}{A \code{lifetable} or \code{actuarialtable} object.}
+\item{actuarialtable}{A \code{lifetable} or \code{actuarialtable} object;
+a list of such tables for a contract on several lives (with one age per
+table in \code{x} and the \code{status}); or an \code{mdt} object for a
+contract exposed to several decrements (see
+\code{decrementBenefits}).}
 
 \item{product}{One of \code{"endowment"} (mista), \code{"term"}
 (temporanea caso morte), \code{"pureEndowment"} (capitale differito),
 \code{"wholeLife"} (vita intera) or \code{"annuity"} (rendita vitalizia,
 possibly deferred and temporary).}
 
-\item{x}{Age at inception.}
+\item{x}{Age at inception; for a list of tables, a vector with one age per
+life.}
 
 \item{n}{Contract term. Required for \code{"endowment"}, \code{"term"} and
 \code{"pureEndowment"}; for \code{"wholeLife"} it defaults to the whole
@@ -36,8 +43,10 @@ annuity after the deferment (lifelong if \code{NULL}).}
 
 \item{i}{Interest rate: a single number or a curve of spot rates built with
 \code{\link{rateCurve}} or \code{\link{smithWilson}}. With a curve,
-reserves are valued prospectively with the forward rates implied at
-time \code{t}.}
+every flow is discounted to inception with the spot rate of its date, so
+reserves at time \code{t} use the forward rates implied at \code{t}.
+If \code{NULL} (default), the interest rate of the table (of the first
+table of a list); required for an \code{mdt}.}
 
 \item{benefit}{Sum insured, or the annual amount for an annuity.}
 
@@ -57,15 +66,27 @@ single premium.}
 
 \item{payment}{Annuity payment timing for \code{"annuity"}:
 \code{"advance"} (default) or \code{"arrears"}.}
+
+\item{status}{For a list of tables: \code{"joint"} (default, the status
+fails at the first death) or \code{"last"} (last survivor, it fails at
+the last death). Ignored otherwise.}
+
+\item{decrementBenefits}{For an \code{mdt}: a numeric vector named with
+decrements of the table, giving the benefit paid on each decrement as a
+multiple of \code{benefit}. Decrements not listed pay nothing and simply
+end the contract (e.g. lapses without surrender value). If \code{NULL}
+(default), every decrement pays \code{benefit}.}
 }
 \value{
 A numeric vector of premiums.
 }
 \description{
 Computes the net (pure) or gross (expense-loaded) premium of a standard
-single-life product from the equivalence principle, composing
+life product from the equivalence principle, composing
 \code{\link{Axn}}, \code{\link{Exn}}, \code{\link{AExn}} and
-\code{\link{axn}}.
+\code{\link{axn}}. The insured status can be a single life, a group of
+lives (joint-life or last-survivor status) or a life subject to several
+decrements (multiple decrement table).
 }
 \details{
 Let \eqn{A} be the value at inception of the benefit per unit of
@@ -79,7 +100,21 @@ The returned value is the \emph{annual} premium: with
 premium (\code{premiumTerm = 0}) it is the single premium.
 
 The function is vectorised over \code{x}, \code{n}, \code{m} and
-\code{premiumTerm}.
+\code{premiumTerm} for a single life table.
+
+\strong{Several lives and multiple decrements.} With a list of tables or
+an \code{mdt} the premium is obtained from the same cash flows used by
+\code{\link{reserve}}, valued at inception (one contract at a time). The
+survival probabilities are those of the status: the product of the
+survival probabilities for \code{"joint"}, one minus the product of the
+death probabilities for \code{"last"}, the total survival of the
+\code{mdt}. The death benefit is paid when the status fails (at the first
+or last death) or, on an \code{mdt}, on each decrement according to
+\code{decrementBenefits}; survival benefits and annuities are paid while
+the status is intact. On an \code{mdt} ages must be integers tabulated in
+the table and fractional durations use linear interpolation of each
+decrement within the year (UDD). With a single table in a list the
+results are those of the single table.
 }
 \examples{
 data(soa08Act)
@@ -95,6 +130,16 @@ premium(soa08Act, "wholeLife", x = 40, benefit = 100000,
 # single premium of an annuity of 12000 a year deferred 25 years
 premium(soa08Act, "annuity", x = 40, m = 25, benefit = 12000,
         premiumTerm = 0)
+# joint-life and last-survivor whole life insurance on (60) and (65)
+premium(list(soa08Act, soa08Act), "wholeLife", x = c(60, 65),
+        benefit = 100000, status = "joint")
+premium(list(soa08Act, soa08Act), "wholeLife", x = c(60, 65),
+        benefit = 100000, status = "last")
+# double decrement table: 2000 on decrement 1, 1000 on decrement 2
+dd <- new("mdt", name = "double decrement", table = data.frame(
+  x = 41:43, lx = c(800, 776, 752), d1 = 8, d2 = 16))
+premium(dd, "term", x = 41, n = 3, i = 0.05, benefit = 2000,
+        decrementBenefits = c(d1 = 1, d2 = 0.5))
 }
 \references{
 Dickson, D.C.M., Hardy, M.R., Waters, H.R. (2013),

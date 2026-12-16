@@ -87,7 +87,7 @@ testpaymentarg <- function(x)
 #life computation type
 testlifecontarg <- function(x)
 {
-  x <- match.arg(x, c("Axn", "axn", "Exn", "IAxn", "DAxn", "AExn"))
+  x <- match.arg(x, c("Axn", "axn", "Exn", "IAxn", "DAxn", "AExn", "Iaxn"))
   x
 }
 testlifecontarg2 <- function(x)

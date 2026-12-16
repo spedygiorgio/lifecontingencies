@@ -142,12 +142,12 @@ qxt.fromQxprime <-function(qx.prime, other.qx.prime, t=1) {
 #' the result as a tidy matrix.
 #'
 #' @param object An \code{mdt} object.
-#' @param x Optional numeric vector of ages to include.  Defaults to all ages
-#'   tabulated in \code{object} except the last. Note that this includes the
-#'   synthetic ages that \code{new("mdt", ...)} adds below the lowest age
-#'   supplied (e.g. ages 0-49 for a table given from age 50), whose
-#'   decrements are all attributed to the first cause: pass \code{x}
-#'   explicitly to restrict the result to the ages actually supplied.
+#' @param x Optional numeric vector of ages to include.  Defaults to the
+#'   ages supplied when the table was built, without the synthetic ages that
+#'   \code{new("mdt", ...)} adds below the lowest age supplied (e.g. ages 0-49
+#'   for a table given from age 50) and without the terminal age of the
+#'   table. For \code{mdt} objects saved with versions before 1.6.4, which do
+#'   not record the supplied ages, all ages except the last are used.
 #' @param t Period (default 1).
 #'
 #' @return A numeric matrix with one row per age and one column per decrement.
@@ -176,9 +176,11 @@ independentRatesFromMdt <- function(object, x, t = 1) {
   if (!is(object, "mdt")) stop("Error! Need an mdt object")
   decrements <- getDecrements(object)
   allAges <- object@table$x
-  # by default, use all ages except the terminal one (which has 0 survivors remaining)
+  # by default, the ages supplied when the table was built (not the ages
+  # added to complete it), except the terminal age of the table, where no
+  # life is left
   if (missing(x)) {
-    x <- allAges[-length(allAges)]
+    x <- intersect(.mdtSuppliedAges(object), allAges[-length(allAges)])
   } else {
     bad <- x[!(x %in% allAges)]
     if (length(bad) > 0)
