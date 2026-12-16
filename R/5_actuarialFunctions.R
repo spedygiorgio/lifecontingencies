@@ -220,7 +220,7 @@ axn <- function(actuarialtable, x, n, i = actuarialtable@interest, m,
     m <- 0
   if (is.infinite(k) || isTRUE(woolhouse)) # continuous (UDD) or Woolhouse
   {
-    .lcCheckApprox(type, i)
+    .lcCheckApprox(type, i, isTRUE(woolhouse))
     return(.lcAnnuityApprox(actuarialtable, x = x,
                             n = if (missing(n)) NULL else n, i = i, m = m,
                             k = k, power = power, payment = payment,

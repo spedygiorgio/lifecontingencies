@@ -93,8 +93,8 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
     stop("Error! Only lifetable, actuarialtable classes are accepted")
   if (missing(x) || length(x) == 0L)
     stop("Error! Need age!")
-  if (length(i) != 1L)
-    stop("the interest rate i must be a single number")
+  if (!is.function(i) && length(i) != 1L)
+    stop("the interest rate i must be a single number or a rate curve")
   payment <- match.arg(payment, c("advance", "arrears"))
   if (missing(n))
     n <- pmax(ceiling((getOmega(actuarialtable) + 1 - x - m) * k) / k, 0)
@@ -102,7 +102,6 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
   x <- rep_len(x, ntot); n <- rep_len(n, ntot); m <- rep_len(m, ntot)
   if (any(x < 0, n < 0, m < 0))
     stop("Check x, n or m")
-  v <- 1 / (1 + i)
   vapply(seq_len(ntot), function(j) {
     if (n[j] <= 0) return(0)
     times <- .lcGrid(m[j], m[j] + n[j], k)
@@ -110,7 +109,7 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
     S <- pxt(actuarialtable, rep(x[j], length(times)), times)
     S[is.na(S)] <- 0
     # Y = cumulated PV of the payments received while alive
-    cumPV <- cumsum(v^times / k)
+    cumPV <- cumsum(.lcDisc(i, times) / k)
     # P(last payment received is the l-th) = S(tau_l) - S(tau_{l+1})
     probLast <- S - c(S[-1L], 0)
     sum(cumPV^2 * probLast)
@@ -159,18 +158,21 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
 #' @export
 lossVariance <- function(actuarialtable, product = c("endowment", "term",
                          "pureEndowment", "wholeLife", "annuity"), x,
-                         n = NULL, t = 0, i = actuarialtable@interest,
+                         n = NULL, t = 0, i = NULL,
                          benefit = 1,
                          m = 0, k = 1, premiumTerm = NULL,
                          premiumFrequency = 1, expenses = NULL,
                          basis = c("net", "gross", "zillmer"), premium = NULL,
-                         payment = "advance")
+                         payment = "advance", status = "joint",
+                         decrementBenefits = NULL)
 {
   basis <- match.arg(basis)
-  .lcNoCurve(i, "lossVariance()")
+  .lcCheckTimes(t)
+  if (is.null(i)) i <- .lcDefaultRate(actuarialtable)
   sch <- .lcReserveSchedule(actuarialtable, match.arg(product), x, n, t, i,
                             benefit, m, k, premiumTerm, premiumFrequency,
-                            expenses, basis, premium, payment)
+                            expenses, basis, premium, payment, status,
+                            decrementBenefits)
   rec <- .lcRecursive(sch, t, i)
   g <- rec$grid
   nG <- length(g)
@@ -178,17 +180,24 @@ lossVariance <- function(actuarialtable, product = c("endowment", "term",
   # prospective reserves at the grid points (stable in the tail)
   Vp <- .lcProspective(sch, g, i)
   j <- seq_len(nG - 1L)
-  p <- 1 - rec$q[j]
-  # one-step variance contributions, valued at the start of each step
-  h <- diff(g)
-  contrib <- (1 + i)^(-2 * h) * p * rec$q[j] *
-    (rec$DB[j] - Vp[j + 1L] - rec$E[j + 1L])^2
+  # one-step variance of the value at the end of the step: an exit by cause
+  # c pays Bc, an exit by a cause without benefit pays 0, survival leads to
+  # the reserve plus the payments in arrears R
+  R <- Vp[j + 1L] + rec$E[j + 1L]
+  Qc <- rec$Qc[j, , drop = FALSE]; Bc <- rec$Bc[j, , drop = FALSE]
+  q0 <- pmax(rec$q[j] - rowSums(Qc), 0)     # exits without benefit
+  dev <- Bc - R
+  m1 <- rowSums(Qc * dev) - q0 * R
+  m2 <- rowSums(Qc * dev^2) + q0 * R^2
+  D <- rec$D
+  contrib <- (D[j + 1L] / D[j])^2 * pmax(m2 - m1^2, 0)
   S <- rec$S
   vapply(.lcTimeKey(t), function(s) {
     js <- which(.lcTimeKey(g[j]) >= s)
     if (!length(js)) return(0)
-    S0 <- S[match(s, .lcTimeKey(g))]
+    k0 <- match(s, .lcTimeKey(g))
+    S0 <- S[k0]
     if (S0 <= 0) return(0)
-    sum((1 + i)^(-2 * (g[js] - s)) * S[js] / S0 * contrib[js])
+    sum((D[js] / D[k0])^2 * S[js] / S0 * contrib[js])
   }, numeric(1))
 }

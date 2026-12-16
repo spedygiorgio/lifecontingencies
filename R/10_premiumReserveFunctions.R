@@ -158,12 +158,190 @@ print.expenseLoading <- function(x, ...)
   }, numeric(1))
 }
 
+###
+###   Survival models. The cash-flow engine sees a contract through a
+###   "model": the survival function of the insured status since inception
+###   and one or more exit causes, each with the cumulative probability of
+###   leaving by that cause and the benefit paid (as a multiple of the sum
+###   insured). A single life table has one cause (death); a list of tables
+###   gives a joint-life or last-survivor status; an mdt has one cause per
+###   decrement.
+###
+
+.lcIsSingle <- function(object)
+  inherits(object, c("lifetable", "actuarialtable"))
+
+.lcIsTableList <- function(object)
+  is.list(object) && !is.object(object)
+
+# Interest rate used when i is not given: the rate of the (first) table.
+.lcDefaultRate <- function(object)
+{
+  tb <- if (.lcIsTableList(object) && length(object)) object[[1L]] else object
+  if (methods::is(tb, "actuarialtable")) return(tb@interest)
+  stop("the interest rate i is required: the table has no interest rate")
+}
+
+.lcSurvFun <- function(fun)
+  function(tt) {
+    out <- numeric(length(tt))
+    pos <- tt > 0
+    out[!pos] <- 1
+    if (any(pos)) out[pos] <- fun(tt[pos])
+    out[is.na(out)] <- 0
+    out
+  }
+
+.lcModel <- function(object, x, status = "joint", decrementBenefits = NULL)
+{
+  if (missing(x) || length(x) == 0L)
+    stop("Error! Need age!")
+  if (!is.numeric(x) || any(!is.finite(x)) || any(x < 0))
+    stop("ages x must be finite and non-negative")
+  if (.lcIsSingle(object)) {
+    if (length(x) != 1L) stop("x must be a single age")
+    if (!is.null(decrementBenefits))
+      stop("decrementBenefits applies to multiple decrement tables (mdt) only")
+    surv <- .lcSurvFun(function(tt) pxt(object, rep(x, length(tt)), tt))
+    return(list(kind = "single", x = x,
+                horizon = max(getOmega(object) + 1 - x, 0), surv = surv,
+                causes = list(list(name = "death", weight = 1,
+                                   cum = function(tt) 1 - surv(tt)))))
+  }
+  if (methods::is(object, "mdt")) {
+    if (length(x) != 1L) stop("x must be a single age")
+    if (x %% 1 != 0)
+      stop("an mdt needs an integer age x tabulated in the table")
+    decs <- getDecrements(object)
+    w <- stats::setNames(rep(1, length(decs)), decs)
+    if (!is.null(decrementBenefits)) {
+      nm <- names(decrementBenefits)
+      if (!is.numeric(decrementBenefits) || is.null(nm) ||
+          any(!nm %in% decs) || anyDuplicated(nm))
+        stop("decrementBenefits must be a numeric vector named with the ",
+             "decrements of the table: ", paste(decs, collapse = ", "))
+      if (any(!is.finite(decrementBenefits)))
+        stop("decrementBenefits must be finite")
+      w[] <- 0
+      w[nm] <- decrementBenefits
+    }
+    surv <- .lcSurvFun(function(tt) pxt(object, x, tt))
+    causes <- lapply(names(w)[w != 0], function(d) {
+      force(d)
+      list(name = d, weight = unname(w[d]),
+           cum = function(tt) 1 - .lcSurvFun(function(u)
+             pxt(object, x, u, decrement = d))(tt))
+    })
+    return(list(kind = "mdt", x = x,
+                horizon = max(getOmega(object) + 1 - x, 0), surv = surv,
+                causes = causes))
+  }
+  if (.lcIsTableList(object)) {
+    if (!length(object) || !all(vapply(object, .lcIsSingle, logical(1))))
+      stop("a list of tables must contain lifetable or actuarialtable objects")
+    if (!is.null(decrementBenefits))
+      stop("decrementBenefits applies to multiple decrement tables (mdt) only")
+    if (length(x) != length(object))
+      stop("x must give one age for each table of the list")
+    status <- teststatusarg(status)
+    hor <- vapply(seq_along(object), function(j)
+      max(getOmega(object[[j]]) + 1 - x[j], 0), numeric(1))
+    surv <- .lcSurvFun(function(tt) {
+      P <- vapply(seq_along(object), function(j)
+        pxt(object[[j]], rep(x[j], length(tt)), tt), numeric(length(tt)))
+      P <- matrix(P, nrow = length(tt))
+      P[is.na(P)] <- 0
+      if (status == "joint") apply(P, 1, prod) else 1 - apply(1 - P, 1, prod)
+    })
+    return(list(kind = status, x = x,
+                horizon = if (status == "joint") min(hor) else max(hor),
+                surv = surv,
+                causes = list(list(name = "death", weight = 1,
+                                   cum = function(tt) 1 - surv(tt)))))
+  }
+  stop("Error! Only lifetable, actuarialtable, mdt objects or lists of ",
+       "tables are accepted")
+}
+
+# Contract description for a model (one contract at a time).
+.lcContractModel <- function(model, product, n, m, premiumTerm)
+{
+  if (product %in% c("endowment", "term", "pureEndowment") && is.null(n))
+    stop("the contract term n is required for product '", product, "'")
+  if (length(n) > 1L || length(m) != 1L || length(premiumTerm) > 1L)
+    stop("n, m and premiumTerm must be single values")
+  if (is.null(n)) n <- max(model$horizon - m, 0)
+  if (is.null(premiumTerm)) premiumTerm <- if (product == "annuity") m else n
+  out <- list(x = model$x, n = n, m = m, premiumTerm = premiumTerm)
+  if (any(unlist(out[c("n", "m", "premiumTerm")]) < 0))
+    stop("Error! Negative parameters")
+  if (product != "annuity" && premiumTerm > n)
+    stop("the premium term cannot exceed the contract term")
+  out
+}
+
+# Argument checks shared by premium(), reserve() and lossVariance().
+.lcCheckBenefitArgs <- function(benefit, k, premiumFrequency, payment)
+{
+  if (!is.numeric(benefit) || !length(benefit) || any(!is.finite(benefit)))
+    stop("benefit must be a finite number")
+  if (length(k) != 1L || !is.numeric(k) || !is.finite(k) || k < 1)
+    stop("k must be a single finite number not lower than 1")
+  if (length(premiumFrequency) != 1L || !is.numeric(premiumFrequency) ||
+      !is.finite(premiumFrequency) || premiumFrequency < 1)
+    stop("premiumFrequency must be a single finite number not lower than 1")
+  if (length(payment) != 1L || !payment %in% c("advance", "arrears"))
+    stop("payment must be \"advance\" or \"arrears\"")
+  invisible(TRUE)
+}
+
+.lcCheckTimes <- function(t)
+{
+  if (!is.numeric(t) || !length(t) || any(!is.finite(t)))
+    stop("the valuation times t must be finite numbers")
+  invisible(TRUE)
+}
+
+# Value at inception of all the flows of a schedule.
+.lcPVall <- function(sch, i) .lcPV0(sch, -1, i, future = TRUE)
+
+# Premium from the cash-flow engine: the flows are linear in the premium.
+.lcPremiumModel <- function(object, product, x, n, i, benefit, m, k,
+                            premiumTerm, premiumFrequency, expenses, payment,
+                            status, decrementBenefits)
+{
+  model <- .lcModel(object, x, status, decrementBenefits)
+  ct <- .lcContractModel(model, product, n, m, premiumTerm)
+  ld <- list(alpha = expenses$alpha, beta = expenses$beta,
+             beta1 = .lcBeta1(expenses), gamma = expenses$gamma)
+  f <- function(P) .lcPVall(.lcSchedule(model, product, ct, i, benefit, P,
+                                        ld, 0, 1, k, premiumFrequency,
+                                        payment), i)
+  f0 <- f(0)
+  slope <- f(1) - f0
+  if (slope == 0)
+    stop("the premiums have zero value: check the premium term")
+  -f0 / slope
+}
+
+# Annuity-due of 1 per year over h years on a model (1 if h = 0).
+.lcAnnuityDueModel <- function(model, h, i, freq)
+{
+  if (h <= 0) return(1)
+  tt <- .lcGrid(0, h, freq)
+  sum(.lcDisc(i, tt) * model$surv(tt)) / freq
+}
+
 .lcCheckCommon <- function(actuarialtable, product, i, expenses)
 {
-  if (!inherits(actuarialtable, c("lifetable", "actuarialtable")))
-    stop("Error! Only lifetable, actuarialtable classes are accepted")
-  if (!is.function(i) && length(i) != 1L)
-    stop("the interest rate i must be a single number or a rate curve")
+  if (!.lcIsSingle(actuarialtable) && !.lcIsTableList(actuarialtable) &&
+      !methods::is(actuarialtable, "mdt"))
+    stop("Error! Only lifetable, actuarialtable, mdt objects or lists of ",
+         "tables are accepted")
+  if (!is.function(i) && (length(i) != 1L || !is.numeric(i) ||
+                          !is.finite(i) || i <= -1))
+    stop("the interest rate i must be a single number greater than -1 ",
+         "or a rate curve")
   if (is.null(expenses))
     expenses <- expenseLoading()
   if (!inherits(expenses, "expenseLoading"))
@@ -241,12 +419,21 @@ print.expenseLoading <- function(x, ...)
 #' @export
 premium <- function(actuarialtable, product = c("endowment", "term",
                     "pureEndowment", "wholeLife", "annuity"), x, n = NULL,
-                    i = actuarialtable@interest, benefit = 1, m = 0, k = 1,
+                    i = NULL, benefit = 1, m = 0, k = 1,
                     premiumTerm = NULL, premiumFrequency = 1, expenses = NULL,
-                    payment = "advance")
+                    payment = "advance", status = "joint",
+                    decrementBenefits = NULL)
 {
   product <- match.arg(product)
+  if (is.null(i)) i <- .lcDefaultRate(actuarialtable)
   expenses <- .lcCheckCommon(actuarialtable, product, i, expenses)
+  .lcCheckBenefitArgs(benefit, k, premiumFrequency, payment)
+  if (!.lcIsSingle(actuarialtable))
+    return(.lcPremiumModel(actuarialtable, product, x, n, i, benefit, m, k,
+                           premiumTerm, premiumFrequency, expenses, payment,
+                           status, decrementBenefits))
+  if (!is.null(decrementBenefits))
+    stop("decrementBenefits applies to multiple decrement tables (mdt) only")
   ct <- .lcContract(actuarialtable, product, x, n, m, premiumTerm)
   A <- .lcBenefitPV(actuarialtable, product, ct$x, ct$n, ct$m, i, k, payment)
   aP <- .lcAnnuityDue(actuarialtable, ct$x, ct$premiumTerm, i,
@@ -354,30 +541,38 @@ premium <- function(actuarialtable, product = c("endowment", "term",
 #' @export
 reserve <- function(actuarialtable, product = c("endowment", "term",
                     "pureEndowment", "wholeLife", "annuity"), x, n = NULL, t,
-                    i = actuarialtable@interest, benefit = 1, m = 0, k = 1,
+                    i = NULL, benefit = 1, m = 0, k = 1,
                     premiumTerm = NULL, premiumFrequency = 1, expenses = NULL,
                     basis = c("net", "gross", "zillmer", "fpt"),
                     method = c("prospective", "retrospective", "recursive"),
-                    premium = NULL, payment = "advance")
+                    premium = NULL, payment = "advance", status = "joint",
+                    decrementBenefits = NULL)
 {
   basis <- match.arg(basis)
   method <- match.arg(method)
   if (missing(t))
     stop("the valuation time t is required")
+  .lcCheckTimes(t)
   product <- match.arg(product)
-  if (method != "prospective")
-    .lcNoCurve(i, paste("the", method, "method"))
+  if (is.null(i)) i <- .lcDefaultRate(actuarialtable)
   if (basis == "fpt") {
     .lcCheckCommon(actuarialtable, product, i, expenses)
-    ct <- .lcContract(actuarialtable, product, x, n, m, premiumTerm)
+    .lcCheckBenefitArgs(benefit, k, premiumFrequency, payment)
+    ct <- if (.lcIsSingle(actuarialtable))
+      .lcContract(actuarialtable, product, x, n, m, premiumTerm)
+    else .lcContractModel(.lcModel(actuarialtable, x, status,
+                                   decrementBenefits),
+                          product, n, m, premiumTerm)
     if (any(t < 0 | t > ct$n + ct$m))
       stop("t must lie between 0 and the contract duration ", ct$n + ct$m)
     return(.lcFPT(actuarialtable, product, x, ct, t, i, benefit, k,
-                  premiumFrequency, method, premium, payment))
+                  premiumFrequency, method, premium, payment, status,
+                  decrementBenefits))
   }
   sch <- .lcReserveSchedule(actuarialtable, product, x, n, t, i,
                             benefit, m, k, premiumTerm, premiumFrequency,
-                            expenses, basis, premium, payment)
+                            expenses, basis, premium, payment, status,
+                            decrementBenefits)
   switch(method,
     prospective   = .lcProspective(sch, t, i),
     retrospective = .lcRetrospective(sch, t, i),
@@ -390,14 +585,22 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
 # cash-flow schedule.
 .lcReserveSchedule <- function(actuarialtable, product, x, n, t, i, benefit,
                                m, k, premiumTerm, premiumFrequency, expenses,
-                               basis, premium, payment)
+                               basis, premium, payment, status = "joint",
+                               decrementBenefits = NULL)
 {
   expenses <- .lcCheckCommon(actuarialtable, product, i, expenses)
-  if (length(x) != 1L || length(m) != 1L || length(n) > 1L ||
+  .lcCheckBenefitArgs(benefit, k, premiumFrequency, payment)
+  single <- .lcIsSingle(actuarialtable)
+  if ((single && length(x) != 1L) || length(m) != 1L || length(n) > 1L ||
       length(premiumTerm) > 1L)
     stop("reserve() values one contract at a time: x, n, m and premiumTerm ",
          "must be single values (t can be a vector)")
-  ct <- .lcContract(actuarialtable, product, x, n, m, premiumTerm)
+  if (!is.null(premium) && (length(premium) != 1L || !is.numeric(premium) ||
+                            !is.finite(premium)))
+    stop("premium must be a single finite number")
+  model <- .lcModel(actuarialtable, x, status, decrementBenefits)
+  ct <- if (single) .lcContract(actuarialtable, product, x, n, m, premiumTerm)
+        else .lcContractModel(model, product, n, m, premiumTerm)
   term <- ct$n + ct$m           # total duration of the contract
   if (any(t < 0 | t > term))
     stop("t must lie between 0 and the contract duration ", term)
@@ -413,19 +616,23 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
       premium(actuarialtable, product, x = x, n = ct$n, i = i,
               benefit = benefit, m = ct$m, k = k, premiumTerm = ct$premiumTerm,
               premiumFrequency = premiumFrequency, expenses = expenses,
-              payment = payment)
+              payment = payment, status = status,
+              decrementBenefits = decrementBenefits)
     else  # net premium; the Zillmer amount is handled in the reserve formula
       premium(actuarialtable, product, x = x, n = ct$n, i = i,
               benefit = benefit, m = ct$m, k = k, premiumTerm = ct$premiumTerm,
-              premiumFrequency = premiumFrequency, payment = payment)
+              premiumFrequency = premiumFrequency, payment = payment,
+              status = status, decrementBenefits = decrementBenefits)
   }
   zill <- if (basis == "zillmer") ld$alpha else 0
-  aP0 <- .lcAnnuityDue(actuarialtable, x, ct$premiumTerm, i, premiumFrequency,
-                       single = TRUE)
+  aP0 <- if (single)
+    .lcAnnuityDue(actuarialtable, x, ct$premiumTerm, i, premiumFrequency,
+                  single = TRUE)
+  else .lcAnnuityDueModel(model, ct$premiumTerm, i, premiumFrequency)
 
   # all cash flows of the contract, anchored at inception
-  .lcSchedule(actuarialtable, product, x, ct, i, benefit, premium, ld,
-                     zill, aP0, k, premiumFrequency, payment)
+  .lcSchedule(model, product, ct, i, benefit, premium, ld,
+              zill, aP0, k, premiumFrequency, payment)
 }
 
 ###
@@ -446,8 +653,8 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
 
 .lcTimeKey <- function(tt) round(tt, 10)
 
-.lcSchedule <- function(tb, product, x, ct, i, benefit, premium, ld, zill, aP0,
-                        k, freq, payment)
+.lcSchedule <- function(model, product, ct, i, benefit, premium, ld, zill,
+                        aP0, k, freq, payment)
 {
   n <- ct$n; m <- ct$m; pt <- ct$premiumTerm
   term <- n + m
@@ -465,7 +672,8 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
   endT <- numeric(0); endA <- numeric(0)
   acq <- ld$alpha   # acquisition (gross) or Zillmer amount (zillmer basis)
   if (acq > 0) { endT <- 0; endA <- benefit * acq }
-  death <- list(a = numeric(0), b = numeric(0), amt = numeric(0))
+  death <- list(a = numeric(0), b = numeric(0), amt = numeric(0),
+                cause = integer(0))
   if (product == "annuity") {
     if (n > 0) {
       aT <- .lcGrid(m, m + n, k)
@@ -481,21 +689,21 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
     }
     if (product %in% c("endowment", "term", "wholeLife") && n > 0) {
       a <- .lcGrid(0, n, k)
-      death <- list(a = a, b = pmin(a + 1 / k, n), amt = rep(benefit, length(a)))
+      b <- pmin(a + 1 / k, n)
+      # one block of exit flows per cause that pays a benefit
+      for (c in seq_along(model$causes)) {
+        death$a <- c(death$a, a); death$b <- c(death$b, b)
+        death$amt <- c(death$amt, rep(benefit * model$causes[[c]]$weight,
+                                      length(a)))
+        death$cause <- c(death$cause, rep(c, length(a)))
+      }
     }
   }
   all <- c(startT, endT, death$a, death$b)
-  surv <- function(tt) {
-    out <- numeric(length(tt))
-    pos <- tt > 0
-    out[!pos] <- 1
-    if (any(pos)) out[pos] <- pxt(tb, rep(x, sum(pos)), tt[pos])
-    out[is.na(out)] <- 0
-    out
-  }
   list(start = data.frame(t = startT, a = startA),
        end = data.frame(t = endT, a = endA),
-       death = as.data.frame(death), term = term, surv = surv,
+       death = as.data.frame(death), term = term, surv = model$surv,
+       cum = lapply(model$causes, `[[`, "cum"),
        times = sort(unique(.lcTimeKey(c(0, all[all <= term])))))
 }
 
@@ -534,8 +742,11 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
     lo <- if (future) pmax(d$a, t) else d$a
     hi <- if (future) d$b else pmin(d$b, t)
     ok <- .lcTimeKey(hi) > .lcTimeKey(lo)
-    if (any(ok))
-      out <- out + sum(d$amt[ok] * .lcDisc(i, d$b[ok]) * (S(lo[ok]) - S(hi[ok])))
+    for (c in unique(d$cause[ok])) {
+      w <- ok & d$cause == c
+      F <- sch$cum[[c]]
+      out <- out + sum(d$amt[w] * .lcDisc(i, d$b[w]) * (F(hi[w]) - F(lo[w])))
+    }
   }
   out
 }
@@ -551,7 +762,7 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
   vapply(t, function(s) {
     Ss <- sch$surv(s)
     if (Ss <= 0) stop("survival to time ", s, " has zero probability")
-    -.lcPV0(sch, s, i, future = FALSE) * (1 + i)^s / Ss
+    -.lcPV0(sch, s, i, future = FALSE) / (.lcDisc(i, s) * Ss)
   }, numeric(1))
 
 # Fackler's recursion over the grid of all payment dates (and the requested
@@ -567,26 +778,38 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
                                    numeric(1))
   C <- sumAt(sch$start, grid)   # start flows at each grid time
   E <- sumAt(sch$end, grid)     # end flows at each grid time
+  D <- .lcDisc(i, grid)         # discount factors to inception
   nG <- length(grid)
+  nC <- length(sch$cum)
+  Fg <- vapply(sch$cum, function(F) F(grid), numeric(nG))  # cumulative exits
+  Fg <- matrix(Fg, nrow = nG)
   V <- numeric(nG); DB <- numeric(nG); q <- numeric(nG)
+  Qc <- matrix(0, nG, max(nC, 1L)); Bc <- matrix(0, nG, max(nC, 1L))
   V[1] <- -E[1]
   d <- sch$death
   for (j in seq_len(nG - 1L)) {
-    s <- grid[j]; s1 <- grid[j + 1L]; h <- s1 - s
-    if (S[j + 1L] <= 0) { V[j + 1L] <- 0; q[j] <- 1; next }
+    s <- grid[j]; s1 <- grid[j + 1L]
+    if (S[j] <= 0 || S[j + 1L] <= 0) { V[j + 1L] <- 0; q[j] <- 1; next }
     p <- S[j + 1L] / S[j]; q[j] <- 1 - p
-    # death benefit for deaths in (s, s1], valued at s1
+    # benefits for exits in (s, s1] by each cause, valued at s1
     w <- which(key(d$a) <= key(s) & key(d$b) >= key(s1))
-    DB[j] <- if (length(w)) sum(d$amt[w] * (1 + i)^(-(d$b[w] - s1))) else 0
-    V[j + 1L] <- ((V[j] - C[j]) * (1 + i)^h - q[j] * DB[j]) / p - E[j + 1L]
+    for (c in unique(d$cause[w])) {
+      wc <- w[d$cause[w] == c]
+      Qc[j, c] <- (Fg[j + 1L, c] - Fg[j, c]) / S[j]
+      Bc[j, c] <- sum(d$amt[wc] * .lcDisc(i, d$b[wc])) / D[j + 1L]
+    }
+    EB <- sum(Qc[j, ] * Bc[j, ])
+    DB[j] <- if (q[j] > 0) EB / q[j] else 0
+    V[j + 1L] <- ((V[j] - C[j]) * D[j] / D[j + 1L] - EB) / p - E[j + 1L]
   }
   list(V = V[match(.lcTimeKey(t), grid)], grid = grid, Vgrid = V, C = C,
-       E = E, DB = DB, q = q, S = S)
+       E = E, DB = DB, q = q, S = S, D = D, Qc = Qc, Bc = Bc)
 }
 
 # Full preliminary term: renewal contract issued at x + 1 for n - 1 years.
 .lcFPT <- function(tb, product, x, ct, t, i, benefit, k, freq, method,
-                   premium, payment)
+                   premium, payment, status = "joint",
+                   decrementBenefits = NULL)
 {
   if (product == "annuity")
     stop("the full preliminary term basis applies to insurance products only")
@@ -602,6 +825,7 @@ reserve <- function(actuarialtable, product = c("endowment", "term",
             i = .lcShiftRate(i, 1),
             benefit = benefit, k = k, premiumTerm = ct$premiumTerm - 1,
             premiumFrequency = freq, basis = "net", method = method,
-            payment = payment)
+            payment = payment, status = status,
+            decrementBenefits = decrementBenefits)
   }, numeric(1))
 }
