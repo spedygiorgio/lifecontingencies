@@ -9,12 +9,12 @@ independentRatesFromMdt(object, x, t = 1)
 \arguments{
 \item{object}{An \code{mdt} object.}
 
-\item{x}{Optional numeric vector of ages to include.  Defaults to all ages
-tabulated in \code{object} except the last. Note that this includes the
-synthetic ages that \code{new("mdt", ...)} adds below the lowest age
-supplied (e.g. ages 0-49 for a table given from age 50), whose
-decrements are all attributed to the first cause: pass \code{x}
-explicitly to restrict the result to the ages actually supplied.}
+\item{x}{Optional numeric vector of ages to include.  Defaults to the
+ages supplied when the table was built, without the synthetic ages that
+\code{new("mdt", ...)} adds below the lowest age supplied (e.g. ages 0-49
+for a table given from age 50) and without the terminal age of the
+table. For \code{mdt} objects saved with versions before 1.6.4, which do
+not record the supplied ages, all ages except the last are used.}
 
 \item{t}{Period (default 1).}
 }

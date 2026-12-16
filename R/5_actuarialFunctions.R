@@ -1089,6 +1089,10 @@ Iaxn <- function(actuarialtable, x, n,i = actuarialtable@interest, m = 0, type =
     if (missing(n))
       n = getOmega(actuarialtable) - x - m #n=getOmega(actuarialtable)-x-m-1
     
+    if (type == "ST")   # one draw of the present value
+      return(rLifeContingencies(n = 1, lifecontingency = "Iaxn",
+                                object = actuarialtable, x = x, t = n,
+                                i = interest, m = m, k = 1))
     #i an interest rate is provided the provided interest rate overrides the
     #actuarialtable interest rate
     payments = seq(from = 1, to = n, by = 1)

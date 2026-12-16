@@ -1,5 +1,12 @@
 # lifecontingencies 1.6.4
 
+* `mdt` objects record the ages supplied by the user (attribute
+  `suppliedAges` of the table);
+  `independentRatesFromMdt()` now defaults to those ages instead of also
+  returning the synthetic ages added to complete the table. Objects saved
+  with earlier versions keep the old default.
+* `rLifeContingencies(lifecontingency = "Iaxn")` and `Iaxn(type = "ST")`
+  draw the present value of the increasing annuity-due (yearly payments).
 * `premium()`, `reserve()` and `lossVariance()` on several lives: pass a
   list of tables, one age per table in `x`, and `status = "joint"` or
   `"last"` (#91). Reserves are conditional on the status being intact.
