@@ -123,6 +123,10 @@ Exn <- function(actuarialtable, x, n, i = actuarialtable@interest, type = "EV", 
       stop("Error! Need age!")
     if (missing(n))
       stop("Error! Need the term n!")
+    .checkTable(actuarialtable, "Exn")
+    if (length(x)) .checkNum(x, "x", "Exn")
+    if (length(n)) .checkNum(n, "n", "Exn")
+    .checkRate(i, "Exn")
     type <- testtyperesarg(type)
     if (is.function(i)) { # interest rate curve: spot rate at maturity n
       if (type != "EV") stop("an interest rate curve needs type = \"EV\"")
@@ -221,6 +225,9 @@ axn <- function(actuarialtable, x, n, i = actuarialtable@interest, m,
   }
   if (missing(m))
     m <- 0
+  .checkNum(x, "x", "axn", finite = TRUE); .checkNum(m, "m", "axn", finite = TRUE)
+  if (!missing(n)) .checkNum(n, "n", "axn")
+  .checkNum(k, "k", "axn", min = 1); .checkRate(i, "axn")
   if (is.infinite(k) || isTRUE(woolhouse)) # continuous (UDD) or Woolhouse
   {
     .lcCheckApprox(type, i, isTRUE(woolhouse))
@@ -644,6 +651,9 @@ Axn <- function(actuarialtable, x, n, i = actuarialtable@interest, m,
   }
   if (missing(m))
     m <- 0
+  .checkNum(x, "x", "Axn", finite = TRUE); .checkNum(m, "m", "Axn", finite = TRUE)
+  if (!missing(n)) .checkNum(n, "n", "Axn")
+  .checkNum(k, "k", "Axn", min = 1); .checkRate(i, "Axn")
   if (is.infinite(k)) # continuous insurance, uniform distribution of deaths
   {
     .lcCheckApprox(type, i)
@@ -1112,8 +1122,14 @@ AExn <- function(actuarialtable, x, n,i = actuarialtable@interest, k = 1, type =
     if (missing(x))
       stop("Error! Need age!")
     type <- testtyperesarg(type)
-    if (any(k < 1))
+    .checkTable(actuarialtable, "AExn")
+    if (!is.numeric(k) || anyNA(k) || any(k < 1))
       stop("Error! Periods in a year shall be no less than 1")
+    if (any(x < 0, na.rm = TRUE) || (!missing(n) && any(n < 0, na.rm = TRUE)))
+      stop("Error! Negative parameters")
+    .checkNum(x, "x", "AExn")
+    if (!missing(n)) .checkNum(n, "n", "AExn")
+    .checkRate(i, "AExn")
     if (any(is.infinite(k)) && type != "EV")
       stop("continuous values are available for type = \"EV\" only")
     if (missing(n))

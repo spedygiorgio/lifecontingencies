@@ -119,4 +119,44 @@ $1000\,{}_{10}V_{40} = 104.60$:
          reserve(soa08Act, "wholeLife", x = 40, t = 10))
 ```
 
+# Several lives, multiple decrements and rate curves
+
+The same functions value contracts on several lives: pass a list of tables,
+one age per life, and the status (`"joint"`: the status fails at the first
+death; `"last"`: at the last death). Reserves are conditional on the status
+being intact.
+
+```{r joint}
+couple <- list(soa08Act, soa08Act)
+premium(couple, "wholeLife", x = c(60, 65), benefit = S, status = "joint")
+premium(couple, "wholeLife", x = c(60, 65), benefit = S, status = "last")
+reserve(couple, "endowment", x = c(50, 55), n = 15, t = c(5, 10),
+        benefit = S, status = "last")
+```
+
+On a multiple decrement table (`mdt`) `decrementBenefits` gives the benefit
+paid on each decrement as a multiple of `benefit`; decrements without a
+benefit, such as lapses without surrender value, end the contract. Finan's
+Example 69.2: 2000 on decrement 1, 1000 on decrement 2, premium 34,
+$v = 0.95$:
+
+```{r mdt}
+dd <- new("mdt", name = "double decrement", table = data.frame(
+  x = 41:43, lx = c(800, 776, 752), d1 = 8, d2 = 16))
+reserve(dd, "term", x = 41, n = 3, t = 1, i = 1 / 0.95 - 1, benefit = 2000,
+        decrementBenefits = c(d1 = 1, d2 = 0.5), premium = 34)
+```
+
+With an interest rate curve every flow is discounted to inception with its
+spot rate, so the three reserve methods still agree and `lossVariance()`
+uses the forward discount factors:
+
+```{r curve}
+curve <- rateCurve(c(1, 5, 10, 20), c(0.02, 0.025, 0.03, 0.032))
+sapply(c("prospective", "retrospective", "recursive"), function(m)
+  reserve(soa08Act, "endowment", x = 40, n = 20, t = 10, i = curve,
+          benefit = S, method = m))
+sqrt(lossVariance(soa08Act, "endowment", x = 40, n = 20, i = curve, benefit = S))
+```
+
 # References

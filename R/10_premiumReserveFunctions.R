@@ -177,6 +177,10 @@ print.expenseLoading <- function(x, ...)
 # Interest rate used when i is not given: the rate of the (first) table.
 .lcDefaultRate <- function(object)
 {
+  if (!.lcIsSingle(object) && !.lcIsTableList(object) &&
+      !methods::is(object, "mdt"))
+    stop("Error! Only lifetable, actuarialtable, mdt objects or lists of ",
+         "tables are accepted")
   tb <- if (.lcIsTableList(object) && length(object)) object[[1L]] else object
   if (methods::is(tb, "actuarialtable")) return(tb@interest)
   stop("the interest rate i is required: the table has no interest rate")
@@ -281,12 +285,16 @@ print.expenseLoading <- function(x, ...)
 }
 
 # Argument checks shared by premium(), reserve() and lossVariance().
-.lcCheckBenefitArgs <- function(benefit, k, premiumFrequency, payment)
+.lcCheckBenefitArgs <- function(benefit, k, premiumFrequency, payment,
+                                allowContinuous = FALSE)
 {
   if (!is.numeric(benefit) || !length(benefit) || any(!is.finite(benefit)))
     stop("benefit must be a finite number")
-  if (length(k) != 1L || !is.numeric(k) || !is.finite(k) || k < 1)
-    stop("k must be a single finite number not lower than 1")
+  if (length(k) != 1L || !is.numeric(k) || is.na(k) || k < 1 ||
+      (!allowContinuous && !is.finite(k)))
+    stop("k must be a single ", if (allowContinuous) "" else "finite ",
+         "number not lower than 1",
+         if (!allowContinuous) " (continuous benefits, k = Inf, are available in premium() for a single life table)")
   if (length(premiumFrequency) != 1L || !is.numeric(premiumFrequency) ||
       !is.finite(premiumFrequency) || premiumFrequency < 1)
     stop("premiumFrequency must be a single finite number not lower than 1")
@@ -468,7 +476,8 @@ premium <- function(actuarialtable, product = c("endowment", "term",
   product <- match.arg(product)
   if (is.null(i)) i <- .lcDefaultRate(actuarialtable)
   expenses <- .lcCheckCommon(actuarialtable, product, i, expenses)
-  .lcCheckBenefitArgs(benefit, k, premiumFrequency, payment)
+  .lcCheckBenefitArgs(benefit, k, premiumFrequency, payment,
+                      allowContinuous = .lcIsSingle(actuarialtable))
   if (!.lcIsSingle(actuarialtable))
     return(.lcPremiumModel(actuarialtable, product, x, n, i, benefit, m, k,
                            premiumTerm, premiumFrequency, expenses, payment,
