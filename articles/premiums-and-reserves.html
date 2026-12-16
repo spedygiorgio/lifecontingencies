@@ -64,7 +64,7 @@
                         <h4 data-toc-skip class="author">G.A.
 Spedicato</h4>
             
-            <h4 data-toc-skip class="date">14 December, 2026</h4>
+            <h4 data-toc-skip class="date">16 December, 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/spedygiorgio/lifecontingencies/blob/master/vignettes/premiums-and-reserves.Rmd" class="external-link"><code>vignettes/premiums-and-reserves.Rmd</code></a></small>
       <div class="d-none name"><code>premiums-and-reserves.Rmd</code></div>
@@ -184,6 +184,49 @@ and
 <code class="sourceCode R"><span><span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span><span class="op">)</span>,</span>
 <span>         <span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fl">40</span>, t <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1]  10.88807 104.59737</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="several-lives-multiple-decrements-and-rate-curves">Several lives, multiple decrements and rate curves<a class="anchor" aria-label="anchor" href="#several-lives-multiple-decrements-and-rate-curves"></a>
+</h2>
+<p>The same functions value contracts on several lives: pass a list of
+tables, one age per life, and the status (<code>"joint"</code>: the
+status fails at the first death; <code>"last"</code>: at the last
+death). Reserves are conditional on the status being intact.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">couple</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="va">soa08Act</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">couple</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">65</span><span class="op">)</span>, benefit <span class="op">=</span> <span class="va">S</span>, status <span class="op">=</span> <span class="st">"joint"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 6173.775</span></span>
+<span><span class="fu"><a href="../reference/premium.html">premium</a></span><span class="op">(</span><span class="va">couple</span>, <span class="st">"wholeLife"</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">65</span><span class="op">)</span>, benefit <span class="op">=</span> <span class="va">S</span>, status <span class="op">=</span> <span class="st">"last"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2281.072</span></span>
+<span><span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">couple</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">55</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">15</span>, t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span>,</span>
+<span>        benefit <span class="op">=</span> <span class="va">S</span>, status <span class="op">=</span> <span class="st">"last"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 24420.24 56711.95</span></span></code></pre></div>
+<p>On a multiple decrement table (<code>mdt</code>)
+<code>decrementBenefits</code> gives the benefit paid on each decrement
+as a multiple of <code>benefit</code>; decrements without a benefit,
+such as lapses without surrender value, end the contract. Finan’s
+Example 69.2: 2000 on decrement 1, 1000 on decrement 2, premium 34,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">v = 0.95</annotation></semantics></math>:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/methods/new.html" class="external-link">new</a></span><span class="op">(</span><span class="st">"mdt"</span>, name <span class="op">=</span> <span class="st">"double decrement"</span>, table <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  x <span class="op">=</span> <span class="fl">41</span><span class="op">:</span><span class="fl">43</span>, lx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">800</span>, <span class="fl">776</span>, <span class="fl">752</span><span class="op">)</span>, d1 <span class="op">=</span> <span class="fl">8</span>, d2 <span class="op">=</span> <span class="fl">16</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Added fictional decrement below last x and completed x and lx until zero.... </span></span>
+<span><span class="co">#&gt; Completed the table at top, all decrements on first cause</span></span>
+<span><span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">dd</span>, <span class="st">"term"</span>, x <span class="op">=</span> <span class="fl">41</span>, n <span class="op">=</span> <span class="fl">3</span>, t <span class="op">=</span> <span class="fl">1</span>, i <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">0.95</span> <span class="op">-</span> <span class="fl">1</span>, benefit <span class="op">=</span> <span class="fl">2000</span>,</span>
+<span>        decrementBenefits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>d1 <span class="op">=</span> <span class="fl">1</span>, d2 <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, premium <span class="op">=</span> <span class="fl">34</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 11.09072</span></span></code></pre></div>
+<p>With an interest rate curve every flow is discounted to inception
+with its spot rate, so the three reserve methods still agree and
+<code><a href="../reference/lossVariance.html">lossVariance()</a></code> uses the forward discount factors:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">curve</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rateCurve.html">rateCurve</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.02</span>, <span class="fl">0.025</span>, <span class="fl">0.03</span>, <span class="fl">0.032</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"prospective"</span>, <span class="st">"retrospective"</span>, <span class="st">"recursive"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/reserve.html">reserve</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, t <span class="op">=</span> <span class="fl">10</span>, i <span class="op">=</span> <span class="va">curve</span>,</span>
+<span>          benefit <span class="op">=</span> <span class="va">S</span>, method <span class="op">=</span> <span class="va">m</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   prospective retrospective     recursive </span></span>
+<span><span class="co">#&gt;      41188.42      41188.42      41188.42</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="../reference/lossVariance.html">lossVariance</a></span><span class="op">(</span><span class="va">soa08Act</span>, <span class="st">"endowment"</span>, x <span class="op">=</span> <span class="fl">40</span>, n <span class="op">=</span> <span class="fl">20</span>, i <span class="op">=</span> <span class="va">curve</span>, benefit <span class="op">=</span> <span class="va">S</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 14463.33</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

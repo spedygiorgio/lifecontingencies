@@ -66,12 +66,12 @@ multiple-decrement table.</p>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>Optional numeric vector of ages to include.  Defaults to all ages
-tabulated in <code>object</code> except the last. Note that this includes the
-synthetic ages that <code>new("mdt", ...)</code> adds below the lowest age
-supplied (e.g. ages 0-49 for a table given from age 50), whose
-decrements are all attributed to the first cause: pass <code>x</code>
-explicitly to restrict the result to the ages actually supplied.</p></dd>
+<dd><p>Optional numeric vector of ages to include.  Defaults to the
+ages supplied when the table was built, without the synthetic ages that
+<code>new("mdt", ...)</code> adds below the lowest age supplied (e.g. ages 0-49
+for a table given from age 50) and without the terminal age of the
+table. For <code>mdt</code> objects saved with versions before 1.6.4, which do
+not record the supplied ages, all ages except the last are used.</p></dd>
 
 
 <dt id="arg-t">t<a class="anchor" aria-label="anchor" href="#arg-t"></a></dt>

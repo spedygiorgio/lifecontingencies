@@ -47,7 +47,10 @@ a2xn(
 
 - i:
 
-  Interest rate.
+  Interest rate: a single number or a rate curve
+  ([`rateCurve`](https://spedygiorgio.github.io/lifecontingencies/reference/rateCurve.md)),
+  in which case each payment is discounted with the square of its
+  discount factor \\P(0,t)^2\\.
 
 - m:
 

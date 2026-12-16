@@ -44,8 +44,11 @@ rLifeContingenciesXyz(
 
 - lifecontingency:
 
-  A character string, either `"Exn"`, `"Axn"`, `"axn"`, `"IAxn"` or
-  `"DAxn"`
+  A character string, either `"Exn"`, `"Axn"`, `"axn"`, `"IAxn"`,
+  `"DAxn"`, `"AExn"` or `"Iaxn"` (increasing annuity-due paying \\j\\ at
+  time \\m + j - 1\\, as
+  [`Iaxn`](https://spedygiorgio.github.io/lifecontingencies/reference/Iaxn_1.md);
+  yearly payments only, `k = 1`)
 
 - object:
 

@@ -16,7 +16,7 @@ lossVariance(
   x,
   n = NULL,
   t = 0,
-  i = actuarialtable@interest,
+  i = NULL,
   benefit = 1,
   m = 0,
   k = 1,
@@ -25,7 +25,9 @@ lossVariance(
   expenses = NULL,
   basis = c("net", "gross", "zillmer"),
   premium = NULL,
-  payment = "advance"
+  payment = "advance",
+  status = "joint",
+  decrementBenefits = NULL
 )
 ```
 
@@ -33,7 +35,10 @@ lossVariance(
 
 - actuarialtable:
 
-  A `lifetable` or `actuarialtable` object.
+  A `lifetable` or `actuarialtable` object; a list of such tables for a
+  contract on several lives (with one age per table in `x` and the
+  `status`); or an `mdt` object for a contract exposed to several
+  decrements (see `decrementBenefits`).
 
 - product:
 
@@ -43,7 +48,8 @@ lossVariance(
 
 - x:
 
-  Age at inception.
+  Age at inception; for a list of tables, a vector with one age per
+  life.
 
 - n:
 
@@ -59,7 +65,7 @@ lossVariance(
 
 - i:
 
-  Interest rate (a single number; rate curves are not supported).
+  Interest rate: a single number or a rate curve.
 
 - benefit:
 
@@ -106,6 +112,20 @@ lossVariance(
   Annuity payment timing for `"annuity"`: `"advance"` (default) or
   `"arrears"`.
 
+- status:
+
+  For a list of tables: `"joint"` (default, the status fails at the
+  first death) or `"last"` (last survivor, it fails at the last death).
+  Ignored otherwise.
+
+- decrementBenefits:
+
+  For an `mdt`: a numeric vector named with decrements of the table,
+  giving the benefit paid on each decrement as a multiple of `benefit`.
+  Decrements not listed pay nothing and simply end the contract (e.g.
+  lapses without surrender value). If `NULL` (default), every decrement
+  pays `benefit`.
+
 ## Value
 
 A numeric vector of variances, one per value of `t`.
@@ -120,8 +140,13 @@ Over the grid of payment dates used by
 where \\b\\ is the death benefit valued at \\s+h\\, \\{}\_{s+h}V\\ the
 prospective reserve, \\E\_{s+h}\\ the payments in arrears and \\p =
 1-q\\ the survival probability over the step. It holds for any premium,
-not only the equivalence premium. With the default `basis = "net"` and
-`t = 0` it is the variance of the loss at issue of the net premium.
+not only the equivalence premium. With a rate curve the discount factors
+\\v^{h}\\ become the forward discount factors \\P(0,s+h)/P(0,s)\\. On an
+`mdt` the one-step term \\p\\q\\(b - V - E)^2\\ becomes the variance of
+the value at the end of the step over all the outcomes (each decrement
+with its benefit, survival with \\V + E\\); several lives use the
+survival of the status. With the default `basis = "net"` and `t = 0` it
+is the variance of the loss at issue of the net premium.
 
 ## References
 

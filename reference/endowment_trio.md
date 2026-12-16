@@ -104,7 +104,9 @@ AExn(
   Fractional periods per year (\\k \ge 1\\); must be scalar. Default 1.
   `k = Inf` gives the continuous insurance or annuity (uniform
   distribution of deaths for `Axn`/`AExn`, where \\\bar A^1 = (i/\delta)
-  A^1\\).
+  A^1\\; with a rate curve \\\int P(0,t)\\ f(t)\\ dt\\ by numerical
+  integration, the density of the time of death \\f\\ being constant
+  within each year of age).
 
 - payment:
 
@@ -165,7 +167,10 @@ a\_{x:\overline{n}\|} - \beta(\infty)\\({}\_mE_x - {}\_{m+n}E_x)\\ with
 {}\_{m+n}E_x) - \frac{k^2-1}{12k^2} \left({}\_mE_x(\delta+\mu\_{x+m}) -
 {}\_{m+n}E_x(\delta+\mu\_{x+m+n})\right),\$\$ where the force of
 mortality is estimated as \\\mu_y \approx -(\log p\_{y-1} + \log
-p_y)/2\\. Both need `type = "EV"` and a single interest rate.
+p_y)/2\\. Both need `type = "EV"`; Woolhouse needs a single interest
+rate. With a rate curve the continuous annuity is computed by numerical
+integration of \\\int P(0,t)\\ {}\_tp_x\\ dt\\ under UDD (Gauss-Legendre
+quadrature on each year of age).
 
 **Axn** — Life insurance (term / whole life) with fractional claim
 times, vectorized in `x`, `n` and `m` (recycled to a common length); `k`

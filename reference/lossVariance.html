@@ -63,7 +63,7 @@ prospective reserve.</p>
 <span>  <span class="va">x</span>,</span>
 <span>  n <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  i <span class="op">=</span> <span class="va">actuarialtable</span><span class="op">@</span><span class="va">interest</span>,</span>
+<span>  i <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  benefit <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  m <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -72,7 +72,9 @@ prospective reserve.</p>
 <span>  expenses <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  basis <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"net"</span>, <span class="st">"gross"</span>, <span class="st">"zillmer"</span><span class="op">)</span>,</span>
 <span>  premium <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  payment <span class="op">=</span> <span class="st">"advance"</span></span>
+<span>  payment <span class="op">=</span> <span class="st">"advance"</span>,</span>
+<span>  status <span class="op">=</span> <span class="st">"joint"</span>,</span>
+<span>  decrementBenefits <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -81,7 +83,11 @@ prospective reserve.</p>
 
 
 <dl><dt id="arg-actuarialtable">actuarialtable<a class="anchor" aria-label="anchor" href="#arg-actuarialtable"></a></dt>
-<dd><p>A <code>lifetable</code> or <code>actuarialtable</code> object.</p></dd>
+<dd><p>A <code>lifetable</code> or <code>actuarialtable</code> object;
+a list of such tables for a contract on several lives (with one age per
+table in <code>x</code> and the <code>status</code>); or an <code>mdt</code> object for a
+contract exposed to several decrements (see
+<code>decrementBenefits</code>).</p></dd>
 
 
 <dt id="arg-product">product<a class="anchor" aria-label="anchor" href="#arg-product"></a></dt>
@@ -92,7 +98,8 @@ possibly deferred and temporary).</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>Age at inception.</p></dd>
+<dd><p>Age at inception; for a list of tables, a vector with one age per
+life.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -108,7 +115,7 @@ annuity after the deferment (lifelong if <code>NULL</code>).</p></dd>
 
 
 <dt id="arg-i">i<a class="anchor" aria-label="anchor" href="#arg-i"></a></dt>
-<dd><p>Interest rate (a single number; rate curves are not supported).</p></dd>
+<dd><p>Interest rate: a single number or a rate curve.</p></dd>
 
 
 <dt id="arg-benefit">benefit<a class="anchor" aria-label="anchor" href="#arg-benefit"></a></dt>
@@ -153,6 +160,20 @@ is computed with <code><a href="premium.html">premium</a></code> on the chosen b
 <dd><p>Annuity payment timing for <code>"annuity"</code>:
 <code>"advance"</code> (default) or <code>"arrears"</code>.</p></dd>
 
+
+<dt id="arg-status">status<a class="anchor" aria-label="anchor" href="#arg-status"></a></dt>
+<dd><p>For a list of tables: <code>"joint"</code> (default, the status
+fails at the first death) or <code>"last"</code> (last survivor, it fails at
+the last death). Ignored otherwise.</p></dd>
+
+
+<dt id="arg-decrementbenefits">decrementBenefits<a class="anchor" aria-label="anchor" href="#arg-decrementbenefits"></a></dt>
+<dd><p>For an <code>mdt</code>: a numeric vector named with
+decrements of the table, giving the benefit paid on each decrement as a
+multiple of <code>benefit</code>. Decrements not listed pay nothing and simply
+end the contract (e.g. lapses without surrender value). If <code>NULL</code>
+(default), every decrement pays <code>benefit</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -167,7 +188,13 @@ is computed with <code><a href="premium.html">premium</a></code> on the chosen b
   where \(b\) is the death benefit valued at \(s+h\), \({}_{s+h}V\)
   the prospective reserve, \(E_{s+h}\) the payments in arrears and
   \(p = 1-q\) the survival probability over the step. It holds for any
-  premium, not only the equivalence premium. With the default
+  premium, not only the equivalence premium. With a rate curve the
+  discount factors \(v^{h}\) become the forward discount factors
+  \(P(0,s+h)/P(0,s)\). On an <code>mdt</code> the one-step term
+  \(p\,q\,(b - V - E)^2\) becomes the variance of the value at the end
+  of the step over all the outcomes (each decrement with its benefit,
+  survival with \(V + E\)); several lives use the survival of the
+  status. With the default
   <code>basis = "net"</code> and <code>t = 0</code> it is the variance of the loss at
   issue of the net premium.</p>
     </div>

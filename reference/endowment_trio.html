@@ -164,7 +164,9 @@ and <code>axn</code>).</p></dd>
 <dd><p>Fractional periods per year (\(k \ge 1\)); must be scalar.
 Default 1. <code>k = Inf</code> gives the continuous insurance or annuity
 (uniform distribution of deaths for <code>Axn</code>/<code>AExn</code>, where
-\(\bar A^1 = (i/\delta) A^1\)).</p></dd>
+\(\bar A^1 = (i/\delta) A^1\); with a rate curve
+\(\int P(0,t)\, f(t)\, dt\) by numerical integration, the density of
+the time of death \(f\) being constant within each year of age).</p></dd>
 
 
 <dt id="arg-payment">payment<a class="anchor" aria-label="anchor" href="#arg-payment"></a></dt>
@@ -217,7 +219,10 @@ $${}_{m|}\ddot a^{(k)}_{x:\overline{n}|} \approx {}_{m|}\ddot a_{x:\overline{n}|
 \left({}_mE_x(\delta+\mu_{x+m}) - {}_{m+n}E_x(\delta+\mu_{x+m+n})\right),$$
 where the force of mortality is estimated as
 \(\mu_y \approx -(\log p_{y-1} + \log p_y)/2\). Both need
-<code>type = "EV"</code> and a single interest rate.</p>
+<code>type = "EV"</code>; Woolhouse needs a single interest rate. With a rate
+curve the continuous annuity is computed by numerical integration of
+\(\int P(0,t)\, {}_tp_x\, dt\) under UDD (Gauss-Legendre quadrature on
+each year of age).</p>
 <p><strong>Axn</strong> — Life insurance (term / whole life) with fractional claim
 times, vectorized in <code>x</code>, <code>n</code> and <code>m</code> (recycled to a
 common length); <code>k</code> must be scalar.</p>

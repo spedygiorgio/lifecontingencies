@@ -4,6 +4,78 @@
 
 CRAN release: 2026-11-22
 
+- `mdt` objects record the ages supplied by the user (attribute
+  `suppliedAges` of the table);
+  [`independentRatesFromMdt()`](https://spedygiorgio.github.io/lifecontingencies/reference/independentRatesFromMdt.md)
+  now defaults to those ages instead of also returning the synthetic
+  ages added to complete the table. Objects saved with earlier versions
+  keep the old default.
+- `rLifeContingencies(lifecontingency = "Iaxn")` and `Iaxn(type = "ST")`
+  draw the present value of the increasing annuity-due (yearly
+  payments).
+- [`premium()`](https://spedygiorgio.github.io/lifecontingencies/reference/premium.md),
+  [`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)
+  and
+  [`lossVariance()`](https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.md)
+  on several lives: pass a list of tables, one age per table in `x`, and
+  `status = "joint"` or `"last"`
+  ([\#91](https://github.com/spedygiorgio/lifecontingencies/issues/91)).
+  Reserves are conditional on the status being intact.
+- [`premium()`](https://spedygiorgio.github.io/lifecontingencies/reference/premium.md),
+  [`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)
+  and
+  [`lossVariance()`](https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.md)
+  on multiple decrement tables (`mdt`): `decrementBenefits` gives the
+  benefit paid on each decrement as a multiple of `benefit`; decrements
+  without a benefit end the contract
+  ([\#92](https://github.com/spedygiorgio/lifecontingencies/issues/92)).
+  Finan (2014) Examples 69.1-69.3 are reproduced directly.
+- Interest rate curves are now accepted by the retrospective and
+  recursive reserves, by
+  [`lossVariance()`](https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.md),
+  by
+  [`A2xn()`](https://spedygiorgio.github.io/lifecontingencies/reference/secondMoments.md),
+  [`AE2xn()`](https://spedygiorgio.github.io/lifecontingencies/reference/secondMoments.md),
+  [`a2xn()`](https://spedygiorgio.github.io/lifecontingencies/reference/secondMoments.md)
+  and by continuous values (`k = Inf`, UDD, numerical integration on the
+  curve); Woolhouse still needs a single rate
+  ([\#90](https://github.com/spedygiorgio/lifecontingencies/issues/90)).
+- In
+  [`premium()`](https://spedygiorgio.github.io/lifecontingencies/reference/premium.md),
+  [`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)
+  and
+  [`lossVariance()`](https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.md)
+  the default `i = NULL` takes the rate of the table (same results as
+  before); with an `mdt` the rate must be given.
+- Uniform argument checks
+  ([\#95](https://github.com/spedygiorgio/lifecontingencies/issues/95))
+  in
+  [`pxt()`](https://spedygiorgio.github.io/lifecontingencies/reference/pxt.md),
+  [`qxt()`](https://spedygiorgio.github.io/lifecontingencies/reference/pxt.md),
+  [`dxt()`](https://spedygiorgio.github.io/lifecontingencies/reference/pxt.md),
+  [`exn()`](https://spedygiorgio.github.io/lifecontingencies/reference/exn.md),
+  [`Exn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md),
+  [`Axn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md),
+  [`AExn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md),
+  [`axn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md),
+  [`premium()`](https://spedygiorgio.github.io/lifecontingencies/reference/premium.md),
+  [`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)
+  and
+  [`lossVariance()`](https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.md):
+  messages name the function and the argument. Inputs that are now an
+  error, and used to give `NA`, `NaN` or an obscure error: missing or
+  non-numeric ages, terms and times; `k < 1` in
+  [`Axn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md)/[`axn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md);
+  interest rates that are missing, infinite or not greater than -1; a
+  vector age in
+  [`exn()`](https://spedygiorgio.github.io/lifecontingencies/reference/exn.md);
+  non-finite `benefit`, `k`, `premiumFrequency`, `t` or `premium`, or a
+  `payment` other than `"advance"`/`"arrears"` in
+  [`premium()`](https://spedygiorgio.github.io/lifecontingencies/reference/premium.md)/[`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)/[`lossVariance()`](https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.md).
+- New regression tests on SOA FAM-L sample questions for select tables,
+  extra mortality, continuous benefits with monthly premiums, Woolhouse,
+  loss variance and select policy values
+  ([\#94](https://github.com/spedygiorgio/lifecontingencies/issues/94)).
 - [`duration()`](https://spedygiorgio.github.io/lifecontingencies/reference/duration.md)
   with `k > 1` returned the duration in compounding periods (k times the
   duration in years) for both the Macaulay and the modified duration. It

@@ -100,7 +100,9 @@ required by <code>AE2xn</code>.</p></dd>
 
 
 <dt id="arg-i">i<a class="anchor" aria-label="anchor" href="#arg-i"></a></dt>
-<dd><p>Interest rate.</p></dd>
+<dd><p>Interest rate: a single number or a rate curve
+(<code><a href="rateCurve.html">rateCurve</a></code>), in which case each payment is discounted
+with the square of its discount factor \(P(0,t)^2\).</p></dd>
 
 
 <dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>

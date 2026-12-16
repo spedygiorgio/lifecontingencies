@@ -1,8 +1,11 @@
 # Reserve of a life insurance product
 
 Computes the policy value (mathematical reserve) at time `t` of a
-standard single-life product, on a net, gross (inventory) or Zillmer
-basis, with the prospective, retrospective or recursive method.
+standard life product, on a net, gross (inventory) or Zillmer basis,
+with the prospective, retrospective or recursive method. As in
+[`premium`](https://spedygiorgio.github.io/lifecontingencies/reference/premium.md),
+the insured status can be a single life, several lives or a multiple
+decrement table.
 
 ## Usage
 
@@ -13,7 +16,7 @@ reserve(
   x,
   n = NULL,
   t,
-  i = actuarialtable@interest,
+  i = NULL,
   benefit = 1,
   m = 0,
   k = 1,
@@ -23,7 +26,9 @@ reserve(
   basis = c("net", "gross", "zillmer", "fpt"),
   method = c("prospective", "retrospective", "recursive"),
   premium = NULL,
-  payment = "advance"
+  payment = "advance",
+  status = "joint",
+  decrementBenefits = NULL
 )
 ```
 
@@ -31,7 +36,10 @@ reserve(
 
 - actuarialtable:
 
-  A `lifetable` or `actuarialtable` object.
+  A `lifetable` or `actuarialtable` object; a list of such tables for a
+  contract on several lives (with one age per table in `x` and the
+  `status`); or an `mdt` object for a contract exposed to several
+  decrements (see `decrementBenefits`).
 
 - product:
 
@@ -41,7 +49,8 @@ reserve(
 
 - x:
 
-  Age at inception.
+  Age at inception; for a list of tables, a vector with one age per
+  life.
 
 - n:
 
@@ -61,8 +70,10 @@ reserve(
   [`rateCurve`](https://spedygiorgio.github.io/lifecontingencies/reference/rateCurve.md)
   or
   [`smithWilson`](https://spedygiorgio.github.io/lifecontingencies/reference/smithWilson.md).
-  With a curve, reserves are valued prospectively with the forward rates
-  implied at time `t`.
+  With a curve, every flow is discounted to inception with the spot rate
+  of its date, so reserves at time `t` use the forward rates implied at
+  `t`. If `NULL` (default), the interest rate of the table (of the first
+  table of a list); required for an `mdt`.
 
 - benefit:
 
@@ -116,6 +127,20 @@ reserve(
 
   Annuity payment timing for `"annuity"`: `"advance"` (default) or
   `"arrears"`.
+
+- status:
+
+  For a list of tables: `"joint"` (default, the status fails at the
+  first death) or `"last"` (last survivor, it fails at the last death).
+  Ignored otherwise.
+
+- decrementBenefits:
+
+  For an `mdt`: a numeric vector named with decrements of the table,
+  giving the benefit paid on each decrement as a multiple of `benefit`.
+  Decrements not listed pay nothing and simply end the contract (e.g.
+  lapses without surrender value). If `NULL` (default), every decrement
+  pays `benefit`.
 
 ## Value
 
@@ -176,6 +201,17 @@ is stable.
 
 The value at the maturity date is the reserve just before the survival
 benefit is paid (the sum insured for endowments, 0 for term insurance).
+
+With an interest rate curve all flows are discounted to inception with
+\\P(0,s) = (1 + r(s))^{-s}\\: the retrospective reserve accumulates with
+\\1/P(0,t)\\ and each recursive step uses the forward discount factor
+\\P(0,s+h)/P(0,s)\\, so the three methods still agree.
+
+On several lives or an `mdt` the reserve is conditional on the status
+being intact at `t` (for an `mdt`, on no decrement having occurred). For
+a last-survivor contract this is the reserve given that at least one
+life is alive, averaged over the cases "both alive" and "one alive";
+reserves by state belong to a multi-state model.
 
 ## References
 
