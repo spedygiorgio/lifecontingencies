@@ -180,7 +180,10 @@ Exn <- function(actuarialtable, x, n, i = actuarialtable@interest, type = "EV", 
 #' \left({}_mE_x(\delta+\mu_{x+m}) - {}_{m+n}E_x(\delta+\mu_{x+m+n})\right),}
 #' where the force of mortality is estimated as
 #' \eqn{\mu_y \approx -(\log p_{y-1} + \log p_y)/2}. Both need
-#' \code{type = "EV"} and a single interest rate.
+#' \code{type = "EV"}; Woolhouse needs a single interest rate. With a rate
+#' curve the continuous annuity is computed by numerical integration of
+#' \eqn{\int P(0,t)\, {}_tp_x\, dt} under UDD (Gauss-Legendre quadrature on
+#' each year of age).
 #'
 #' @examples
 #' ## axn specific legacy examples
@@ -608,7 +611,9 @@ axyzn <- function(tablesList, x, n,i, m,k = 1, status = "joint", type = "EV",pow
 #' @param k Fractional periods per year (\eqn{k \ge 1}); must be scalar.
 #'   Default 1. \code{k = Inf} gives the continuous insurance or annuity
 #'   (uniform distribution of deaths for \code{Axn}/\code{AExn}, where
-#'   \eqn{\bar A^1 = (i/\delta) A^1}).
+#'   \eqn{\bar A^1 = (i/\delta) A^1}; with a rate curve
+#'   \eqn{\int P(0,t)\, f(t)\, dt} by numerical integration, the density of
+#'   the time of death \eqn{f} being constant within each year of age).
 #' @param ... Extra arguments forwarded to \code{\link{pxt}} /
 #'   \code{\link{qxt}} (e.g. a different fractional-age assumption).
 #'

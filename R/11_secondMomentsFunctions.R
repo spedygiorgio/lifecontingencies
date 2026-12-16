@@ -23,7 +23,9 @@
 #' @param n Coverage term (payment period after the deferment for
 #'   \code{a2xn}). If missing, the insurance (or annuity) is lifelong;
 #'   required by \code{AE2xn}.
-#' @param i Interest rate.
+#' @param i Interest rate: a single number or a rate curve
+#'   (\code{\link{rateCurve}}), in which case each payment is discounted
+#'   with the square of its discount factor \eqn{P(0,t)^2}.
 #' @param m Deferment period (\code{A2xn} and \code{a2xn}).
 #' @param k Number of fractions of the year: insurances pay at the end of the
 #'   \eqn{1/k}-th of year of death, annuities pay \eqn{1/k} each
@@ -124,7 +126,7 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
 #' prospective reserve.
 #'
 #' @inheritParams reserve
-#' @param i Interest rate (a single number; rate curves are not supported).
+#' @param i Interest rate: a single number or a rate curve.
 #' @param basis \code{"net"}, \code{"gross"} or \code{"zillmer"}, as in
 #'   \code{\link{reserve}}.
 #'
@@ -135,7 +137,13 @@ a2xn <- function(actuarialtable, x, n, i = actuarialtable@interest, m = 0,
 #'   where \eqn{b} is the death benefit valued at \eqn{s+h}, \eqn{{}_{s+h}V}
 #'   the prospective reserve, \eqn{E_{s+h}} the payments in arrears and
 #'   \eqn{p = 1-q} the survival probability over the step. It holds for any
-#'   premium, not only the equivalence premium. With the default
+#'   premium, not only the equivalence premium. With a rate curve the
+#'   discount factors \eqn{v^{h}} become the forward discount factors
+#'   \eqn{P(0,s+h)/P(0,s)}. On an \code{mdt} the one-step term
+#'   \eqn{p\,q\,(b - V - E)^2} becomes the variance of the value at the end
+#'   of the step over all the outcomes (each decrement with its benefit,
+#'   survival with \eqn{V + E}); several lives use the survival of the
+#'   status. With the default
 #'   \code{basis = "net"} and \code{t = 0} it is the variance of the loss at
 #'   issue of the net premium.
 #'

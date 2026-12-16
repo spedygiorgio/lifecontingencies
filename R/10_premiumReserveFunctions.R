@@ -352,24 +352,33 @@ print.expenseLoading <- function(x, ...)
 #' Premium of a life insurance product
 #'
 #' Computes the net (pure) or gross (expense-loaded) premium of a standard
-#' single-life product from the equivalence principle, composing
+#' life product from the equivalence principle, composing
 #' \code{\link{Axn}}, \code{\link{Exn}}, \code{\link{AExn}} and
-#' \code{\link{axn}}.
+#' \code{\link{axn}}. The insured status can be a single life, a group of
+#' lives (joint-life or last-survivor status) or a life subject to several
+#' decrements (multiple decrement table).
 #'
-#' @param actuarialtable A \code{lifetable} or \code{actuarialtable} object.
+#' @param actuarialtable A \code{lifetable} or \code{actuarialtable} object;
+#'   a list of such tables for a contract on several lives (with one age per
+#'   table in \code{x} and the \code{status}); or an \code{mdt} object for a
+#'   contract exposed to several decrements (see
+#'   \code{decrementBenefits}).
 #' @param product One of \code{"endowment"} (mista), \code{"term"}
 #'   (temporanea caso morte), \code{"pureEndowment"} (capitale differito),
 #'   \code{"wholeLife"} (vita intera) or \code{"annuity"} (rendita vitalizia,
 #'   possibly deferred and temporary).
-#' @param x Age at inception.
+#' @param x Age at inception; for a list of tables, a vector with one age per
+#'   life.
 #' @param n Contract term. Required for \code{"endowment"}, \code{"term"} and
 #'   \code{"pureEndowment"}; for \code{"wholeLife"} it defaults to the whole
 #'   remaining lifetime; for \code{"annuity"} it is the payment period of the
 #'   annuity after the deferment (lifelong if \code{NULL}).
 #' @param i Interest rate: a single number or a curve of spot rates built with
 #'   \code{\link{rateCurve}} or \code{\link{smithWilson}}. With a curve,
-#'   reserves are valued prospectively with the forward rates implied at
-#'   time \code{t}.
+#'   every flow is discounted to inception with the spot rate of its date, so
+#'   reserves at time \code{t} use the forward rates implied at \code{t}.
+#'   If \code{NULL} (default), the interest rate of the table (of the first
+#'   table of a list); required for an \code{mdt}.
 #' @param benefit Sum insured, or the annual amount for an annuity.
 #' @param m Deferment period, used by \code{"annuity"} only.
 #' @param k Number of benefit payments (or fractions of the year at which
@@ -382,6 +391,14 @@ print.expenseLoading <- function(x, ...)
 #'   \code{\link{expenseLoading}} for the gross premium.
 #' @param payment Annuity payment timing for \code{"annuity"}:
 #'   \code{"advance"} (default) or \code{"arrears"}.
+#' @param status For a list of tables: \code{"joint"} (default, the status
+#'   fails at the first death) or \code{"last"} (last survivor, it fails at
+#'   the last death). Ignored otherwise.
+#' @param decrementBenefits For an \code{mdt}: a numeric vector named with
+#'   decrements of the table, giving the benefit paid on each decrement as a
+#'   multiple of \code{benefit}. Decrements not listed pay nothing and simply
+#'   end the contract (e.g. lapses without surrender value). If \code{NULL}
+#'   (default), every decrement pays \code{benefit}.
 #'
 #' @details
 #' Let \eqn{A} be the value at inception of the benefit per unit of
@@ -395,7 +412,21 @@ print.expenseLoading <- function(x, ...)
 #' premium (\code{premiumTerm = 0}) it is the single premium.
 #'
 #' The function is vectorised over \code{x}, \code{n}, \code{m} and
-#' \code{premiumTerm}.
+#' \code{premiumTerm} for a single life table.
+#'
+#' \strong{Several lives and multiple decrements.} With a list of tables or
+#' an \code{mdt} the premium is obtained from the same cash flows used by
+#' \code{\link{reserve}}, valued at inception (one contract at a time). The
+#' survival probabilities are those of the status: the product of the
+#' survival probabilities for \code{"joint"}, one minus the product of the
+#' death probabilities for \code{"last"}, the total survival of the
+#' \code{mdt}. The death benefit is paid when the status fails (at the first
+#' or last death) or, on an \code{mdt}, on each decrement according to
+#' \code{decrementBenefits}; survival benefits and annuities are paid while
+#' the status is intact. On an \code{mdt} ages must be integers tabulated in
+#' the table and fractional durations use linear interpolation of each
+#' decrement within the year (UDD). With a single table in a list the
+#' results are those of the single table.
 #'
 #' @return A numeric vector of premiums.
 #' @seealso \code{\link{reserve}}, \code{\link{expenseLoading}}
@@ -416,6 +447,16 @@ print.expenseLoading <- function(x, ...)
 #' # single premium of an annuity of 12000 a year deferred 25 years
 #' premium(soa08Act, "annuity", x = 40, m = 25, benefit = 12000,
 #'         premiumTerm = 0)
+#' # joint-life and last-survivor whole life insurance on (60) and (65)
+#' premium(list(soa08Act, soa08Act), "wholeLife", x = c(60, 65),
+#'         benefit = 100000, status = "joint")
+#' premium(list(soa08Act, soa08Act), "wholeLife", x = c(60, 65),
+#'         benefit = 100000, status = "last")
+#' # double decrement table: 2000 on decrement 1, 1000 on decrement 2
+#' dd <- new("mdt", name = "double decrement", table = data.frame(
+#'   x = 41:43, lx = c(800, 776, 752), d1 = 8, d2 = 16))
+#' premium(dd, "term", x = 41, n = 3, i = 0.05, benefit = 2000,
+#'         decrementBenefits = c(d1 = 1, d2 = 0.5))
 #' @export
 premium <- function(actuarialtable, product = c("endowment", "term",
                     "pureEndowment", "wholeLife", "annuity"), x, n = NULL,
@@ -455,8 +496,10 @@ premium <- function(actuarialtable, product = c("endowment", "term",
 #' Reserve of a life insurance product
 #'
 #' Computes the policy value (mathematical reserve) at time \code{t} of a
-#' standard single-life product, on a net, gross (inventory) or Zillmer basis,
-#' with the prospective, retrospective or recursive method.
+#' standard life product, on a net, gross (inventory) or Zillmer basis,
+#' with the prospective, retrospective or recursive method. As in
+#' \code{\link{premium}}, the insured status can be a single life, several
+#' lives or a multiple decrement table.
 #'
 #' @inheritParams premium
 #' @param t Time since inception (in years) at which the reserve is computed,
@@ -521,6 +564,17 @@ premium <- function(actuarialtable, product = c("endowment", "term",
 #'
 #' The value at the maturity date is the reserve just before the survival
 #' benefit is paid (the sum insured for endowments, 0 for term insurance).
+#'
+#' With an interest rate curve all flows are discounted to inception with
+#' \eqn{P(0,s) = (1 + r(s))^{-s}}: the retrospective reserve accumulates with
+#' \eqn{1/P(0,t)} and each recursive step uses the forward discount factor
+#' \eqn{P(0,s+h)/P(0,s)}, so the three methods still agree.
+#'
+#' On several lives or an \code{mdt} the reserve is conditional on the
+#' status being intact at \code{t} (for an \code{mdt}, on no decrement
+#' having occurred). For a last-survivor contract this is the reserve given
+#' that at least one life is alive, averaged over the cases "both alive" and
+#' "one alive"; reserves by state belong to a multi-state model.
 #'
 #' @return A numeric vector of reserves, one per value of \code{t}.
 #' @seealso \code{\link{premium}}, \code{\link{expenseLoading}}
