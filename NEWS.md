@@ -1,5 +1,8 @@
 # lifecontingencies 1.6.4
 
+* `test-published-nchs-us2019.R` now also covers the female table
+  (Table 3 of NVSR vol. 70 no. 19), with the same checks used for the
+  total and male tables.
 * `mdt` objects record the ages supplied by the user (attribute
   `suppliedAges` of the table);
   `independentRatesFromMdt()` now defaults to those ages instead of also
