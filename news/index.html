@@ -44,6 +44,8 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.6.4" id="lifecontingencies-164">lifecontingencies 1.6.4<a class="anchor" aria-label="anchor" href="#lifecontingencies-164"></a></h2><p class="text-muted">CRAN release: 2026-11-22</p>
 <ul><li>
+<code>test-published-nchs-us2019.R</code> now also covers the female table (Table 3 of NVSR vol. 70 no. 19), with the same checks used for the total and male tables.</li>
+<li>
 <code>mdt</code> objects record the ages supplied by the user (attribute <code>suppliedAges</code> of the table); <code><a href="../reference/independentRatesFromMdt.html">independentRatesFromMdt()</a></code> now defaults to those ages instead of also returning the synthetic ages added to complete the table. Objects saved with earlier versions keep the old default.</li>
 <li>
 <code>rLifeContingencies(lifecontingency = "Iaxn")</code> and <code>Iaxn(type = "ST")</code> draw the present value of the increasing annuity-due (yearly payments).</li>
