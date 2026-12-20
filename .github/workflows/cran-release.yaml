@@ -95,7 +95,7 @@ jobs:
 
       - name: Decide the version
         id: version
-        run: python3 .github/scripts/cran_version.py "${{ inputs.bump }}" .
+        run: python3 .github/scripts/cran_version.py "${{ inputs.bump || 'auto' }}" .
 
       - name: Keep DESCRIPTION and NEWS.md for the bump PR
         uses: actions/upload-artifact@v4
