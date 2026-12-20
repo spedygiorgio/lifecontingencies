@@ -1,4 +1,4 @@
-# lifecontingencies 1.6.4
+# lifecontingencies 1.7.0
 
 * `test-published-nchs-us2019.R` now also covers the female table
   (Table 3 of NVSR vol. 70 no. 19), with the same checks used for the
@@ -105,6 +105,9 @@
   element-by-element result. `Axn()` and `axn()` no longer warn when a scalar
   argument (e.g. the default `m = 0`) is silently recycled; a warning is still
   raised for incompatible non-scalar lengths.
+
+# lifecontingencies 1.6.4
+
 * The `mdt` (multiple decrement table) validity method now rejects tables
   that would imply a negative survival probability (GH #34). Negative
   decrement counts, and survivor (`lx`) values driven below zero by
