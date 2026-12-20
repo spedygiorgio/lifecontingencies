@@ -137,10 +137,12 @@ jobs:
           r-version: release
           use-public-rspm: true
 
-      - name: Install PDF tools
+      # tidy and V8: the HTML manual checks of --as-cran (otherwise skipped
+      # with a NOTE)
+      - name: Install PDF and HTML tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y qpdf ghostscript
+          sudo apt-get install -y qpdf ghostscript tidy
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
@@ -148,6 +150,7 @@ jobs:
             any::knitr
             any::rmarkdown
             any::tinytex
+            any::V8
           needs: check
           cache: true
 
@@ -280,10 +283,12 @@ jobs:
           http-user-agent: release
           use-public-rspm: true
 
-      - name: Install PDF tools
+      # tidy and V8: the HTML manual checks of --as-cran (otherwise skipped
+      # with a NOTE)
+      - name: Install PDF and HTML tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y qpdf ghostscript
+          sudo apt-get install -y qpdf ghostscript tidy
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
@@ -291,6 +296,7 @@ jobs:
             any::knitr
             any::rmarkdown
             any::tinytex
+            any::V8
           needs: check
           cache: true
 
