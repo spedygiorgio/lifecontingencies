@@ -17,6 +17,8 @@ on:
       - '.github/workflows/R-CMD-check.yaml'
       - '.github/workflows/test-coverage.yaml'
       - '.github/workflows/release.yaml'
+      - '.github/workflows/cran-release.yaml'
+      - '.github/scripts/cran_*'
       - '.github/workflows/benchmark-rcpp.yml'
   pull_request:
     branches: [main, master]
@@ -29,6 +31,8 @@ on:
       - '.github/workflows/R-CMD-check.yaml'
       - '.github/workflows/test-coverage.yaml'
       - '.github/workflows/release.yaml'
+      - '.github/workflows/cran-release.yaml'
+      - '.github/scripts/cran_*'
       - '.github/workflows/benchmark-rcpp.yml'
   release:
     types: [published]

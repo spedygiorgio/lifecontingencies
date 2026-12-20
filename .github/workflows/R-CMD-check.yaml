@@ -31,6 +31,8 @@ on:
       - '.github/workflows/pkgdown.yaml'
       - '.github/workflows/test-coverage.yaml'
       - '.github/workflows/release.yaml'
+      - '.github/workflows/cran-release.yaml'
+      - '.github/scripts/cran_*'
       - '.github/workflows/benchmark-rcpp.yml'
       - '.github/workflows/sanitizers.yaml'
   pull_request:
@@ -46,6 +48,8 @@ on:
       - '.github/workflows/pkgdown.yaml'
       - '.github/workflows/test-coverage.yaml'
       - '.github/workflows/release.yaml'
+      - '.github/workflows/cran-release.yaml'
+      - '.github/scripts/cran_*'
       - '.github/workflows/benchmark-rcpp.yml'
       - '.github/workflows/sanitizers.yaml'
   workflow_dispatch:
