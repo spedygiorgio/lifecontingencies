@@ -16,7 +16,7 @@ In every case the result must be newer than CRAN's version.
 Usage: cran_version.py <bump> [<pkg dir>]
 The CRAN version is read from the CRAN_VERSION environment variable when set
 ("" = not on CRAN), otherwise from PACKAGES on cloud.r-project.org.
-Writes desc_version, cran_version, version and bumped to $GITHUB_OUTPUT.
+Writes package, desc_version, cran_version, version and bumped to $GITHUB_OUTPUT.
 """
 
 import os
@@ -24,7 +24,6 @@ import re
 import sys
 import urllib.request
 
-PKG = "lifecontingencies"
 CRAN_PACKAGES = "https://cloud.r-project.org/src/contrib/PACKAGES"
 
 
@@ -52,7 +51,7 @@ def bump(t, what):
     return (t[0], t[1], t[2] + 1)
 
 
-def cran_version():
+def cran_version(PKG):
     if "CRAN_VERSION" in os.environ:
         v = os.environ["CRAN_VERSION"].strip()
         return parse(v) if v else None
@@ -80,18 +79,18 @@ def decide(desc, cran, mode):
     return target
 
 
-def update_news(path, old, new, cran):
+def update_news(path, old, new, cran, pkg):
     """Make the top heading of NEWS.md name the new version."""
     with open(path, encoding="utf-8") as fh:
         lines = fh.read().split("\n")
-    note = _news_lines(lines, new, cran)
+    note = _news_lines(lines, new, cran, pkg)
     if note:
         with open(path, "w", encoding="utf-8") as fh:
             fh.write("\n".join(lines))
     return note
 
 
-def _news_lines(lines, new, cran):
+def _news_lines(lines, new, cran, PKG):
     """Edit the lines of NEWS.md in place; return a note or None."""
     idx = next((i for i, l in enumerate(lines)
                 if re.match(rf"#\s+{PKG}\b", l)), None)
@@ -124,7 +123,8 @@ def main():
         desc_text = fh.read()
     desc_str = re.search(r"^Version:\s*(\S+)", desc_text, re.M).group(1)
     desc = parse(desc_str)
-    cran = cran_version()
+    pkg = re.search(r"^Package:\s*(\S+)", desc_text, re.M).group(1)
+    cran = cran_version(pkg)
     target = fmt(decide(desc, cran, mode))
     bumped = target != desc_str
 
@@ -137,7 +137,7 @@ def main():
         notes.append(f"DESCRIPTION: version {desc_str} -> {target}.")
     news_path = os.path.join(pkg_dir, "NEWS.md")
     if os.path.exists(news_path):
-        note = update_news(news_path, desc_str, target, cran)
+        note = update_news(news_path, desc_str, target, cran, pkg)
         if note:
             notes.append(note)
             bumped = True  # NEWS.md changed too: it goes in the bump PR
@@ -150,7 +150,7 @@ def main():
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a") as fh:
-            fh.write(f"desc_version={desc_str}\ncran_version={cran_str}\n"
+            fh.write(f"package={pkg}\ndesc_version={desc_str}\ncran_version={cran_str}\n"
                      f"version={target}\nbumped={'true' if bumped else 'false'}\n")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:

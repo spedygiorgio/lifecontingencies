@@ -37,11 +37,11 @@ if (size > 10 * 1024^2) {
 
 exdir <- tempfile("tarball")
 utils::untar(tarball, exdir = exdir)
-docdir <- file.path(exdir, "lifecontingencies", "inst", "doc")
+pkg <- sub("_.*$", "", basename(tarball))
+docdir <- file.path(exdir, pkg, "inst", "doc")
 pdfs <- list.files(docdir, pattern = "\\.pdf$", full.names = TRUE)
 if (!length(pdfs)) {
-  say("- ❌ no PDF vignettes in inst/doc: were the vignettes built?")
-  failed <- TRUE
+  say("- no PDF in inst/doc: nothing to compact")
 } else {
   copy <- tempfile("pdf")
   dir.create(copy)
