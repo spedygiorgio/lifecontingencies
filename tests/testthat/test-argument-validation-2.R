@@ -187,7 +187,6 @@ test_that("presentValue(), duration(), convexity()", {
   expect_error(presentValue(c(1, NA), 1:2, 0.03), "'cashFlows' contains missing")
   expect_error(presentValue("a", 1, 0.03), "'cashFlows' must be")
   expect_error(presentValue(c(1, 1), c(1, NA), 0.03), "'timeIds' contains missing")
-  expect_error(presentValue(1, 1, -1), "'interestRates' must be greater than -1")
   expect_error(presentValue(1, 1, NA), "'interestRates' must be finite")
   expect_error(presentValue(1, 1, 0.03, NA), "'probabilities' contains missing")
   expect_error(presentValue(1, 1, 0.03, power = 1:2), "'power' must be a single number")
@@ -195,7 +194,6 @@ test_that("presentValue(), duration(), convexity()", {
   expect_equal(presentValue(c(-1, 1), 0:1, 0.03), 1 / 1.03 - 1)
   for (f in list(duration, convexity)) {
     expect_error(f(c(1, NA), 1:2, 0.03), "'cashFlows' contains missing")
-    expect_error(f(c(1, 1), 1:2, -1), "greater than -1")
     expect_error(f(c(1, 1), 1:2, 0.03, k = 0), "'k' must be greater than 0")
     expect_error(f(c(1, 1), 1:2, curve), "'i' must be")
   }
@@ -204,7 +202,6 @@ test_that("presentValue(), duration(), convexity()", {
 
 test_that("annuities certain", {
   for (f in list(annuity, decreasingAnnuity, increasingAnnuity, Isn, accumulatedValue)) {
-    expect_error(f(-1, 5), "greater than -1")
     expect_error(f(NA, 5), "interest rate 'i'")
     expect_error(f(0.03, -2), "Negative.*'n'")
     expect_error(f(0.03, NA), "'n' contains missing")
@@ -219,6 +216,17 @@ test_that("annuities certain", {
   expect_error(annuity(0.03, 5, m = -1), "Negative.*'m'")
   expect_equal(annuity(0.05, Inf), 20)
   expect_equal(annuity(c(0.03, 0.04), 2), 1 / 1.03 + 1 / 1.04^2)
+})
+
+test_that("the search of a yield can step on rates below -1", {
+  # Broverman's example in demo(financialMath): nlm() tries rates below -1
+  npv <- function(p) presentValue(c(rep(-1000, 5), rep(500, 15)), 0:19, p)^2
+  irr <- suppressWarnings(nlm(npv, 0.05)$estimate)
+  expect_equal(npv(irr), 0, tolerance = 1e-3)
+  price <- function(y) (100 * (1 + y)^-5 + 5 * annuity(i = y, n = 5) - 95.45)^2
+  yield <- suppressWarnings(nlm(price, 0.05)$estimate)
+  expect_equal(price(yield), 0, tolerance = 1e-3)
+  expect_equal(presentValue(1, 1, -3), -0.5)
 })
 
 test_that("conversions of rates", {

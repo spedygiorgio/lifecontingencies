@@ -40,8 +40,12 @@
 }
 
 # interest rate: finite numbers greater than -1, or a rate curve where the
-# function supports it (curve = TRUE); a single number if scalar = TRUE
-.checkRate <- function(i, fn, curve = TRUE, scalar = FALSE, name = "i")
+# function supports it (curve = TRUE); a single number if scalar = TRUE.
+# bounded = FALSE accepts any finite rate: the financial functions are used as
+# objective functions of nlm() or optim() to find a yield, and the search can
+# step below -1, where an error would stop it.
+.checkRate <- function(i, fn, curve = TRUE, scalar = FALSE, name = "i",
+                       bounded = TRUE)
 {
   if (is.function(i))
   {
@@ -52,7 +56,7 @@
   if (!is.numeric(i) || !length(i) || anyNA(i) || any(!is.finite(i)))
     .lcFail(fn, paste0("the interest rate '", name, "' must be finite numbers",
                        if (curve) " or a rate curve"))
-  if (any(i <= -1))
+  if (bounded && any(i <= -1))
     .lcFail(fn, paste0("the interest rate '", name, "' must be greater than -1"))
   if (scalar && length(i) != 1L)
     .lcFail(fn, paste0("the interest rate '", name, "' must be a single number"))
