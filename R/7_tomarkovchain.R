@@ -65,10 +65,19 @@
 
 	outChains <- list()
 	ages <- seq(0, getOmega(from), 1)
-	pureDecrements <- from@table[, getDecrements(from)]
+	# drop = FALSE keeps a data frame also with a single decrement
+	pureDecrements <- from@table[, getDecrements(from), drop = FALSE]
 
 	for (i in ages) {
-		qx <- pureDecrements[i + 1, ] / from@table$lx[i + 1]
+		lx <- from@table$lx[i + 1]
+		if (lx > 0) {
+			qx <- unlist(pureDecrements[i + 1, , drop = FALSE]) / lx
+		} else {
+			# No survivors: the age cannot be reached and 0 / 0 is undefined.
+			# Exit with probability 1, as pxt() and qxt() do, on the first
+			# decrement, the convention of .tableSanitizer().
+			qx <- c(1, rep(0, ncol(pureDecrements) - 1))
+		}
 		names(qx) <- getDecrements(from)
 		ageMc <- .qxdToMc(qx = qx, age = as.character(i))
 		outChains[[length(outChains) + 1]] <- ageMc

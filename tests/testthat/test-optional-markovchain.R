@@ -33,6 +33,40 @@ if (requireNamespace("markovchain", quietly = TRUE)) {
     expect_equal(dim(simT0), c(4, 5))
   })
 
+  test_that("markovchain installed: an mdt with one decrement is converted", {
+    oneMdt <- new("mdt", name = "one decrement",
+                  table = data.frame(x = 0:2, lx = c(10, 6, 3),
+                                     death = c(4, 3, 3)))
+    mcl <- as(oneMdt, "markovchainList")
+    expect_equal(length(mcl@markovchains), 3)
+    states <- c("alive", "death")
+    for (age in 0:2) {
+      q <- qxt(oneMdt, age, 1)
+      expect_equal(mcl[[age + 1]]@transitionMatrix,
+                   matrix(c(1 - q, q, 0, 1), nrow = 2, byrow = TRUE,
+                          dimnames = list(states, states)))
+    }
+    set.seed(1)
+    sim <- rmdt(n = 5, object = oneMdt, x = 0, t = 2)
+    expect_equal(dim(sim), c(3, 5))
+    expect_true(all(sim %in% states))
+  })
+
+  test_that("markovchain installed: ages with lx = 0 are converted", {
+    zeroMdt <- new("mdt", name = "no survivors from age 2",
+                   table = data.frame(x = 0:3, lx = c(10, 5, 0, 0),
+                                      death = c(2, 2, 0, 0),
+                                      lapse = c(3, 3, 0, 0)))
+    mcl <- as(zeroMdt, "markovchainList")
+    expect_equal(length(mcl@markovchains), 4)
+    expect_equal(mcl[[1]]@transitionMatrix["alive", ],
+                 c(alive = 0.5, death = 0.2, lapse = 0.3))
+    # certain exit, on the first decrement, where nobody is alive
+    for (age in 2:3)
+      expect_equal(mcl[[age + 1]]@transitionMatrix["alive", ],
+                   c(alive = 0, death = 1, lapse = 0))
+  })
+
 } else {
 
   test_that("markovchain missing: the coercions are not registered", {
