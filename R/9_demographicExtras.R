@@ -51,10 +51,10 @@
 #' varxn(soa08Act, x = 40, n = 20)
 #' @export
 varxn <- function(object, x, n, type = "Kx") {
-	if (!is(object, "lifetable"))
-		stop("Error! Need lifetable or actuarialtable objects")
+	.checkTable(object, "varxn")
 	if (missing(x)) x <- 0
-	if (any(x < 0)) stop("Check x domain")
+	.checkNum(x, "x", "varxn", finite = TRUE, scalar = TRUE)
+	if (!missing(n)) .checkNum(n, "n", "varxn", finite = TRUE, scalar = TRUE)
 	type <- testtypelifearg(type)
 	omega <- getOmega(object)
 	fullLife <- missing(n)
@@ -79,9 +79,12 @@ varxn <- function(object, x, n, type = "Kx") {
 #' @rdname varxn
 #' @export
 sdxn <- function(object, x, n, type = "Kx") {
-	sqrt(varxn(object, x = if (missing(x)) 0 else x,
-	           n = if (missing(n)) getOmega(object) - (if (missing(x)) 0 else x) + 1 else n,
-	           type = type))
+	.checkTable(object, "sdxn")
+	if (missing(x)) x <- 0
+	.checkNum(x, "x", "sdxn", finite = TRUE, scalar = TRUE)
+	if (missing(n)) return(sqrt(varxn(object, x = x, type = type)))
+	.checkNum(n, "n", "sdxn", finite = TRUE, scalar = TRUE)
+	sqrt(varxn(object, x = x, n = n, type = type))
 }
 
 ## ---------------------------------------------------------------------
@@ -207,8 +210,10 @@ setMethod("quantile", signature(x = "lifetable"),
 #' modalAge(soa08Act, startAge = 10, interpolate = TRUE)
 #' @export
 modalAge <- function(object, startAge = NULL, interpolate = FALSE) {
-	if (!is(object, "lifetable"))
-		stop("Error! Need lifetable or actuarialtable objects")
+	.checkTable(object, "modalAge")
+	if (!is.null(startAge))
+		.checkNum(startAge, "startAge", "modalAge", finite = TRUE, scalar = TRUE)
+	.checkFlag(interpolate, "interpolate", "modalAge")
 	xs <- object@x
 	lx <- object@lx
 	nAll <- length(xs)

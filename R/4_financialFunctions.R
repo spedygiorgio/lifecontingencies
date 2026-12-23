@@ -104,6 +104,16 @@ presentValue <- function(cashFlows, timeIds, interestRates, probabilities, power
 	if (!(length(cashFlows) == length(timeIds))) stop("Error! check dimensionality of cash flow and time ids vectors")
 	if ((length(interestRates) > 1) & (length(interestRates) != length(timeIds))) warning("Interest rates incoherent with time ids")
 
+	if (!length(cashFlows)) return(0) # no cash flow
+	.checkNum(cashFlows, "cashFlows", "presentValue", nonNegative = FALSE,
+	          finite = TRUE)
+	.checkNum(timeIds, "timeIds", "presentValue", nonNegative = FALSE,
+	          finite = TRUE)
+	.checkRate(interestRates, "presentValue", name = "interestRates")
+	.checkNum(probabilities, "probabilities", "presentValue",
+	          nonNegative = FALSE, finite = TRUE)
+	.checkNum(power, "power", "presentValue", finite = TRUE, scalar = TRUE)
+
 	# expand interestRates if it's a single scalar to the full time vector
 	interestRates <- rep(interestRates, length.out = length(timeIds))
 
@@ -171,6 +181,12 @@ duration<-function(cashFlows, timeIds,i, k=1,macaulay=TRUE)
   }
   
   if(!(length(cashFlows)==length(timeIds))) stop("Error! check dimensionality of cash flow and time ids vectors") #check dimensionality of cash flows
+  .checkNum(cashFlows, "cashFlows", "duration", nonNegative = FALSE, finite = TRUE)
+  .checkNum(timeIds, "timeIds", "duration", nonNegative = FALSE, finite = TRUE)
+  .checkNum(k, "k", "duration", finite = TRUE, scalar = TRUE, positive = TRUE)
+  .checkNum(i, "i", "duration", nonNegative = FALSE, finite = TRUE)
+  if(any(i/k <= -1)) .lcFail("duration", "'i/k' must be greater than -1")
+  .checkFlag(macaulay, "macaulay", "duration")
   
   interestRates<-rep(i/k,length.out=length(timeIds))
   #computing present value
@@ -206,6 +222,11 @@ convexity=function(cashFlows, timeIds,i,k=1)
 	}
 	
 	if(!(length(cashFlows)==length(timeIds))) stop("Error! check dimensionality of cash flow and time ids vectors") #check dimensionality of cash flows
+	.checkNum(cashFlows, "cashFlows", "convexity", nonNegative = FALSE, finite = TRUE)
+	.checkNum(timeIds, "timeIds", "convexity", nonNegative = FALSE, finite = TRUE)
+	.checkNum(k, "k", "convexity", finite = TRUE, scalar = TRUE, positive = TRUE)
+	.checkNum(i, "i", "convexity", nonNegative = FALSE, finite = TRUE)
+	if(any(i/k <= -1)) .lcFail("convexity", "'i/k' must be greater than -1")
 	
 	interestRates=rep(i/k,length.out=length(timeIds))
 	#calcola il valora attuale
@@ -269,8 +290,10 @@ annuity=function(i, n,m=0,k=1, type="immediate")
 	#checks
 	if(missing(i)) stop("Error! Missing effective interest rates") 
 	if(missing(n)) stop("Error! Missing periods")
-	if(m<0) stop("Error! Negative deferring period") 
-	if(k<1) stop("Error! Payment frequency must be greater or equal than 1") 
+	.checkRate(i, "annuity", curve = FALSE)
+	.checkNum(n, "n", "annuity", scalar = TRUE)
+	.checkNum(m, "m", "annuity", finite = TRUE, scalar = TRUE)
+	.checkNum(k, "k", "annuity", finite = TRUE, scalar = TRUE, min = 1)
   type <- testpaymentarg(type)
 	
 	if(is.infinite(n)) {
@@ -319,7 +342,10 @@ decreasingAnnuity=function(i, n,type="immediate")
 	out=NULL
 	if(missing(n)) stop("Error! Need number of periods")
 	if(missing(i)) stop("Error! Need interest rate")
+	.checkRate(i, "decreasingAnnuity")
+	.checkNum(n, "n", "decreasingAnnuity", finite = TRUE, scalar = TRUE)
 	type <- testpaymentarg(type)
+	if(n==0) return(0)
 	
 	paymentsSeq=numeric(n)
 	timeIds=numeric(n)
@@ -361,7 +387,10 @@ increasingAnnuity=function(i, n,type="immediate")
 	out=NULL
 	if(missing(n)) stop("Error! Need periods")
 	if(missing(i)) stop("Error! Need interest rate")
+	.checkRate(i, "increasingAnnuity")
+	.checkNum(n, "n", "increasingAnnuity", finite = TRUE, scalar = TRUE)
 	type <- testpaymentarg(type)
+	if(n==0) return(0)
 	
 	paymentsSeq=numeric(n)
 	paymentsSeq=seq(from=1, to=n,by=1)
@@ -396,6 +425,10 @@ increasingAnnuity=function(i, n,type="immediate")
 #' @export
 Isn=function(i,n,type="immediate"){
 	out=NULL
+	if(missing(n)) stop("Error! Need periods")
+	if(missing(i)) stop("Error! Need interest rate")
+	.checkRate(i, "Isn", curve = FALSE)
+	.checkNum(n, "n", "Isn", finite = TRUE, scalar = TRUE)
 	out=(1+i)^n*increasingAnnuity(i=i,n=n,type=type)
 	return(out)
 }
@@ -425,8 +458,11 @@ Isn=function(i,n,type="immediate"){
 #' @export
 accumulatedValue=function(i, n, m=0,k=1, type="immediate")
 {
-	if(is.infinite(n)) return(1/i)
 	if(missing(i)) stop("Error! Missing interest rates")
+	if(missing(n)) stop("Error! Missing periods")
+	.checkRate(i, "accumulatedValue", curve = FALSE)
+	.checkNum(n, "n", "accumulatedValue", scalar = TRUE)
+	if(is.infinite(n)) return(1/i)
   type <- testpaymentarg(type)
   
 #	if(type=="immediate") timeIds=seq(from=1, to=n, by=1)
@@ -476,6 +512,7 @@ accumulatedValue=function(i, n, m=0,k=1, type="immediate")
 nominal2Real=function(i, k=1, type="interest")
 {
 	out <- NULL
+	.checkConversion(i, k, type, "nominal2Real", perPeriod = TRUE)
 	if(type=="interest") 
 	  out <- (1+i/k)^k-1 
 	else 
@@ -492,6 +529,7 @@ convertible2Effective=function(i, k=1, type="interest")
 #' @export
 real2Nominal=function(i, k=1, type="interest")
 {
+	.checkConversion(i, k, type, "real2Nominal", perPeriod = FALSE)
 	if(type=="interest") out=((1+i)^(1/k)-1)*k else
 		out=k*(1-(1-i)^(1/k))
 	return(out)
@@ -532,6 +570,7 @@ effective2Convertible=function(i, k=1, type="interest")
 #' @export
 intensity2Interest=function(intensity)
 {
+	.checkElements(intensity, "intensity", "intensity2Interest")
 	out=exp(intensity*1)-1
 	return(out)
 }
@@ -543,6 +582,7 @@ intensity2Interest=function(intensity)
 #' @export
 interest2Intensity=function(i)
 {
+	.checkElements(i, "i", "interest2Intensity", above = -1)
 	out=log(1+i)
 	return(out)
 }
@@ -568,6 +608,7 @@ interest2Intensity=function(i)
 #' @export
 interest2Discount=function(i)
 {
+	.checkElements(i, "i", "interest2Discount", above = -1)
 	return(i/(1+i))
 }
 
@@ -579,5 +620,6 @@ interest2Discount=function(i)
 #' @export
 discount2Interest=function(d)
 {
+	.checkElements(d, "d", "discount2Interest", below = 1)
 	return(d/(1-d))
 }
