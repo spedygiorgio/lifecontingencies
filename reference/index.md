@@ -36,6 +36,10 @@
 - [`annuity()`](https://spedygiorgio.github.io/lifecontingencies/reference/annuity.md)
   : Present value of an annuity-certain
 
+- [`apvMultistate()`](https://spedygiorgio.github.io/lifecontingencies/reference/apvMultistate.md)
+  [`reserveMultistate()`](https://spedygiorgio.github.io/lifecontingencies/reference/apvMultistate.md)
+  : Actuarial present values and reserves of a multi-state model
+
 - [`IAxn()`](https://spedygiorgio.github.io/lifecontingencies/reference/arithmetic_variation_insurances.md)
   [`DAxn()`](https://spedygiorgio.github.io/lifecontingencies/reference/arithmetic_variation_insurances.md)
   : Life insurance with arithmetic-variation benefit
@@ -172,6 +176,9 @@
 - [`mdtToLong()`](https://spedygiorgio.github.io/lifecontingencies/reference/mdtToLong.md)
   : Convert an mdt to long (time, status) format for survival analysis
 
+- [`mdtToMarkovchainList()`](https://spedygiorgio.github.io/lifecontingencies/reference/mdtToMarkovchainList.md)
+  : Multi-state model from multiple decrement tables
+
 - [`median(`*`<lifetable>`*`)`](https://spedygiorgio.github.io/lifecontingencies/reference/median.md)
   : Median age at death of a life table
 
@@ -287,6 +294,9 @@
 
 - [`sultAct`](https://spedygiorgio.github.io/lifecontingencies/reference/sultAct.md)
   : SOA Standard Ultimate Life Table with interest rate at 5%
+
+- [`tpxij()`](https://spedygiorgio.github.io/lifecontingencies/reference/tpxij.md)
+  : Transition probabilities of a multi-state model
 
 - [`varxn()`](https://spedygiorgio.github.io/lifecontingencies/reference/varxn.md)
   [`sdxn()`](https://spedygiorgio.github.io/lifecontingencies/reference/varxn.md)

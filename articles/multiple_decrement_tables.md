@@ -852,6 +852,15 @@ tapply(cdcLong$count, cdcLong$status, sum)[c("cancer", "heart_disease")] /
 ##     0.1902098     0.3433236
 ```
 
+## Multi-state models: healthy, disabled, dead
+
+In an `mdt` every decrement is final. When a state can be left again, as
+with a disability followed by recovery or death, one `mdt` for each
+transient state is needed: `mdtToMarkovchainList` joins them into a
+discrete-time multi-state model. See
+[`vignette("multistate_models", package = "lifecontingencies")`](https://spedygiorgio.github.io/lifecontingencies/articles/multistate_models.md),
+with applications to published disability data.
+
 ## References
 
 Arias, Elizabeth, Lester R. Curtin, Rong Wei, and Robert N. Anderson.

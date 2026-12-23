@@ -8,6 +8,8 @@
   package](https://spedygiorgio.github.io/lifecontingencies/articles/demographic_analysis.md):
 - [Multiple decrement tables in
   lifecontingencies](https://spedygiorgio.github.io/lifecontingencies/articles/multiple_decrement_tables.md):
+- [Multi-state models: healthy, disabled,
+  dead](https://spedygiorgio.github.io/lifecontingencies/articles/multistate_models.md):
 - [Pension Funding with
   lifecontingencies](https://spedygiorgio.github.io/lifecontingencies/articles/pensionfunding.md):
 - [Pensions valuation with lifecontingencies

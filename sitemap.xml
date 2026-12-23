@@ -7,6 +7,7 @@
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/articles/demographic_analysis.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/articles/index.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/articles/multiple_decrement_tables.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/articles/multistate_models.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/articles/pensionfunding.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/articles/premiums-and-reserves.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/authors.html</loc></url>
@@ -20,6 +21,7 @@
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/actuarialtable-class.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/adjustTable.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/annuity.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/apvMultistate.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/arithmetic_variation_insurances.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/autoplot.lifetable.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/axyn.html</loc></url>
@@ -54,6 +56,7 @@
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/mdt-class.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/mdtToLong.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/mdtToMarkovchainList.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/median.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/modalAge.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/multidecrins.html</loc></url>
@@ -87,6 +90,7 @@
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/soaIllustrativeServiceTable.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/soaLt.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/sultAct.html</loc></url>
+<url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/tpxij.html</loc></url>
 <url><loc>https://spedygiorgio.github.io/lifecontingencies/reference/varxn.html</loc></url>
 </urlset>
 
