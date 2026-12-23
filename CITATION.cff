@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use lifecontingencies, please cite the article in the Journal of Statistical Software."
+type: software
+title: "lifecontingencies: Financial and Actuarial Mathematics for Life Contingencies"
+abstract: >-
+  R package to manage life tables, actuarial tables and multiple decrement
+  tables, and to perform demographic, financial and actuarial mathematics
+  calculations on life contingencies insurances.
+authors:
+  - family-names: Spedicato
+    given-names: Giorgio Alfredo
+    orcid: "https://orcid.org/0000-0002-0315-8888"
+license: MIT
+repository-code: "https://github.com/spedygiorgio/lifecontingencies"
+repository-artifact: "https://cran.r-project.org/package=lifecontingencies"
+url: "https://spedygiorgio.github.io/lifecontingencies/"
+keywords:
+  - R
+  - actuarial science
+  - life insurance
+  - life tables
+  - financial mathematics
+preferred-citation:
+  type: article
+  title: "The lifecontingencies Package: Performing Financial and Actuarial Mathematics Calculations in R"
+  authors:
+    - family-names: Spedicato
+      given-names: Giorgio Alfredo
+      orcid: "https://orcid.org/0000-0002-0315-8888"
+  journal: "Journal of Statistical Software"
+  year: 2013
+  volume: 55
+  issue: 10
+  start: 1
+  end: 36
+  doi: "10.18637/jss.v055.i10"
+  url: "https://www.jstatsoft.org/v55/i10/"
