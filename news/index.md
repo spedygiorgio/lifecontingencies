@@ -2,6 +2,11 @@
 
 ## lifecontingencies 1.7.0
 
+- Fixed the coercion of an `mdt` to `markovchainList` (also used by
+  [`rmdt()`](https://spedygiorgio.github.io/lifecontingencies/reference/rmdt.md)),
+  which stopped with an error when the table has a single decrement or
+  when `lx` is 0 at some age. Where nobody is alive the exit is certain
+  and, by convention, on the first decrement.
 - `test-published-nchs-us2019.R` now also covers the female table (Table
   3 of NVSR vol. 70 no. 19), with the same checks used for the total and
   male tables.
