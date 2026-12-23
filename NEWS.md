@@ -23,8 +23,10 @@
   optional `markovchain` package; `tpxij()` gives the transition
   probabilities over several years, `apvMultistate()` and
   `reserveMultistate()` the present values and the reserves by state. The
-  worked examples of Finan (2014), sections 74 and 75, are reproduced in the
-  tests.
+  worked examples of Finan (2014), sections 74 and 75, and SOA ALTAM sample
+  question 28 are reproduced in the tests. The new vignette
+  `multistate_models` explains the functions and applies them to published
+  disability data.
 * Interest rate curves are now accepted by the retrospective and recursive
   reserves, by `lossVariance()`, by `A2xn()`, `AE2xn()`, `a2xn()` and by
   continuous values (`k = Inf`, UDD, numerical integration on the curve);

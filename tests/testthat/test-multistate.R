@@ -219,6 +219,36 @@ if (!requireNamespace("markovchain", quietly = TRUE)) {
     expect_equal(V[[1, "standard"]], 0.25558, tolerance = 2e-4)
   })
 
+  # Source: Society of Actuaries, ALTAM sample questions (2023), question 28
+  # (Fall 2018 written-answer examination, question 1).
+  test_that("SOA ALTAM sample question 28: healthy - sick - dead", {
+    P <- lapply(0:9, function(k)
+      c(0.9 - 0.01 * k, 0.05, 0.05 + 0.01 * k,
+        0.7 - 0.01 * k, 0.20, 0.10 + 0.01 * k, 0, 0, 1))
+    m <- chainOf(P, c("healthy", "sick", "dead"), x = 60)
+    expect_equal(tpxij(m, 60, 2, "healthy", "sick"), 0.055)
+    death <- matrix(1, 2, 1, dimnames = list(c("healthy", "sick"), "dead"))
+    insurance <- function(from)
+      apvMultistate(m, 62, 8, 0.06, transitionBenefits = death, from = from)
+    annuity <- function(from, state)
+      apvMultistate(m, 62, 8, 0.06, stateBenefits = setNames(1, state),
+                    from = from)
+    # one unit in the last digit: 0.466664 here, 0.46667 in the question
+    expect_lt(abs(insurance("healthy") - 0.46667), 1e-5)
+    expect_book(insurance("sick"), 0.49680, 5)
+    expect_book(annuity("healthy", "healthy"), 4.7328, 4)
+    expect_book(annuity("healthy", "sick"), 0.2533, 4)
+    expect_book(annuity("sick", "healthy"), 3.3340, 4)
+    expect_book(annuity("sick", "sick"), 1.4060, 4)
+    V <- reserveMultistate(m, 60, 10, t = 2:3, i = 0.06, premium = 5000,
+                           stateBenefits = c(healthy = 150, sick = 150),
+                           transitionBenefits = 50000 * death)
+    # the solution works with the rounded values above (417.415 and 8881)
+    expect_lt(abs(V[["2", "healthy"]] - 417.415), 0.5)
+    expect_lt(abs(V[["2", "sick"]] - 8881), 0.5)
+    expect_book(V[["3", "healthy"]], 1788, 0)
+  })
+
   test_that("amounts can change by year and column-stochastic chains work", {
     byYear <- cbind(independent = c(1, 2, 3, 4))
     p <- tpxij(ccrc, 0, 0:3, "independent", "independent")
