@@ -711,4 +711,50 @@ tapply(cdcLong$count, cdcLong$status, sum)[c("cancer", "heart_disease")] /
   cdcMdt@table$lx[cdcMdt@table$x == 70]
 ```
 
+## Multi-state models: healthy, disabled, dead
+
+In an `mdt` every decrement is final. When a state can be left again, as
+with a disability followed by recovery or death, one `mdt` for each
+transient state is needed: `mdtToMarkovchainList` joins them into a
+discrete-time Markov chain with one transition matrix for each age. The
+object is a `markovchainList` of the **optional** **markovchain** package,
+and the chunks below are evaluated only when that package is installed.
+
+The figures below are illustrative. `to` gives the destination of each
+decrement; a decrement that is not listed, here `dead`, leads to the state
+bearing its own name.
+
+```{r ms1, eval = requireNamespace("markovchain", quietly = TRUE)}
+healthy <- new("mdt", name = "healthy", table = data.frame(
+  x = 60:64, lx = c(1000, 900, 790, 670, 540),
+  dead = c(20, 25, 30, 36, 42), disability = c(80, 85, 90, 94, 98)))
+disabled <- new("mdt", name = "disabled", table = data.frame(
+  x = 60:64, lx = c(1000, 800, 620, 470, 350),
+  dead = c(100, 90, 80, 70, 60), recovery = c(100, 90, 70, 50, 35)))
+hdd <- mdtToMarkovchainList(
+  tables = list(healthy = healthy, disabled = disabled),
+  to = list(healthy = c(disability = "disabled"),
+            disabled = c(recovery = "healthy")))
+tpxij(hdd, x = 60, t = 3)
+```
+
+`apvMultistate` values amounts paid while in a state (at the start of the
+year) and on a transition (at the end of the year). A disability income of
+12000 a year for five years, with premiums paid only while healthy, has the
+following premium and reserves in each state:
+
+```{r ms2, eval = requireNamespace("markovchain", quietly = TRUE)}
+income <- c(disabled = 12000)
+apvMultistate(hdd, x = 60, n = 5, i = 0.03, stateBenefits = income) /
+  apvMultistate(hdd, x = 60, n = 5, i = 0.03, stateBenefits = c(healthy = 1))
+reserveMultistate(hdd, x = 60, n = 5, i = 0.03, stateBenefits = income)
+```
+
+The reserve while healthy is negative because, with these figures and a short
+term, a level premium lags the cost of the first years.
+
+The transition probabilities depend on the age only, not on the time already
+spent in the state. The same object can be simulated with
+`markovchain::rmarkovchain()`.
+
 ## References

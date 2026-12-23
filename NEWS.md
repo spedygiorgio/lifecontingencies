@@ -17,6 +17,14 @@
   (`mdt`): `decrementBenefits` gives the benefit paid on each decrement as a
   multiple of `benefit`; decrements without a benefit end the contract (#92).
   Finan (2014) Examples 69.1-69.3 are reproduced directly.
+* Discrete-time multi-state models, e.g. healthy - disabled - dead with
+  recovery (#93): `mdtToMarkovchainList()` builds the annual transition
+  matrices from one `mdt` per transient state, as a `markovchainList` of the
+  optional `markovchain` package; `tpxij()` gives the transition
+  probabilities over several years, `apvMultistate()` and
+  `reserveMultistate()` the present values and the reserves by state. The
+  worked examples of Finan (2014), sections 74 and 75, are reproduced in the
+  tests.
 * Interest rate curves are now accepted by the retrospective and recursive
   reserves, by `lossVariance()`, by `A2xn()`, `AE2xn()`, `a2xn()` and by
   continuous values (`k = Inf`, UDD, numerical integration on the curve);
