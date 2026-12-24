@@ -1,5 +1,12 @@
 # lifecontingencies 1.7.0
 
+* Fixed `getLifecontingencyPvXyz()`, which gave one value for each time of
+  death instead of one for each row of `deathsTimeXyz` (all the lives of a
+  scenario). When `t` is missing and `status = "last"`, the term is now the
+  longest residual one, as in `rLifeContingenciesXyz()`.
+* `qxyzt()` ignored its `fractional` argument and always used the linear
+  assumption. Results with the default are unchanged.
+* Fixed `demo(pricing)`, which stopped with an error.
 * Fixed the coercion of an `mdt` to `markovchainList` (also used by
   `rmdt()`), which stopped with an error when the table has a single
   decrement or when `lx` is 0 at some age. Where nobody is alive the exit is
