@@ -151,16 +151,13 @@ jobs:
           cat(sprintf("QUARTO_R=%s\n", r_bin), file = Sys.getenv("GITHUB_ENV"), append = TRUE)
 
       # qpdf/ghostscript: --compact-vignettes and the --as-cran PDF checks.
+      # Linux only: the Windows job neither compacts nor checks PDFs, and the
+      # Chocolatey Ghostscript installer has hung there until the job timeout.
       - name: Install PDF tools (Linux)
         if: matrix.config.vignettes && runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y qpdf ghostscript
-
-      - name: Install PDF tools (Windows)
-        if: matrix.config.vignettes && runner.os == 'Windows'
-        shell: pwsh
-        run: choco install -y ghostscript qpdf
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
