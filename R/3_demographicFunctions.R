@@ -803,7 +803,7 @@ pxyztold <- function(tablesList,x,t, status="joint",fractional=rep("linear",leng
 qxyzt <- function(tablesList,x,t, status="joint",fractional=rep("linear",length(tablesList)),...)
 {
 	out=numeric(1)
-	out=1-pxyzt(tablesList=tablesList,x=x,t=t, status=status,...)
+	out=1-pxyzt(tablesList=tablesList,x=x,t=t, status=status,fractional=fractional,...)
 	return(out)
 }
 

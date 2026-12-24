@@ -645,17 +645,18 @@ getLifecontingencyPvXyz<-function(deathsTimeXyz,lifecontingency, tablesList, x,t
 		omega=numeric(numTables)
 		for(j in 1:numTables) omega[j]=getOmega(tablesList[[j]])
 		temp=omega-x-m
-		t=min(temp)
+		#a last-survivor status lasts until the longest residual term, as in rLifeContingenciesXyz()
+		t=if(status=="joint") min(temp) else max(temp)
 	} 	
 	
 #	temp=matrix(nrow=n, ncol=numTables)
 	outs=numeric(nrow(deathsTimeXyz))
-		#serial version
+		#each row holds the times of death of all the lives: one value per row
 		if(lifecontingency=="Axyz") 
-			outs=sapply( deathsTimeXyz, .fAxyzn,y=x,n=t, i=interest,m=m,k=k,status=status)
+			outs=apply(deathsTimeXyz, 1, .fAxyzn,y=x,n=t, i=interest,m=m,k=k,status=status)
 		else if(lifecontingency=="axyz") 
 		{
-			outs=sapply(deathsTimeXyz, .faxyzn,y=x,n=t, i=interest,m=m,k=k,status=status,payment=payment)
+			outs=apply(deathsTimeXyz, 1, .faxyzn,y=x,n=t, i=interest,m=m,k=k,status=status,payment=payment)
 		}
 	return(outs)
 }

@@ -22,7 +22,7 @@ Axn(soa08Act, x=30,i=0.04,k=12)
 
 #For the APV calculated at the above point, determine the level benefit
 #premium assuming it will be paid until the policyholder's death.
-Axn(soa08Act, x=30,i=0.04,k=12)/axn(soa08Act, x=30,k=0.04)
+Axn(soa08Act, x=30,i=0.04,k=12)/axn(soa08Act, x=30,i=0.04)
 
 #Calculate the quarterly premium that a policyholder aged (50) shall pay
 #until the year of death to insure a face value of 100,000. The face value will be paid at the end of the 
