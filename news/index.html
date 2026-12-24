@@ -44,7 +44,11 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.7.0" id="lifecontingencies-170">lifecontingencies 1.7.0<a class="anchor" aria-label="anchor" href="#lifecontingencies-170"></a></h2>
-<ul><li>Fixed the coercion of an <code>mdt</code> to <code>markovchainList</code> (also used by <code><a href="../reference/rmdt.html">rmdt()</a></code>), which stopped with an error when the table has a single decrement or when <code>lx</code> is 0 at some age. Where nobody is alive the exit is certain and, by convention, on the first decrement.</li>
+<ul><li>Fixed <code><a href="../reference/getLifeContingencies.html">getLifecontingencyPvXyz()</a></code>, which gave one value for each time of death instead of one for each row of <code>deathsTimeXyz</code> (all the lives of a scenario). When <code>t</code> is missing and <code>status = "last"</code>, the term is now the longest residual one, as in <code><a href="../reference/rLifeContingencies.html">rLifeContingenciesXyz()</a></code>.</li>
+<li>
+<code><a href="../reference/multiple-life-probabilities.html">qxyzt()</a></code> ignored its <code>fractional</code> argument and always used the linear assumption. Results with the default are unchanged.</li>
+<li>Fixed <code>demo(pricing)</code>, which stopped with an error.</li>
+<li>Fixed the coercion of an <code>mdt</code> to <code>markovchainList</code> (also used by <code><a href="../reference/rmdt.html">rmdt()</a></code>), which stopped with an error when the table has a single decrement or when <code>lx</code> is 0 at some age. Where nobody is alive the exit is certain and, by convention, on the first decrement.</li>
 <li>
 <code>test-published-nchs-us2019.R</code> now also covers the female table (Table 3 of NVSR vol. 70 no. 19), with the same checks used for the total and male tables.</li>
 <li>
