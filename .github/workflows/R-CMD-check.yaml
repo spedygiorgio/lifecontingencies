@@ -16,6 +16,9 @@
 #   configs that build vignettes (ubuntu release on PRs; ubuntu and windows
 #   release on master) and cached between runs. The other configs run
 #   R CMD check --as-cran with --ignore-vignettes --no-manual.
+# * macOS runs on an Intel runner: on 2026-12-24 GitHub had no arm64 machine
+#   (macos-latest) for hours and cancelled the job, which left master red.
+#   Back to macos-latest once those runners are available again.
 # * Superseded PR runs are cancelled.
 on:
   push:
@@ -85,7 +88,7 @@ jobs:
               {"os":"ubuntu-latest","r":"4.4","vignettes":false},
               {"os":"windows-latest","r":"release","vignettes":true},
               {"os":"windows-latest","r":"devel","http-user-agent":"release","vignettes":false},
-              {"os":"macos-latest","r":"release","vignettes":false}
+              {"os":"macos-15-intel","r":"release","vignettes":false}
             ]'
           fi
           echo "config=$(echo "$config" | tr -d '\n ')" >> "$GITHUB_OUTPUT"
@@ -151,16 +154,13 @@ jobs:
           cat(sprintf("QUARTO_R=%s\n", r_bin), file = Sys.getenv("GITHUB_ENV"), append = TRUE)
 
       # qpdf/ghostscript: --compact-vignettes and the --as-cran PDF checks.
+      # Linux only: the Windows job neither compacts nor checks PDFs, and the
+      # Chocolatey Ghostscript installer has hung there until the job timeout.
       - name: Install PDF tools (Linux)
         if: matrix.config.vignettes && runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y qpdf ghostscript
-
-      - name: Install PDF tools (Windows)
-        if: matrix.config.vignettes && runner.os == 'Windows'
-        shell: pwsh
-        run: choco install -y ghostscript qpdf
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
