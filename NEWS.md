@@ -54,6 +54,15 @@
   age in `exn()`; non-finite `benefit`, `k`, `premiumFrequency`, `t` or
   `premium`, or a `payment` other than `"advance"`/`"arrears"` in
   `premium()`/`reserve()`/`lossVariance()`.
+* The same checks now cover the multiple life, increasing and decreasing,
+  demographic, simulation, multiple decrement and financial functions (#95).
+  Inputs that used to return a meaningless number are now an error, for
+  example: a vector of ages in `IAxn()`, `DAxn()`, `Iaxn()` or `Tx()`; a rate
+  not greater than -1 in `Axyzn()` or in the simulation functions; missing
+  values in `presentValue()`; an unknown `lifecontingency` in
+  `getLifecontingencyPv()`; `k <= 0` or an unknown `type` in the conversions
+  of rates. A zero term gives 0 in `axyzn()`, `IAxn()`, `DAxn()`, `Iaxn()`,
+  `increasingAnnuity()` and `decreasingAnnuity()`, as in `Axn()`.
 * New regression tests on SOA FAM-L sample questions for select tables,
   extra mortality, continuous benefits with monthly premiums, Woolhouse,
   loss variance and select policy values (#94).
