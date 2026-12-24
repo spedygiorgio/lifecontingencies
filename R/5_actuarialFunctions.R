@@ -519,13 +519,14 @@ axyzn <- function(tablesList, x, n,i, m,k = 1, status = "joint", type = "EV",pow
   {
     out <- numeric(1)
     #initial checkings
+    .checkTablesList(tablesList, "axyzn", needInterest = missing(i))
     numTables = length(tablesList)
-    if (length(x) != numTables)
-      stop("Error! Initial ages vector length does not match with number of lives")
-    for (j in 1:numTables) {
-      if (!inherits(tablesList[[j]], c("lifetable", "actuarialtable")))
-        stop("Error! A list of lifetable objects is required")
-    }
+    .checkAges(x, tablesList, "axyzn")
+    if (!missing(m)) .checkNum(m, "m", "axyzn", finite = TRUE, scalar = TRUE)
+    if (!missing(n)) .checkNum(n, "n", "axyzn", finite = TRUE, scalar = TRUE)
+    if (!missing(i)) .checkRate(i, "axyzn", curve = FALSE)
+    .checkNum(k, "k", "axyzn", finite = TRUE, scalar = TRUE)
+    .checkNum(power, "power", "axyzn", finite = TRUE, scalar = TRUE)
     type <- testtyperesarg(type)
     payment <- testpaymentarg(payment) # "advance"->"due"; "arrears"->"immediate"
     status <- teststatusarg(status)
@@ -554,6 +555,8 @@ axyzn <- function(tablesList, x, n,i, m,k = 1, status = "joint", type = "EV",pow
     
     if (any(x < 0,m < 0,n < 0))
       stop("Error! Negative parameters")
+    if (n == 0)
+      return(0)
     #computation of quantities, assuming fractional payments
     payments = rep(1 / k,n * k)
     probs = numeric(n * k)
@@ -789,13 +792,14 @@ Axyzn <- function(tablesList, x, n,i, m, k = 1, status = "joint", type = "EV",po
   {
     out = numeric(1)
     #initial checkings
+    .checkTablesList(tablesList, "Axyzn", needInterest = missing(i))
     numTables = length(tablesList)
-    if (length(x) != numTables)
-      stop("Error! Initial ages vector length does not match with number of lives")
-    for (j in 1:numTables) {
-      if (!inherits(tablesList[[j]], c("lifetable", "actuarialtable")))
-        stop("Error! A list of lifetable objects is required")
-    }
+    .checkAges(x, tablesList, "Axyzn")
+    if (!missing(m)) .checkNum(m, "m", "Axyzn", finite = TRUE, scalar = TRUE)
+    if (!missing(n)) .checkNum(n, "n", "Axyzn", finite = TRUE, scalar = TRUE)
+    if (!missing(i)) .checkRate(i, "Axyzn", curve = FALSE)
+    .checkNum(k, "k", "Axyzn", finite = TRUE, scalar = TRUE)
+    .checkNum(power, "power", "Axyzn", finite = TRUE, scalar = TRUE)
     type <- testtyperesarg(type)
     status <- teststatusarg(status)
     
@@ -964,7 +968,6 @@ IAxn <- function(actuarialtable, x, n,i = actuarialtable@interest, m = 0, k = 1,
              "EV",power = 1)
   {
     out <- numeric(1)
-    interest <- i
     if (missing(actuarialtable))
       stop("Error! Need an actuarial actuarialtable")
     if (missing(m))
@@ -973,11 +976,21 @@ IAxn <- function(actuarialtable, x, n,i = actuarialtable@interest, m = 0, k = 1,
       stop("Error! Need age!")
     type <- testtyperesarg(type)
     
+    .checkTable(actuarialtable, "IAxn", mdt = TRUE, name = "actuarialtable")
+    .checkNum(x, "x", "IAxn", finite = TRUE, scalar = TRUE)
+    .checkNum(m, "m", "IAxn", finite = TRUE, scalar = TRUE)
+    if (!missing(n)) .checkNum(n, "n", "IAxn", finite = TRUE, scalar = TRUE)
+    .checkRate(i, "IAxn", curve = FALSE)
+    .checkNum(k, "k", "IAxn", finite = TRUE, scalar = TRUE, min = 1)
+    .checkNum(power, "power", "IAxn", finite = TRUE, scalar = TRUE)
+    interest <- i
     if (missing(n))
       n = getOmega(actuarialtable) - x - m #n=getOmega(actuarialtable)-x-m-1
-    
-    if (any(x < 0,m < 0,n < 0))
+    if (n < 0)
       stop("Error! Negative parameters")
+    if (n == 0)
+      return(0)
+    
     #we have n*k possible payment times
     payments = seq(from = 1 / k, to = n, by = 1 / k)
     probs = numeric(n * k)
@@ -1020,7 +1033,6 @@ DAxn <- function(actuarialtable, x, n,i = actuarialtable@interest, m = 0, k = 1,
              "EV",power = 1)
   {
     out <- numeric(1)
-    interest <- i
     if (missing(actuarialtable))
       stop("Error! Need an actuarial actuarialtable")
     if (missing(x))
@@ -1028,8 +1040,20 @@ DAxn <- function(actuarialtable, x, n,i = actuarialtable@interest, m = 0, k = 1,
     type <- testtyperesarg(type)
     if (missing(m))
       m = 0
+    .checkTable(actuarialtable, "DAxn", mdt = TRUE, name = "actuarialtable")
+    .checkNum(x, "x", "DAxn", finite = TRUE, scalar = TRUE)
+    .checkNum(m, "m", "DAxn", finite = TRUE, scalar = TRUE)
+    if (!missing(n)) .checkNum(n, "n", "DAxn", finite = TRUE, scalar = TRUE)
+    .checkRate(i, "DAxn", curve = FALSE)
+    .checkNum(k, "k", "DAxn", finite = TRUE, scalar = TRUE, min = 1)
+    .checkNum(power, "power", "DAxn", finite = TRUE, scalar = TRUE)
+    interest <- i
     if (missing(n))
       n = getOmega(actuarialtable) - x - m #n=getOmega(actuarialtable)-x-m-1
+    if (n < 0)
+      stop("Error! Negative parameters")
+    if (n == 0)
+      return(0)
     
     
     payments = seq(from = n, to = 1 / k, by = -1 / k)
@@ -1077,7 +1101,6 @@ Iaxn <- function(actuarialtable, x, n,i = actuarialtable@interest, m = 0, type =
              "EV", power = 1)
   {
     out <- numeric(1)
-    interest <- i
     if (missing(actuarialtable))
       stop("Error! Need an actuarial actuarialtable")
     type <- testtyperesarg(type)
@@ -1086,8 +1109,19 @@ Iaxn <- function(actuarialtable, x, n,i = actuarialtable@interest, m = 0, type =
     if (missing(x))
       stop("Error! Need age!")
     #m is set equal to zero at the moment
+    .checkTable(actuarialtable, "Iaxn", mdt = TRUE, name = "actuarialtable")
+    .checkNum(x, "x", "Iaxn", finite = TRUE, scalar = TRUE)
+    .checkNum(m, "m", "Iaxn", finite = TRUE, scalar = TRUE)
+    if (!missing(n)) .checkNum(n, "n", "Iaxn", finite = TRUE, scalar = TRUE)
+    .checkRate(i, "Iaxn", curve = FALSE)
+    .checkNum(power, "power", "Iaxn", finite = TRUE, scalar = TRUE)
+    interest <- i
     if (missing(n))
       n = getOmega(actuarialtable) - x - m #n=getOmega(actuarialtable)-x-m-1
+    if (n < 0)
+      stop("Error! Negative parameters")
+    if (n == 0)
+      return(0)
     
     if (type == "ST")   # one draw of the present value
       return(rLifeContingencies(n = 1, lifecontingency = "Iaxn",

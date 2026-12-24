@@ -79,7 +79,10 @@ out=ifelse((x>getOmega(object)),0,dxt(object = object,
 rLife<-function(n,object, x=0,k=1, type="Tx")
 {
 	if(missing(n)) stop("Error! Needing the n number of variates to return")
-	if(!inherits(object, c("lifetable", "actuarialtable"))) stop("Error! object needs to be a lifetable or actuarialtable object")
+	.checkNum(n, "n", "rLife", finite = TRUE, scalar = TRUE)
+	.checkTable(object, "rLife")
+	.checkNum(x, "x", "rLife", finite = TRUE, scalar = TRUE)
+	.checkNum(k, "k", "rLife", finite = TRUE, scalar = TRUE, min = 1)
 	if(x>getOmega(object)) stop("Error! x > maximum attainable age")
   type <- testtypelifearg(type)
   
@@ -130,11 +133,10 @@ rLife<-function(n,object, x=0,k=1, type="Tx")
 rLifexyz <- function(n,tablesList,x,k=1, type="Tx")
 {
 	#initial checkings
+	.checkNum(n, "n", "rLifexyz", finite = TRUE, scalar = TRUE)
+	.checkTablesList(tablesList, "rLifexyz")
 	numTables=length(tablesList)
-	if(length(x)!=numTables) stop("Error! Initial ages vector length does not match with number of lives")
-	for(i in 1:numTables) {
-		if(!inherits(tablesList[[i]], c("lifetable", "actuarialtable"))) stop("Error! A list of lifetable objects is required")
-	}	
+	.checkAges(x, tablesList, "rLifexyz")
 	type <- testtypelifearg(type)
 	
 	outVec <- numeric(0)
@@ -420,6 +422,12 @@ rLifeContingencies<-function (n, lifecontingency, object, x, t, i = object@inter
   lifecontingency <- testlifecontarg(lifecontingency)
   advance <- (payment == "due")  # testpaymentarg(): "advance"->"due", "arrears"->"immediate"
 
+	.checkNum(n, "n", "rLifeContingencies", finite = TRUE, scalar = TRUE)
+	.checkTable(object, "rLifeContingencies")
+	.checkNum(x, "x", "rLifeContingencies", finite = TRUE, scalar = TRUE)
+	if (!missing(t)) .checkNum(t, "t", "rLifeContingencies", scalar = TRUE)
+	.checkPvArgs(i, m, k, "rLifeContingencies")
+
 	# Simulate the lifetimes in R before dispatching to the C++ kernel. Doing
 	# the draws here (rather than inside C++) keeps set.seed() reproducible
 	# whether or not OpenMP ends up being used by .resolve_nthreads() below.
@@ -523,6 +531,12 @@ rLifeContingenciesXyz<-function(n,lifecontingency, tablesList, x,t,i,
   advance <- (payment == "due")  # testpaymentarg(): "advance"->"due", "arrears"->"immediate"
   joint <- (status == "joint")
 
+	.checkNum(n, "n", "rLifeContingenciesXyz", finite = TRUE, scalar = TRUE)
+	.checkTablesList(tablesList, "rLifeContingenciesXyz", needInterest = missing(i))
+	.checkAges(x, tablesList, "rLifeContingenciesXyz")
+	if (!missing(t)) .checkNum(t, "t", "rLifeContingenciesXyz", scalar = TRUE)
+	.checkPvArgs(if (missing(i)) 0 else i, m, k, "rLifeContingenciesXyz")
+
 	numTables=length(tablesList)
 	#gets the missing i
 	if(missing(i)) {
@@ -595,7 +609,13 @@ getLifecontingencyPv<-function (deathsTimeX, lifecontingency, object, x, t, i = 
 		m = 0, k = 1,  payment="advance") 
 {
   payment <- testpaymentarg(payment) # "advance"->"due"; "arrears"->"immediate"
-  
+  lifecontingency <- testlifecontarg(lifecontingency)
+
+	.checkElements(deathsTimeX, "deathsTimeX", "getLifecontingencyPv", from = 0)
+	.checkTable(object, "getLifecontingencyPv")
+	.checkNum(x, "x", "getLifecontingencyPv", finite = TRUE, scalar = TRUE)
+	if (!missing(t)) .checkNum(t, "t", "getLifecontingencyPv", scalar = TRUE)
+	.checkPvArgs(i, m, k, "getLifecontingencyPv")
 	outs = numeric(length(deathsTimeX))
 	if (lifecontingency == "Axn") 
 		outs = sapply(deathsTimeX, .fAxn, y = x, n = t, i = i, 
@@ -630,7 +650,15 @@ getLifecontingencyPvXyz<-function(deathsTimeXyz,lifecontingency, tablesList, x,t
 {
   payment <- testpaymentarg(payment) # "advance"->"due"; "arrears"->"immediate"
   status <- teststatusarg(status)
-  
+  lifecontingency <- testlifecontarg2(lifecontingency)
+
+	.checkElements(deathsTimeXyz, "deathsTimeXyz", "getLifecontingencyPvXyz", from = 0)
+	if(!is.matrix(deathsTimeXyz))
+		.lcFail("getLifecontingencyPvXyz", "'deathsTimeXyz' must be a matrix with one column for each life")
+	.checkTablesList(tablesList, "getLifecontingencyPvXyz", needInterest = missing(i))
+	.checkAges(x, tablesList, "getLifecontingencyPvXyz")
+	if (!missing(t)) .checkNum(t, "t", "getLifecontingencyPvXyz", scalar = TRUE)
+	.checkPvArgs(if (missing(i)) 0 else i, m, k, "getLifecontingencyPvXyz")
 	numTables=length(tablesList)
 	if(ncol(deathsTimeXyz)!=numTables) stop("Error! deathTimeXyz columns should match the number of life tables!")
 	#gets the missing i
@@ -699,6 +727,16 @@ getLifecontingencyPvXyz<-function(deathsTimeXyz,lifecontingency, tablesList, x,t
 #' 
 
 rmdt<-function(n=1,object, x=0,t=1,t0="alive", include.t0=TRUE) {
+	.checkTable(object, "rmdt", mdt = TRUE)
+	.checkNum(n, "n", "rmdt", finite = TRUE, scalar = TRUE, min = 1)
+	.checkNum(x, "x", "rmdt", finite = TRUE, scalar = TRUE)
+	if (x %% 1 != 0 || x >= getOmega(object))
+		.lcFail("rmdt", "'x' must be an integer age lower than the last age of the table")
+	.checkNum(t, "t", "rmdt", scalar = TRUE, min = 1)
+	states <- c("alive", if (is(object, "mdt")) getDecrements(object) else "death")
+	if (!is.character(t0) || length(t0) != 1L || !(t0 %in% states))
+		.lcFail("rmdt", paste0("'t0' must be one of the states: ", paste(states, collapse = ", ")))
+	.checkFlag(include.t0, "include.t0", "rmdt")
 	.require_markovchain("rmdt")
 	if (methods::canCoerce(object, "markovchainList")) {
 		mcList <- as(object, "markovchainList")

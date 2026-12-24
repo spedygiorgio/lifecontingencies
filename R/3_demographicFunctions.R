@@ -326,9 +326,11 @@ Lxt <- function(object, x,t=1,fxt=0.5)
 	out<-NULL
 	#checks
 
-	if(!is(object, "lifetable")) stop("Error! Need lifetable or actuarialtable objects")
+	.checkTable(object, "Lxt")
 	if(missing(x)) stop("Missing x")
-	if(any(x<0,t<0)) stop("Check x or t domain")
+	.checkNum(x, "x", "Lxt", finite = TRUE, scalar = TRUE)
+	.checkNum(t, "t", "Lxt", finite = TRUE, scalar = TRUE, min = 1)
+	.checkNum(fxt, "fxt", "Lxt", finite = TRUE, scalar = TRUE)
 
 	ages=seq(from=x, to=x+t-1, by=1)
 	lifes=numeric(length(ages))
@@ -369,10 +371,14 @@ Tx <- function(object,x,fxt=0.5,axOmega=1-fxt)
 {
 	out<-NULL
  	#checks
-	if(!is(object, "lifetable"))
-	  stop("Error! Need lifetable or actuarialtable objects")
+	.checkTable(object, "Tx")
 	if(missing(x)) stop("Missing x")
+	.checkNum(x, "x", "Tx", finite = TRUE, scalar = TRUE)
+	.checkNum(fxt, "fxt", "Tx", finite = TRUE, scalar = TRUE)
+	.checkNum(axOmega, "axOmega", "Tx", finite = TRUE, scalar = TRUE)
 	omega <- getOmega(object)
+	if(x > omega)
+	  .lcFail("Tx", "'x' is greater than the last age of the table")
 	#Tx(x) = sum_{k=x}^{omega-1} (l_k - fxt*d_k) + axOmega * l_omega.
 	#Computed with a single vectorised pass over the lx series (previous
 	#implementation called Lxt() once per age in [x, omega], and Lxt() itself
@@ -425,10 +431,10 @@ mxt <- function(object,x,t)
 	out<-NULL
 	#checks
 	if(missing(t)) t<-1 #default 1
-	if(!is(object, "lifetable")) 
-	  stop("Error! Need lifetable or actuarialtable objects")
+	.checkTable(object, "mxt")
 	if(missing(x)) stop("Missing x")
-	if(any(x<0,t<0)) stop("Check x or t domain")
+	.checkNum(x, "x", "mxt", finite = TRUE, scalar = TRUE)
+	.checkNum(t, "t", "mxt", finite = TRUE, scalar = TRUE, min = 1)
 
 	deaths=dxt(object,x,t)
 	lived=Lxt(object,x,t)
@@ -647,6 +653,10 @@ exyt<-function(objectx, objecty,x,y,t,status="joint")
 #' @export
 probs2lifetable <- function(probs, radix=10000, type="px", name="ungiven")
 {
+	.checkNum(probs, "probs", "probs2lifetable", nonNegative = FALSE)
+	.checkNum(radix, "radix", "probs2lifetable", finite = TRUE, scalar = TRUE,
+	          positive = TRUE)
+	if(length(type) != 1L) .lcFail("probs2lifetable", "'type' must be a single string")
 	if(any(probs>1) | any(probs<0)) stop("Error: probabilities must lie between 0 an 1")
 	if(!(type %in% c("px","qx"))) stop("Error: type must be either px or qx")
 	if(type=="px" & probs[length(probs)]!=0) probs[length(probs)+1]=0;
@@ -679,6 +689,7 @@ probs2lifetable <- function(probs, radix=10000, type="px", name="ungiven")
 pxyzt <- function(tablesList, x, t, status="joint",
                       fractional=rep("linear",length(tablesList)), ...)
 {
+  .checkTablesList(tablesList, "pxyzt")
   # Recycle a scalar fractional-age flag to one entry per life so the
   # per-life pxt() calls below each get their own assumption.
   if(length(fractional)==1)
@@ -693,10 +704,9 @@ pxyzt <- function(tablesList, x, t, status="joint",
   #initial checkings
   if (missing(x))
     stop("Missing x")
-  if (!is.numeric(x))
-    stop("non numeric x")
   if (missing(t))
     t = 1 #default 1
+  .checkNum(x, "x", "pxyzt"); .checkNum(t, "t", "pxyzt")
   #Normalise x and t into (nContracts x numTables) matrices valx/valt.
   numTables <- length(tablesList)
   if(is.vector(x) && is.vector(t))
@@ -837,11 +847,10 @@ qxyzt <- function(tablesList,x,t, status="joint",fractional=rep("linear",length(
 exyzt <- function(tablesList,x,t=Inf, status="joint",type="Kx",...)
 {
 	#initial checkings
+	.checkTablesList(tablesList, "exyzt")
 	numTables=length(tablesList)
-	if(length(x)!=numTables) stop("Error! Initial ages vector length does not match with number of lives")
-	for(i in 1:numTables) {
-	if(!inherits(tablesList[[i]], c("lifetable", "actuarialtable"))) stop("Error! A list of lifetable objects is required")
-	}
+	.checkAges(x, tablesList, "exyzt")
+	if(!missing(t)) .checkNum(t, "t", "exyzt", scalar = TRUE, min = 1)
 	type <- testtypelifearg(type)
 	status <- teststatusarg(status)
 	
@@ -891,6 +900,8 @@ exyzt <- function(tablesList,x,t=Inf, status="joint",type="Kx",...)
 #' @export
 mx2qx <- function(mx, ax = 0.5)
 {
+  .checkElements(mx, "mx", "mx2qx", from = 0)
+  .checkElements(ax, "ax", "mx2qx", from = 0, to = 1)
   out <- mx / (1 +  (1 - ax)*mx)
   return(out)
 }
@@ -915,6 +926,8 @@ mx2qx <- function(mx, ax = 0.5)
 #' @name qx2mx
 #' @export
 qx2mx <- function(qx, ax=0.5) {
+  .checkElements(qx, "qx", "qx2mx", from = 0, to = 1)
+  .checkElements(ax, "ax", "qx2mx", from = 0, to = 1)
   out <- qx/(1+ax*qx-qx)
   return(out)
 }

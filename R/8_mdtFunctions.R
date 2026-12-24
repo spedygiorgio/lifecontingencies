@@ -97,6 +97,8 @@
 #' 
 qxt.prime.fromMdt<-function(object, x, t=1, decrement) {
   out <- NA
+  .checkMdt(object, "qxt.prime.fromMdt")
+  .checkNum(x, "x", "qxt.prime.fromMdt"); .checkNum(t, "t", "qxt.prime.fromMdt")
   if (missing(decrement)) stop("Error! decrement must be specified");
   fraction <- (qxt(object = object,x = x,t=1,decrement = decrement)/qxt(object = object,x = x,t=1))
   out <- 1 - (1-qxt(object = object,x = x,t=t, fractional="linear"))^fraction
@@ -116,6 +118,14 @@ qxt.prime.fromMdt<-function(object, x, t=1, decrement) {
 
 #' @describeIn qxt.prime.fromMdt Obtain decrement from single decrements
 qxt.fromQxprime <-function(qx.prime, other.qx.prime, t=1) {
+  .checkElements(qx.prime, "qx.prime", "qxt.fromQxprime", from = 0, to = 1)
+  if (length(other.qx.prime)) # empty: qx.prime is the only decrement
+  {
+    .checkNum(other.qx.prime, "other.qx.prime", "qxt.fromQxprime")
+    .checkElements(other.qx.prime, "other.qx.prime", "qxt.fromQxprime",
+                   from = 0, to = 1)
+  }
+  .checkNum(t, "t", "qxt.fromQxprime", finite = TRUE, scalar = TRUE)
   function2Integrate<-.getFunctionIns(qxVector=other.qx.prime)
   #manually compute the integral
   #subdivisions=1000L
@@ -173,7 +183,8 @@ qxt.fromQxprime <-function(qx.prime, other.qx.prime, t=1) {
 #'
 #' @export
 independentRatesFromMdt <- function(object, x, t = 1) {
-  if (!is(object, "mdt")) stop("Error! Need an mdt object")
+  .checkMdt(object, "independentRatesFromMdt")
+  .checkNum(t, "t", "independentRatesFromMdt")
   decrements <- getDecrements(object)
   allAges <- object@table$x
   # by default, the ages supplied when the table was built (not the ages
@@ -243,6 +254,13 @@ buildMdtFromIndependentRates <- function(x, qx.primes, radix = 100000,
                                           name = "ASDT-built mdt") {
   if (!is.matrix(qx.primes))
     qx.primes <- as.matrix(qx.primes)
+  .checkNum(qx.primes, "qx.primes", "buildMdtFromIndependentRates")
+  .checkElements(qx.primes, "qx.primes", "buildMdtFromIndependentRates",
+                 from = 0, to = 1)
+  .checkNum(radix, "radix", "buildMdtFromIndependentRates", finite = TRUE,
+            scalar = TRUE, positive = TRUE)
+  if (!missing(x))
+    .checkNum(x, "x", "buildMdtFromIndependentRates", finite = TRUE)
   nAges <- nrow(qx.primes)
   nDecr <- ncol(qx.primes)
   if (nDecr < 1) stop("At least one decrement column is required")
@@ -346,6 +364,11 @@ Axn.mdt <- function(object, x, n, i, decrement, benefits = 1, m = 0) {
   if (!is(object, "mdt")) stop("Error! Needed Mdt")
   if (missing(x)) stop("Error! Missing x")
   if (missing(i)) stop("Error! Missing interest rate i")
+  .checkNum(x, "x", "Axn.mdt", finite = TRUE)
+  .checkNum(m, "m", "Axn.mdt", finite = TRUE)
+  if (!missing(n)) .checkNum(n, "n", "Axn.mdt", finite = TRUE)
+  .checkRate(i, "Axn.mdt")
+  .checkNum(benefits, "benefits", "Axn.mdt", nonNegative = FALSE, finite = TRUE)
   decrement <- if (missing(decrement)) getDecrements(object) else
     .mdtDecrementNames(object, decrement)
   if (length(benefits) > length(decrement))
@@ -379,9 +402,12 @@ axn.mdt <- function(object, x, n, i, m = 0, k = 1, payment = "advance") {
   if (!is(object, "mdt")) stop("Error! Needed Mdt")
   if (missing(x)) stop("Error! Missing x")
   if (missing(i)) stop("Error! Missing interest rate i")
+  .checkNum(x, "x", "axn.mdt", finite = TRUE)
+  .checkNum(m, "m", "axn.mdt", finite = TRUE)
+  if (!missing(n)) .checkNum(n, "n", "axn.mdt", finite = TRUE)
+  .checkRate(i, "axn.mdt", curve = FALSE)
   payment <- testpaymentarg(payment)
-  if (length(k) != 1 || !is.finite(k) || k <= 0)
-    stop("k must be a finite positive scalar")
+  .checkNum(k, "k", "axn.mdt", finite = TRUE, scalar = TRUE, positive = TRUE)
   if (missing(n)) n <- getOmega(object) + 1 - x - m
   nn <- max(length(x), length(n), length(m))
   x <- rep(x, length.out = nn); n <- rep(n, length.out = nn)
@@ -448,7 +474,7 @@ axn.mdt <- function(object, x, n, i, m = 0, k = 1, payment = "advance") {
 #' @export
 mdtToLong <- function(object, x, t, exitTime = c("end", "mid"),
                       dropZero = TRUE) {
-  if (!is(object, "mdt")) stop("Error! Need an mdt object")
+  .checkMdt(object, "mdtToLong")
   exitTime <- match.arg(exitTime)
   tbl <- object@table
   ages <- tbl$x
@@ -456,6 +482,7 @@ mdtToLong <- function(object, x, t, exitTime = c("end", "mid"),
   if (length(x) != 1 || !(x %in% ages))
     stop("Error! x must be a single age tabulated in the mdt")
   if (missing(t)) t <- getOmega(object) + 1 - x
+  .checkNum(t, "t", "mdtToLong", finite = TRUE, nonNegative = FALSE)
   if (length(t) != 1 || t < 0 || t %% 1 != 0)
     stop("Error! t must be a single non-negative integer")
   decrements <- getDecrements(object)
