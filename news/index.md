@@ -104,6 +104,34 @@
   non-finite `benefit`, `k`, `premiumFrequency`, `t` or `premium`, or a
   `payment` other than `"advance"`/`"arrears"` in
   [`premium()`](https://spedygiorgio.github.io/lifecontingencies/reference/premium.md)/[`reserve()`](https://spedygiorgio.github.io/lifecontingencies/reference/reserve.md)/[`lossVariance()`](https://spedygiorgio.github.io/lifecontingencies/reference/lossVariance.md).
+- The same checks now cover the multiple life, increasing and
+  decreasing, demographic, simulation, multiple decrement and financial
+  functions
+  ([\#95](https://github.com/spedygiorgio/lifecontingencies/issues/95)).
+  Inputs that used to return a meaningless number are now an error, for
+  example: a vector of ages in
+  [`IAxn()`](https://spedygiorgio.github.io/lifecontingencies/reference/arithmetic_variation_insurances.md),
+  [`DAxn()`](https://spedygiorgio.github.io/lifecontingencies/reference/arithmetic_variation_insurances.md),
+  [`Iaxn()`](https://spedygiorgio.github.io/lifecontingencies/reference/Iaxn_1.md)
+  or
+  [`Tx()`](https://spedygiorgio.github.io/lifecontingencies/reference/other-demographic-functions.md);
+  a rate not greater than -1 in
+  [`Axyzn()`](https://spedygiorgio.github.io/lifecontingencies/reference/Multiple-life-insurances.md)
+  or in the simulation functions; missing values in
+  [`presentValue()`](https://spedygiorgio.github.io/lifecontingencies/reference/presentValue.md);
+  an unknown `lifecontingency` in
+  [`getLifecontingencyPv()`](https://spedygiorgio.github.io/lifecontingencies/reference/getLifeContingencies.md);
+  `k <= 0` or an unknown `type` in the conversions of rates. A zero term
+  gives 0 in
+  [`axyzn()`](https://spedygiorgio.github.io/lifecontingencies/reference/Multiple-life-insurances.md),
+  [`IAxn()`](https://spedygiorgio.github.io/lifecontingencies/reference/arithmetic_variation_insurances.md),
+  [`DAxn()`](https://spedygiorgio.github.io/lifecontingencies/reference/arithmetic_variation_insurances.md),
+  [`Iaxn()`](https://spedygiorgio.github.io/lifecontingencies/reference/Iaxn_1.md),
+  [`increasingAnnuity()`](https://spedygiorgio.github.io/lifecontingencies/reference/increasingAnnuity.md)
+  and
+  [`decreasingAnnuity()`](https://spedygiorgio.github.io/lifecontingencies/reference/decreasingAnnuity.md),
+  as in
+  [`Axn()`](https://spedygiorgio.github.io/lifecontingencies/reference/endowment_trio.md).
 - New regression tests on SOA FAM-L sample questions for select tables,
   extra mortality, continuous benefits with monthly premiums, Woolhouse,
   loss variance and select policy values
